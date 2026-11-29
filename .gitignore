@@ -1,0 +1,32 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.binlog
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Môi trường & bí mật — KHÔNG BAO GIỜ commit
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+secrets/
+appsettings.*.local.json
+
+# Claude Code — cấu hình cá nhân
+.claude/settings.local.json
+
+# IDE / OS
+.idea/
+Thumbs.db
+.DS_Store

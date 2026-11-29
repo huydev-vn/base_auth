@@ -1,0 +1,25 @@
+namespace BaseAuth.BuildingBlocks.Domain;
+
+/// <summary>Lop nen aggregate root: ghi nhan domain event khi trang thai doi, ha tang lay qua <see cref="IAggregateRoot"/>.</summary>
+/// <typeparam name="TId">Id kieu manh <c>&lt;KhaiNiem&gt;Id</c>.</typeparam>
+public abstract class AggregateRoot<TId> : Entity<TId>, IAggregateRoot
+    where TId : notnull
+{
+    private readonly List<DomainEvent> _danhSachDomainEvent = [];
+
+    protected AggregateRoot(TId id)
+        : base(id)
+    {
+    }
+
+    public IReadOnlyCollection<DomainEvent> DanhSachDomainEvent => _danhSachDomainEvent.AsReadOnly();
+
+    public void XoaDanhSachDomainEvent() => _danhSachDomainEvent.Clear();
+
+    /// <summary>Ghi nhan mot domain event; goi tu phuong thuc doi trang thai cua aggregate.</summary>
+    protected void TaoDomainEvent(DomainEvent domainEvent)
+    {
+        ArgumentNullException.ThrowIfNull(domainEvent);
+        _danhSachDomainEvent.Add(domainEvent);
+    }
+}

@@ -54,13 +54,13 @@ Giai đoạn chỉ `Xong` khi báo cáo kết thúc giai đoạn đã gửi ch�
 
 | GĐ | Tổng | Chưa bắt đầu | Đang làm | Review | Xong |
 |---|---|---|---|---|---|
-| 2 | 13 | 12 | 1 | 0 | 0 |
+| 2 | 13 | 11 | 1 | 1 | 0 |
 | 3 | 27 | 27 | 0 | 0 | 0 |
 | 4 | 11 | 11 | 0 | 0 | 0 |
 | 5 | 5 | 5 | 0 | 0 | 0 |
 | 6 | 5 | 5 | 0 | 0 | 0 |
 | 7 | 4 | 4 | 0 | 0 | 0 |
-| **Cộng** | **65** | **64** | **1** | **0** | **0** |
+| **Cộng** | **65** | **63** | **1** | **1** | **0** |
 | `GD6-SUA-*` (2.7) | 0 | 0 | 0 | 0 | 0 |
 
 ### 1.3. Tài liệu và ADR mà gói phụ thuộc
@@ -187,6 +187,7 @@ Cột bổ sung theo TDO-03, TDO-04 (giữ bảng 2.1 đúng bốn cột).
 | Mã | Trạng thái | Phiên viết | Phiên review | Nhánh/PR | Bắt đầu | Xong | Ghi chú |
 |---|---|---|---|---|---|---|---|
 | GD2-KHUNG-02 | Đang làm | agent viết GD2-KHUNG-02 (2026-11-29) | — | gd2/khung-building-blocks (chưa có PR) | 2026-11-29 | — | Quay lại `Đang làm` (TDO-01) vì finding Nghiêm trọng: nghiệm thu "Api `/health/ready` 503 khi dừng PostgreSQL" CHƯA ĐẠT, Api chưa có check PostgreSQL/Valkey (thuộc `GD2-BB-03`); không chuyển `Review` cho đến khi có check hoặc có quyết định chủ dự án về phạm vi. Đã kiểm chứng 2026-11-30: AppHost chạy thật trên Windows, container và Api/Bff/frontend lên, `/health/ready` Api và Bff 200, frontend 200; test `WebApplicationFactory` trên `Program.cs` thật của Api và Bff. Chưa kiểm chứng: ảnh chụp dashboard cho PR; test so image với `deploy/compose.yaml` và Testcontainers (chưa có, thuộc `GD2-TK-01`, `GD2-BB-03`); health check cho `clamav` (không có kiểm tra TCP/clamd sẵn trong Aspire) |
+| GD2-BB-01 | Review | agent viết GD2-BB-01 (2026-11-30) | — | gd2/khung-building-blocks (chưa có PR) | 2026-11-30 | — | Chưa có phiên review. Kiểu `Error` của lộ trình tạm đặt tên `LoiMien` vì CA1716 chặn build, xem QD-030. Chưa làm: Id kiểu mạnh dùng chung (tên interface đánh dấu chờ từ điển, ADR-0021 QĐ 4); hai integration event dùng chung của KTB-BB-01 ngoài phạm vi gói |
 
 ### 2.2. GĐ 3 — Module backend lõi
 
@@ -284,6 +285,7 @@ Một dòng mỗi lần gói (kể cả `GD6-SUA-*`) đổi trạng thái (TDO-0
 |---|---|---|---|---|---|
 | 2026-11-29 | GD2-KHUNG-02 | Chưa bắt đầu | Review | agent viết GD2-KHUNG-02 | Commit cục bộ trên nhánh `gd2/khung-building-blocks` (SHA `2e39982`); chưa có PR, chưa có phiên review; chuyển thẳng từ `Chưa bắt đầu` do điều phối giao việc |
 | 2026-11-30 | GD2-KHUNG-02 | Review | Đang làm | agent sửa GD2-KHUNG-02 | Finding review sau `2e39982`: 503 của `/health/ready` chưa đạt (cần `GD2-BB-03`); sửa test host thật, bảng tiến độ, tài liệu chạy dev; commit sửa là commit chứa dòng này |
+| 2026-11-30 | GD2-BB-01 | Chưa bắt đầu | Review | agent viết GD2-BB-01 | Commit cục bộ trên nhánh `gd2/khung-building-blocks` (SHA ghi ở báo cáo BC-01); chưa có PR, chưa có phiên review; chuyển thẳng từ `Chưa bắt đầu` do điều phối giao việc |
 
 ## 3. Nhật ký quyết định phát sinh
 
@@ -320,6 +322,7 @@ Mã `QD-<ba chữ số>` tăng dần. Thẩm quyền theo NTLV-RV-06 và `00-ngu
 | QD-027 | 2026-11-29 | NTLV mục 0 dòng 19; ADR-0007 QĐ 1 | Image cơ sở Docker là tầng giấy phép riêng (không theo tập D): chỉ image chính thức của Microsoft (`mcr.microsoft.com/dotnet/*` chiseled), image Node/nginx chính thức hoặc distroless/chiseled từ nhà phân phối uy tín; quét Trivy bắt buộc; không xét giấy phép từng gói hệ điều hành | ADR-0007 (QĐ 1, thêm QĐ 9), NTLV mục 0 và CAM-12 (nhóm 3), `thu-vien.md` TV-QT-02, `lo-trinh.md` CL-07, `GD2-TK-01` | Quản lý dự án theo ủy quyền của chủ dự án | Đã duyệt |
 | QD-028 | 2026-11-29 | CH-29; ma trận `CD3-UD-09`, `CD3-PM-10` | Giới hạn địa chỉ mạng quản trị: BASE LÀM. Tham số danh sách dải IP/CIDR được phép truy cập chức năng quản trị (`PhanQuyen.QuyenHan.DanhSachDiaChiQuanTri`; mặc định trống = tắt; cảnh báo khi production để trống); kiểm ở Api theo permission nhóm quản trị và ở BFF; ghi nhật ký an ninh khi chặn; thuật ngữ `DanhSachDiaChiQuanTri` / `danh_sach_dia_chi_quan_tri` ("địa chỉ mạng quản trị") | `bao-mat.md` BM-TQ-06, từ điển 3.3, `nhat-ky.md`, ma trận 5.5/5.7, `lo-trinh.md` `GD3-PHANQUYEN-03`, `GD4-BFF-01`, `GD4-FE-09`, `GD5-E2E-02` | Quản lý dự án theo ủy quyền của chủ dự án | Đã duyệt |
 | QD-029 | 2026-11-29 | CH-30, 38 → 46, 48; ma trận mục 2.5 | Nguyên tắc: yêu cầu nào cưỡng chế được trong ứng dụng thì BASE LÀM; yêu cầu hạ tầng/quản lý thì ĐVTK làm, base cung cấp tài liệu hướng dẫn. Áp dụng: CH-41 (khóa tài khoản không hoạt động 45 ngày, tham số hóa) → `GD3-DINHDANH-01/-04/-07`; CH-42 (xuất danh sách rà soát tài khoản + quyền) → `GD3-PHANQUYEN-03`, `GD4-FE-06`; CH-30 (sao lưu: script + tài liệu + màn hình chỉ-xem nếu khả thi; quy trình do ĐVTK) → `GD5-SAOLUU-01`; CH-39 (`MucDo` kiểm toán suy ra từ `ket_qua`, không thêm cột) → `GD3-NHATKY-02`; CH-40 (port ký số) → `GD2-BB-05`; CH-45 (lệnh khẩn cấp) → `GD3-KHOITAO-01`; CH-46 (tham số bắt buộc MFA) → `GD3-DINHDANH-04`; CH-48 (`SECURITY.md`) → `GD2-CI-01`; CH-38, 43, 44 → ĐVTK làm, tài liệu ở `GD7-TAILIEU-01`. Còn mở: CH-28, 31 → 37, 47 (không thuộc phạm vi ủy quyền này) | Ma trận cấp độ 3 (mục 2.5, các dòng `CD3-TC-21`, `-19`, `-18`, `-22`, `-53`, `-43`, `CD3-UD-12/13/17`, `CD3-PM-13/21/22/23`), `lo-trinh.md` LO-16 và các gói nêu trên | Quản lý dự án theo ủy quyền của chủ dự án | Đã duyệt |
+| QD-030 | 2026-11-30 | `GD2-BB-01`; `kien-truc-backend.md` KTB-LOI-01, mục 16 dòng 3; `00-nguyen-tac-lam-viec.md` CAM-03, mục 11 | Kiểu lỗi miền của `BB.Domain` đặt tên `LoiMien` thay `Error` vì analyzer CA1716 (mức lỗi, không có dòng sổ ngoại lệ NTLV-NL) chặn tên `Error` ở kiểu public. Cần quyết: (A) giữ `LoiMien` và sửa mọi tham chiếu `Error` trong `rules/` + `lo-trinh.md`; (B) thêm dòng sổ NTLV-NL cho CA1716 rồi đổi lại `Error` | `GD2-BB-02`, `GD2-BB-04`, mọi `<KhaiNiem>Errors`, KTB-AT-39 | Chủ dự án / agent quản lý (chờ) | Đề xuất |
 
 ## 4. Câu hỏi mở
 

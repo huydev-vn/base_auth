@@ -67,9 +67,103 @@ const CU_PHAP = {
     selector: 'ImportDeclaration[source.value=/\\/features\\//]',
     message: 'KTF-IMP-02: app.*.ts chỉ nạp feature bằng import() động trong route.',
   },
+  // KTF-HTTP-01: HttpClient chỉ trong *-api.service.ts và core/ngon-ngu/ngon-ngu.service.ts.
+  httpClient: [
+    {
+      selector: "CallExpression[callee.name='inject'][arguments.0.name='HttpClient']",
+      message:
+        'KTF-HTTP-01: inject(HttpClient) chỉ trong *-api.service.ts và core/ngon-ngu/ngon-ngu.service.ts.',
+    },
+    {
+      selector: "TSTypeReference[typeName.name='HttpClient']",
+      message:
+        'KTF-HTTP-01: HttpClient chỉ xuất hiện trong *-api.service.ts và core/ngon-ngu/ngon-ngu.service.ts.',
+    },
+  ],
+  // KTF-LOI-05: catchError chỉ trong interceptor và shared/store (chuẩn hóa rồi ném tiếp).
+  catchError: {
+    selector: "CallExpression[callee.name='catchError']",
+    message:
+      'KTF-LOI-05: catchError chỉ trong interceptor và shared/store; cấm nuốt lỗi (catchError(() => of(...)), EMPTY).',
+  },
+  // KTF-ROUTE-03: tham số route nhận bằng input(); guard/resolver được miễn.
+  activatedRoute: {
+    selector: "CallExpression[callee.name='inject'][arguments.0.name='ActivatedRoute']",
+    message:
+      'KTF-ROUTE-03: nhận tham số route bằng input() (withComponentInputBinding); chỉ guard/resolver được inject ActivatedRoute.',
+  },
+  // Luật dùng cho mọi tệp trong src/app: không nuốt lỗi (KTF-LOI-05), một origin (KTF-AN-02),
+  // không chèn HTML (KTF-AN-06), không header Authorization (KTF-AN-01).
+  chung: [
+    {
+      selector:
+        "CallExpression[callee.property.name='catch'][arguments.0.body.type='BlockStatement'][arguments.0.body.body.length=0]",
+      message: 'KTF-LOI-05: cấm .catch(() => {}) nuốt lỗi.',
+    },
+    {
+      selector:
+        "CallExpression[callee.property.name='subscribe'] > ObjectExpression > Property[key.name='error'] > :function[body.type='BlockStatement'][body.body.length=0]",
+      message: 'KTF-LOI-05: cấm subscribe({ error: () => {} }) nuốt lỗi.',
+    },
+    {
+      selector:
+        "CallExpression[callee.property.name='subscribe'][arguments.1.body.type='BlockStatement'][arguments.1.body.body.length=0]",
+      message: 'KTF-LOI-05: cấm subscribe(next, () => {}) nuốt lỗi.',
+    },
+    {
+      selector: 'Literal[value=/^https?:\\/\\//]',
+      message: 'KTF-AN-02: cấm http://, https:// trong mã; dùng URL tương đối cùng origin.',
+    },
+    {
+      selector: 'TemplateElement[value.raw=/^https?:\\/\\//]',
+      message: 'KTF-AN-02: cấm http://, https:// trong mã; dùng URL tương đối cùng origin.',
+    },
+    {
+      selector: "Literal[value='Authorization']",
+      message: 'KTF-AN-01: cấm header Authorization; xác thực bằng cookie BFF.',
+    },
+    {
+      selector: 'CallExpression[callee.property.name=/^bypassSecurityTrust/]',
+      message: 'KTF-AN-06: cấm bypassSecurityTrust*.',
+    },
+    {
+      selector: 'AssignmentExpression[left.property.name=/^(innerHTML|outerHTML)$/]',
+      message: 'KTF-AN-06: cấm gán innerHTML/outerHTML.',
+    },
+    {
+      selector: "CallExpression[callee.property.name='insertAdjacentHTML']",
+      message: 'KTF-AN-06: cấm insertAdjacentHTML.',
+    },
+    {
+      selector:
+        "CallExpression[callee.object.name='document'][callee.property.name=/^write(ln)?$/]",
+      message: 'KTF-AN-06: cấm document.write.',
+    },
+    {
+      selector: "CallExpression[callee.property.name='createPolicy']",
+      message: 'KTF-AN-06: cấm trustedTypes.createPolicy trong mã của ta.',
+    },
+  ],
 };
 
-const phang = (...nhom) => nhom.flat();
+const phang = (...nhom) => nhom.flat(Infinity);
+
+// Bộ cú pháp nền cho tệp thường; ngoại lệ lọc bớt từng nhóm theo từng luật (KTF-HTTP-01, LOI-05, ROUTE-03).
+const BO_CO_BAN = [
+  CU_PHAP.trangTri,
+  CU_PHAP.voHieuHoaZone,
+  CU_PHAP.chuTheTrangThai,
+  CU_PHAP.provideToanUngDung,
+  CU_PHAP.duongDanApiNgoaiApiService,
+  CU_PHAP.httpClient,
+  CU_PHAP.catchError,
+  CU_PHAP.activatedRoute,
+  CU_PHAP.chung,
+];
+// Api service và hub: được inject HttpClient và dựng đường dẫn.
+const BO_API_SERVICE = BO_CO_BAN.filter(
+  (nhom) => nhom !== CU_PHAP.httpClient && nhom !== CU_PHAP.duongDanApiNgoaiApiService,
+);
 
 const CU_PHAP_API_FEATURE = (tenModule) => [
   {
@@ -136,6 +230,11 @@ const MAU_CAM_THU_VIEN = [
 const CAM_TRONG_MA_UNG_DUNG = {
   paths: [
     ...TAM_CAM_THU_VIEN,
+    ...['rxjs', 'rxjs/operators'].map((name) => ({
+      name,
+      importNames: ['retry', 'retryWhen'],
+      message: 'KTF-HTTP-10: cấm thử lại tự động request.',
+    })),
     {
       name: '@angular/core',
       importNames: ['NgZone'],
@@ -320,66 +419,72 @@ export default defineConfig([
       '@angular-eslint/prefer-inject': 'error',
       '@typescript-eslint/naming-convention': ['error', ...DAT_TEN],
       'no-restricted-imports': ['error', CAM_TRONG_MA_UNG_DUNG],
+      'no-console': 'error',
+      'no-empty': 'error',
+      'no-eval': 'error',
+      'no-implied-eval': 'error',
+      'no-new-func': 'error',
+      'no-restricted-globals': [
+        'error',
+        ...['localStorage', 'sessionStorage', 'indexedDB', 'caches'].map((name) => ({
+          name,
+          message: 'KTF-AN-01: cấm lưu trữ phía trình duyệt.',
+        })),
+        ...['fetch', 'XMLHttpRequest'].map((name) => ({
+          name,
+          message:
+            'KTF-HTTP-01: cấm fetch/XMLHttpRequest trực tiếp; dùng HttpClient trong *-api.service.ts.',
+        })),
+      ],
+      'no-restricted-properties': [
+        'error',
+        ...['window', 'globalThis', 'self'].flatMap((object) =>
+          ['localStorage', 'sessionStorage', 'indexedDB', 'caches'].map((property) => ({
+            object,
+            property,
+            message: 'KTF-AN-01: cấm lưu trữ phía trình duyệt.',
+          })),
+        ),
+        ...['window', 'globalThis', 'self'].flatMap((object) =>
+          ['fetch', 'XMLHttpRequest'].map((property) => ({
+            object,
+            property,
+            message: 'KTF-HTTP-01: cấm fetch/XMLHttpRequest trực tiếp.',
+          })),
+        ),
+        { object: 'document', property: 'cookie', message: 'KTF-AN-01: cấm cookie do JS đặt.' },
+        {
+          object: 'navigator',
+          property: 'serviceWorker',
+          message: 'KTF-AN-01: cấm đăng ký service worker.',
+        },
+      ],
       'boundaries/no-unknown-files': 'error',
       'boundaries/dependencies': ['error', { default: 'disallow', policies: CHINH_SACH_VUNG }],
     },
   },
 
   // Cú pháp bị cấm theo loại tệp (cấu hình sau thay thế cấu hình trước nên mỗi loại liệt kê đủ).
+  // Khối đầu áp cho mọi tệp không phải spec; các khối sau (hẹp hơn) khai báo lại đủ bộ cho tệp ngoại lệ.
   {
     files: ['src/app/**/*.ts'],
-    ignores: [
-      '**/*.spec.ts',
-      '**/*-api.service.ts',
-      '**/thong-diep-hub.service.ts',
-      'src/app/app.config.ts',
-      'src/app/core/api/**',
-    ],
+    ignores: ['**/*.spec.ts'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        ...phang(
-          CU_PHAP.trangTri,
-          CU_PHAP.voHieuHoaZone,
-          CU_PHAP.chuTheTrangThai,
-          CU_PHAP.provideToanUngDung,
-          CU_PHAP.duongDanApiNgoaiApiService,
-        ),
-      ],
+      'no-restricted-syntax': ['error', ...phang(BO_CO_BAN)],
     },
   },
   {
     files: ['src/app/**/*.component.ts'],
     ignores: ['**/*.spec.ts'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        ...phang(
-          CU_PHAP.trangTri,
-          CU_PHAP.voHieuHoaZone,
-          CU_PHAP.chuTheTrangThai,
-          CU_PHAP.provideToanUngDung,
-          CU_PHAP.duongDanApiNgoaiApiService,
-          CU_PHAP.subscribeTrongComponent,
-        ),
-      ],
+      'no-restricted-syntax': ['error', ...phang(BO_CO_BAN, CU_PHAP.subscribeTrongComponent)],
     },
   },
   {
     files: ['src/app/app.*.ts'],
     ignores: ['**/*.spec.ts', 'src/app/app.config.ts'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        ...phang(
-          CU_PHAP.trangTri,
-          CU_PHAP.voHieuHoaZone,
-          CU_PHAP.chuTheTrangThai,
-          CU_PHAP.provideToanUngDung,
-          CU_PHAP.duongDanApiNgoaiApiService,
-          CU_PHAP.importTinhFeature,
-        ),
-      ],
+      'no-restricted-syntax': ['error', ...phang(BO_CO_BAN, CU_PHAP.importTinhFeature)],
     },
   },
   {
@@ -388,10 +493,7 @@ export default defineConfig([
       'no-restricted-syntax': [
         'error',
         ...phang(
-          CU_PHAP.trangTri,
-          CU_PHAP.voHieuHoaZone,
-          CU_PHAP.chuTheTrangThai,
-          CU_PHAP.duongDanApiNgoaiApiService,
+          BO_CO_BAN.filter((nhom) => nhom !== CU_PHAP.provideToanUngDung),
           CU_PHAP.importTinhFeature,
         ),
       ],
@@ -401,33 +503,54 @@ export default defineConfig([
     files: ['src/app/**/*-api.service.ts', 'src/app/**/thong-diep-hub.service.ts'],
     ignores: ['**/*.spec.ts'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        ...phang(
-          CU_PHAP.trangTri,
-          CU_PHAP.voHieuHoaZone,
-          CU_PHAP.chuTheTrangThai,
-          CU_PHAP.provideToanUngDung,
-        ),
-      ],
+      'no-restricted-syntax': ['error', ...phang(BO_API_SERVICE)],
     },
   },
   ...danhSachModule.map((tenModule) => ({
     files: [`src/app/features/${tenModule}/**/*-api.service.ts`],
     ignores: ['**/*.spec.ts'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        ...phang(
-          CU_PHAP.trangTri,
-          CU_PHAP.voHieuHoaZone,
-          CU_PHAP.chuTheTrangThai,
-          CU_PHAP.provideToanUngDung,
-          CU_PHAP_API_FEATURE(tenModule),
-        ),
-      ],
+      'no-restricted-syntax': ['error', ...phang(BO_API_SERVICE, CU_PHAP_API_FEATURE(tenModule))],
     },
   })),
+  {
+    // Ngoại lệ KTF-HTTP-01: tệp i18n tĩnh được inject HttpClient; console.error cho khóa thiếu (KTF-LOI-05).
+    files: ['src/app/core/ngon-ngu/ngon-ngu.service.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...phang(BO_CO_BAN.filter((nhom) => nhom !== CU_PHAP.httpClient)),
+      ],
+      'no-console': ['error', { allow: ['error'] }],
+    },
+  },
+  {
+    files: ['src/app/**/problem-details.service.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: { 'no-console': ['error', { allow: ['error'] }] },
+  },
+  {
+    // Ngoại lệ KTF-LOI-05: catchError chỉ trong interceptor và shared/store.
+    files: ['src/app/**/*.interceptor.ts', 'src/app/shared/store/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...phang(BO_CO_BAN.filter((nhom) => nhom !== CU_PHAP.catchError)),
+      ],
+    },
+  },
+  {
+    // Ngoại lệ KTF-ROUTE-03: guard/resolver được inject ActivatedRoute.
+    files: ['src/app/**/*.guard.ts', 'src/app/**/*.resolver.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...phang(BO_CO_BAN.filter((nhom) => nhom !== CU_PHAP.activatedRoute)),
+      ],
+    },
+  },
 
   // Template Angular.
   {

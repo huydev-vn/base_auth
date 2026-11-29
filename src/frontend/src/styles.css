@@ -1,7 +1,9 @@
 /*
- * Thứ tự cascade layer được khai báo ở material-theme.scss (tệp nạp trước):
- * theme, base, material, components, utilities.
+ * Thứ tự cascade layer (KTF theo ADR-0014): khai báo ở ĐẦU tệp này, trước mọi @import và layer,
+ * để không phụ thuộc thứ tự nạp tệp trong angular.json: theme, base, material, components, utilities.
+ * Kiểm tự động: scripts/kiem-tra-thu-tu-layer.mjs (nguồn và dist), chạy trong `npm run lint` và `npm run test:cong-cu`.
  */
+@layer theme, base, material, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css' layer(utilities);

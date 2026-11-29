@@ -70,6 +70,20 @@ function timTepSaiViTri(phan: string[]): string[] {
   return loi;
 }
 
+/** So tập khóa vi.json và en.json của một thư mục; trả về mỗi khóa lệch kèm tệp đang thiếu (DT-I18N-04). */
+function soKhoaViEn(phan: string, khoaViDs: string[], khoaEnDs: string[]): string[] {
+  const khoaVi = new Set(khoaViDs);
+  const khoaEn = new Set(khoaEnDs);
+  return [
+    ...[...khoaVi]
+      .filter((khoa) => !khoaEn.has(khoa))
+      .map((khoa) => `${phan || '.'}: "${khoa}" chỉ có ở vi.json`),
+    ...[...khoaEn]
+      .filter((khoa) => !khoaVi.has(khoa))
+      .map((khoa) => `${phan || '.'}: "${khoa}" chỉ có ở en.json`),
+  ];
+}
+
 describe('i18n', () => {
   const tepTheoPhan = duyetThuMuc(THU_MUC_I18N).map((tep) =>
     relative(THU_MUC_I18N, tep).split(sep),
@@ -90,21 +104,28 @@ describe('i18n', () => {
       if (!existsSync(vi) || !existsSync(en)) {
         return [`${phan || '.'}: thiếu vi.json hoặc en.json`];
       }
-      const khoaVi = new Set(docKhoa(vi));
-      const khoaEn = new Set(docKhoa(en));
-      return [
-        ...[...khoaVi]
-          .filter((khoa) => !khoaEn.has(khoa))
-          .map((khoa) => `${phan || '.'}: "${khoa}" chỉ có ở vi.json`),
-        ...[...khoaEn]
-          .filter((khoa) => !khoaVi.has(khoa))
-          .map((khoa) => `${phan || '.'}: "${khoa}" chỉ có ở en.json`),
-      ];
+      return soKhoaViEn(phan, docKhoa(vi), docKhoa(en));
     });
     expect(loi).toEqual([]);
   });
 
   it('khi kiểm tên khóa thì mọi khóa khớp đúng mẫu của tệp chứa nó (DT-I18N-02)', () => {
     expect(tepTheoPhan.flatMap(timKhoaSaiMau)).toEqual([]);
+  });
+
+  it('khi một khóa chỉ có ở vi.json thì kiểm tập khóa báo lỗi nêu đúng khóa và tệp (DT-I18N-04)', () => {
+    const loi = soKhoaViEn(
+      '',
+      ['chung.hanhDong.luu', 'chung.hanhDong.huy'],
+      ['chung.hanhDong.luu'],
+    );
+
+    expect(loi).toEqual(['.: "chung.hanhDong.huy" chỉ có ở vi.json']);
+  });
+
+  it('khi một khóa chỉ có ở en.json thì kiểm tập khóa báo lỗi nêu đúng khóa và tệp (DT-I18N-04)', () => {
+    const loi = soKhoaViEn('dinh-danh', ['a.b'], ['a.b', 'a.c']);
+
+    expect(loi).toEqual(['dinh-danh: "a.c" chỉ có ở en.json']);
   });
 });

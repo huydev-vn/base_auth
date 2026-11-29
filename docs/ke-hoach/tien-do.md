@@ -167,7 +167,7 @@ Tên gói và cột phụ thuộc: xem `lo-trinh.md` (cùng mã). "Mức": M = M
 | Mã | Mức | Chặn khác | Ghi chú |
 |---|---|---|---|
 | GD2-KHUNG-01 | T | CH-01; ADR-0002, 0003, 0007, 0016 | — |
-| GD2-KHUNG-02 | T | ADR-0019 (ADR-0013 đã chấp nhận) | — |
+| GD2-KHUNG-02 | T | ADR-0019 (ADR-0013 đã chấp nhận) | Review | agent viết GD2-KHUNG-02 (2026-11-29) | — | gd2/khung-building-blocks (chưa có PR) | 2026-11-29 | — | Chưa kiểm chứng: Api `/health/ready` 503 khi dừng PostgreSQL/Valkey (kiểm tra phụ thuộc thuộc `GD2-BB-03`, hiện Api chỉ có ServiceDefaults nên 200); test so phiên bản image với `deploy/compose.yaml` và Testcontainers (chưa có, thuộc `GD2-TK-01`, `GD2-BB-03`); ảnh chụp dashboard cho PR |
 | GD2-BB-01 | M | 1.3.2#3, #8; ADR-0021 | — |
 | GD2-BB-02 | M | 1.3.2#5, #6, #7, #14, #16; ADR-0008, 0009 | — |
 | GD2-BB-03 | M | 1.3.2#1, #2, #4, #12, #19; `csdl.md`; ADR-0004, 0010 | — |
@@ -274,8 +274,7 @@ Một dòng mỗi lần gói (kể cả `GD6-SUA-*`) đổi trạng thái (TDO-0
 
 | Ngày | Mã gói | Từ | Sang | Người chuyển (phiên agent) | Bằng chứng |
 |---|---|---|---|---|---|
-
-Chưa có lần chuyển nào.
+| 2026-11-29 | GD2-KHUNG-02 | Chưa bắt đầu | Review | agent viết GD2-KHUNG-02 | Commit cục bộ trên nhánh `gd2/khung-building-blocks` (SHA ở báo cáo BC-01); chưa có PR, chưa có phiên review; chuyển thẳng từ `Chưa bắt đầu` do điều phối giao việc |
 
 ## 3. Nhật ký quyết định phát sinh
 

@@ -6,7 +6,14 @@
     <File Path="Directory.Packages.props" />
     <File Path="tests/.editorconfig" />
   </Folder>
+  <Folder Name="/Hosts/">
+    <Project Path="Hosts/BaseAuth.Api/BaseAuth.Api.csproj" />
+    <Project Path="Hosts/BaseAuth.AppHost/BaseAuth.AppHost.csproj" />
+    <Project Path="Hosts/BaseAuth.Bff/BaseAuth.Bff.csproj" />
+    <Project Path="Hosts/BaseAuth.ServiceDefaults/BaseAuth.ServiceDefaults.csproj" />
+  </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/BaseAuth.AppHost.UnitTests/BaseAuth.AppHost.UnitTests.csproj" />
     <Project Path="tests/BaseAuth.ArchitectureTests/BaseAuth.ArchitectureTests.csproj" />
   </Folder>
 </Solution>

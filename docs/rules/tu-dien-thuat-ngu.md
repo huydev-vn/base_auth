@@ -80,6 +80,14 @@
 | loại đối tượng / đối tượng | `LoaiDoiTuong`; `DoiTuong` | `loai_doi_tuong`; `doi_tuong_id` | — | Tham chiếu đa hình tới bản ghi; luôn đi cặp. |
 | kết quả | `KetQua` | `ket_qua` | — | Enum: `ThanhCong`, `ThatBai`. |
 | lỗi | `Loi` | `loi` | — | Văn bản lỗi (đã che dữ liệu nhạy cảm) của lần thực thi thất bại; tiền tố khóa i18n `loi`. |
+| id kiểu mạnh | `IdKieuManh` | — | — | Interface đánh dấu `IIdKieuManh` của mọi `<KhaiNiem>Id` (`readonly record struct` bọc một `Guid`, UUID v7; ADR-0021 QĐ 3, 4); hạ tầng nhận biết Id qua interface này. |
+| loại lỗi | `LoaiLoi` | — | — | Enum phân loại lỗi miền, 5 thành viên: `KhongTimThay`, `XungDot`, `ViPhamQuyTac`, `NgoaiPhamViDuLieu`, `KhongHopLe`; thuộc tính `Loai` của kiểu lỗi miền (`kien-truc-backend.md` mục 16 dòng 3). |
+| quy tắc | `QuyTac` | — | — | Quy tắc nghiệp vụ; `ViPhamQuyTac` là loại lỗi vi phạm quy tắc nghiệp vụ. |
+| ngoài | `Ngoai` | — | — | Tiền tố phủ định phạm vi (`NgoaiPhamViDuLieu` = ngoài phạm vi dữ liệu của chủ thể). |
+| miền | `Mien` | — | — | Miền nghiệp vụ (domain) trong tên kiểu lỗi `LoiMien`; tạm theo QD-030 (chưa duyệt), đổi theo quyết định của chủ dự án. |
+| vị trí | `ViTri` | — | — | Nơi phát sinh lỗi theo trường (API-08): JSON Pointer hoặc tên tham số; `LoaiViTriLoi` phân loại (`ThanRequest`, `ThamSo`). |
+| giới hạn | `GioiHan` | — | — | Cặp tên-giá trị số đi kèm lỗi theo trường (`doDaiToiDa`, `giaTriToiThieu`; API-08). |
+| thành phần so sánh | `ThanhPhan`; `SoSanh` | — | — | Các giá trị tham gia so sánh bằng của value object (`LayThanhPhanSoSanh`). |
 | giá trị băm | `Hash` | `hash` | — | Băm mật mã (SHA-256 trở lên); hậu tố ghép sau khái niệm (`MatKhauHash`). |
 | mã tương quan | `CorrelationId` | `correlation_id` | — | Xuyên suốt log, nhật ký, outbox; header `X-Correlation-Id`. |
 | khóa idempotency | `IdempotencyKey` | `idempotency_key` | — | Header `Idempotency-Key`. |

@@ -54,13 +54,13 @@ Giai đoạn chỉ `Xong` khi báo cáo kết thúc giai đoạn đã gửi ch�
 
 | GĐ | Tổng | Chưa bắt đầu | Đang làm | Review | Xong |
 |---|---|---|---|---|---|
-| 2 | 13 | 13 | 0 | 0 | 0 |
+| 2 | 13 | 12 | 0 | 1 | 0 |
 | 3 | 27 | 27 | 0 | 0 | 0 |
 | 4 | 11 | 11 | 0 | 0 | 0 |
 | 5 | 5 | 5 | 0 | 0 | 0 |
 | 6 | 5 | 5 | 0 | 0 | 0 |
 | 7 | 4 | 4 | 0 | 0 | 0 |
-| **Cộng** | **65** | **65** | **0** | **0** | **0** |
+| **Cộng** | **65** | **64** | **0** | **1** | **0** |
 | `GD6-SUA-*` (2.7) | 0 | 0 | 0 | 0 | 0 |
 
 ### 1.3. Tài liệu và ADR mà gói phụ thuộc
@@ -166,7 +166,7 @@ Tên gói và cột phụ thuộc: xem `lo-trinh.md` (cùng mã). "Mức": M = M
 
 | Mã | Mức | Chặn khác | Ghi chú |
 |---|---|---|---|
-| GD2-KHUNG-01 | T | CH-01; ADR-0002, 0003, 0007, 0016 | — |
+| GD2-KHUNG-01 | T | CH-01; ADR-0002, 0003, 0007, 0016 | Trạng thái: Review (2026-11-29); nhánh `gd2/khung-building-blocks`; CH-01 áp phương án (B), xem mục 2.8 |
 | GD2-KHUNG-02 | T | ADR-0019 (ADR-0013 đã chấp nhận) | — |
 | GD2-BB-01 | M | 1.3.2#3, #8; ADR-0021 | — |
 | GD2-BB-02 | M | 1.3.2#5, #6, #7, #14, #16; ADR-0008, 0009 | — |
@@ -275,7 +275,7 @@ Một dòng mỗi lần gói (kể cả `GD6-SUA-*`) đổi trạng thái (TDO-0
 | Ngày | Mã gói | Từ | Sang | Người chuyển (phiên agent) | Bằng chứng |
 |---|---|---|---|---|---|
 
-Chưa có lần chuyển nào.
+| 2026-11-29 | GD2-KHUNG-01 | Chưa bắt đầu | Review | agent GD2-KHUNG-01 | Nhánh `gd2/khung-building-blocks` (commit gói KHUNG-01); `dotnet build BaseAuth.slnx -c Release` 0 warning 0 error; 5 test pass; nhánh thử `thu/vi-pham-khung-01` làm build lỗi đúng `IDE0130`, `IDE0161`, `MA0048`, `CA1707`, `RCS1161` (đã xóa nhánh) |
 
 ## 3. Nhật ký quyết định phát sinh
 

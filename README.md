@@ -10,6 +10,21 @@ Bộ khung dùng lại cho hệ thống xác thực và quản trị người d�
 - Triển khai: Docker Linux, single-tenant. Dev: Aspire.
 - Chỉ dùng thư viện giấy phép mở miễn phí (ADR-0007).
 
+## Cấu trúc mã nguồn
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `src/backend/` | Solution `BaseAuth.slnx`; `BuildingBlocks/`, `Modules/`, `Hosts/`, `tests/` (KTB-CAU-01) |
+| `src/frontend/` | Angular (chuyển từ `client/` ở `GD2-FE-01`) |
+| `global.json`, `nuget.config` | SDK .NET 10.0.401; nguồn gói + `packageSourceMapping` |
+
+Build và test backend (tại `src/backend`):
+
+```
+dotnet build BaseAuth.slnx -c Release
+dotnet test --solution BaseAuth.slnx -c Release
+```
+
 ## Cấu trúc tài liệu
 
 | Đường dẫn | Nội dung |

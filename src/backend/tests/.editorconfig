@@ -1,0 +1,5 @@
+# Chi project test. Ten test <HanhVi>_<DieuKien>_<KetQua> luon chua '_' (DT-NET-07, NTLV-NL-001).
+
+[*.cs]
+# NTLV-NL-001
+dotnet_diagnostic.CA1707.severity = none

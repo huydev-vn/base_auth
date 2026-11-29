@@ -1,0 +1,37 @@
+# Quy tac phan tich ma .NET (docs/rules/dat-ten.md muc 13, 00-nguyen-tac-lam-viec.md muc 10).
+# Khong ha muc mot rule o pham vi toan cuc (NTLV muc 11).
+
+[*.cs]
+# DT-NET-02: namespace = ten project + thu muc, file-scoped
+dotnet_style_namespace_match_folder = true
+csharp_style_namespace_declarations = file_scoped:error
+dotnet_diagnostic.IDE0130.severity = error
+dotnet_diagnostic.IDE0161.severity = error
+
+# Dat ten
+dotnet_diagnostic.IDE1006.severity = error
+dotnet_diagnostic.CA1707.severity = error
+dotnet_diagnostic.CA1715.severity = error
+
+dotnet_naming_rule.interface_bat_dau_bang_i.severity = error
+dotnet_naming_rule.interface_bat_dau_bang_i.symbols = interface_symbols
+dotnet_naming_rule.interface_bat_dau_bang_i.style = interface_style
+dotnet_naming_symbols.interface_symbols.applicable_kinds = interface
+dotnet_naming_style.interface_style.required_prefix = I
+dotnet_naming_style.interface_style.capitalization = pascal_case
+
+dotnet_naming_rule.kieu_pascal_case.severity = error
+dotnet_naming_rule.kieu_pascal_case.symbols = kieu_symbols
+dotnet_naming_rule.kieu_pascal_case.style = pascal_style
+dotnet_naming_symbols.kieu_symbols.applicable_kinds = class, struct, enum, delegate
+dotnet_naming_style.pascal_style.capitalization = pascal_case
+
+# DT-NET-04, DT-NET-05: mot kieu cap cao mot tep; enum khai bao gia tri tuong minh
+dotnet_diagnostic.MA0048.severity = error
+dotnet_diagnostic.RCS1161.severity = error
+
+# NTLV-CAM-07: khong nuot exception, khong bo task
+dotnet_diagnostic.CA1031.severity = error
+dotnet_diagnostic.RCS1075.severity = error
+dotnet_diagnostic.CA2012.severity = error
+dotnet_diagnostic.CS4014.severity = error

@@ -626,6 +626,7 @@
       "baseauth.api": {
         "type": "Project",
         "dependencies": {
+          "BaseAuth.BuildingBlocks.Application": "[1.0.0, )",
           "BaseAuth.ServiceDefaults": "[1.0.0, )"
         }
       },
@@ -644,6 +645,22 @@
         "dependencies": {
           "BaseAuth.ServiceDefaults": "[1.0.0, )"
         }
+      },
+      "baseauth.buildingblocks.application": {
+        "type": "Project",
+        "dependencies": {
+          "BaseAuth.BuildingBlocks.Contracts": "[1.0.0, )",
+          "BaseAuth.BuildingBlocks.Domain": "[1.0.0, )",
+          "FluentValidation": "[12.1.1, )",
+          "Mediator.Abstractions": "[3.0.2, )",
+          "Microsoft.Extensions.Caching.Hybrid": "[10.11.1, )"
+        }
+      },
+      "baseauth.buildingblocks.contracts": {
+        "type": "Project"
+      },
+      "baseauth.buildingblocks.domain": {
+        "type": "Project"
       },
       "baseauth.servicedefaults": {
         "type": "Project",
@@ -789,6 +806,24 @@
           "System.IO.Hashing": "10.0.15",
           "YamlDotNet": "18.1.0"
         }
+      },
+      "FluentValidation": {
+        "type": "CentralTransitive",
+        "requested": "[12.1.1, )",
+        "resolved": "12.1.1",
+        "contentHash": "EPpkIe1yh1a0OXyC100oOA8WMbZvqUu5plwhvYcb7oSELfyUZzfxV48BLhvs3kKo4NwG7MGLNgy1RJiYtT8Dpw=="
+      },
+      "Mediator.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[3.0.2, )",
+        "resolved": "3.0.2",
+        "contentHash": "TytjnyN8gLObZBxkM7HHPFJF3LHtk6Y8mHW56ONuXRuVEK6Fmed3f0z79H9TpmoZQP2zQAIS4/0O9R2w0v02qw=="
+      },
+      "Microsoft.Extensions.Caching.Hybrid": {
+        "type": "CentralTransitive",
+        "requested": "[10.11.1, )",
+        "resolved": "10.11.1",
+        "contentHash": "+EVDWK8EXhpkmgTf/TBD+OZG2DSVCLd8/NnUOmRBk2IMaGVSGePugEQ3jtkVYecwlOio66fxUPGfMVTxqUOwuQ=="
       },
       "Microsoft.Extensions.Http.Resilience": {
         "type": "CentralTransitive",

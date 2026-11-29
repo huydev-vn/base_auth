@@ -38,3 +38,7 @@ dotnet_diagnostic.CS4014.severity = error
 
 # NTLV-CAM-01, CAM-10, KTB-AT-30..32: BannedApiAnalyzers la loi build
 dotnet_diagnostic.RS0030.severity = error
+
+# ADR-0009 QD 2: Riok.Mapperly bat buoc anh xa hai chieu; thuoc tinh khong anh xa phai bo qua tuong minh (RMG012: dich thieu nguon, RMG020: nguon khong duoc anh xa).
+dotnet_diagnostic.RMG012.severity = error
+dotnet_diagnostic.RMG020.severity = error

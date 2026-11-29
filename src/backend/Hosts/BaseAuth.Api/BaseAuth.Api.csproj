@@ -5,6 +5,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- KTB-AT-24: chi host Api tham chieu bo sinh ma Mediator; cac project nguon chi co Mediator.Abstractions. -->
+    <PackageReference Include="Mediator.SourceGenerator" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\BuildingBlocks\BaseAuth.BuildingBlocks.Application\BaseAuth.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="..\BaseAuth.ServiceDefaults\BaseAuth.ServiceDefaults.csproj" />
   </ItemGroup>
 

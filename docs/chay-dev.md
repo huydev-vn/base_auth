@@ -28,7 +28,7 @@ Dùng `--launch-profile https` nếu đã tin cậy chứng thư dev. Lần ch�
 | Dashboard Aspire | profile `http`: `http://localhost:15180`; profile `https`: `https://localhost:17180`. URL kèm token đăng nhập in ra ở đầu ra lệnh khởi động. |
 | Api, Bff, dev server Angular, Mailpit (giao diện web 8025, SMTP 1025), SeaweedFS (S3 8333, master 9333), PostgreSQL, Valkey, ClamAV (clamd 3310) | Cổng host do Aspire cấp ngẫu nhiên mỗi lần chạy; xem cột "Endpoints" trên dashboard. |
 | Health | `/health/live` và `/health/ready` của Api và Bff (chuỗi `Healthy`/`Degraded`/`Unhealthy`, không chi tiết) |
-| Endpoint S3 dev (`kho-doi-tuong`) | endpoint `s3` (cổng đích 8333) của tài nguyên `kho-doi-tuong`; chế độ dev không bật xác thực S3 |
+| Endpoint S3 dev (`kho-doi-tuong`) | endpoint `s3` (cổng đích 8333) của tài nguyên `kho-doi-tuong`; chế độ dev không bật xác thực S3: rủi ro chỉ chấp nhận ở dev, cổng chỉ bind 127.0.0.1, không dùng cấu hình này ngoài máy dev |
 
 ## 4. Thông tin đăng nhập dev
 
@@ -38,7 +38,9 @@ Lưu ý: volume dữ liệu PostgreSQL (`baseauth.apphost-…-postgres-data`) gi
 
 ## 5. Tài nguyên
 
-`postgres` (database `baseauth-db`), `valkey`, `kho-doi-tuong` (SeaweedFS), `mailpit`, `clamav`, `api`, `bff`, `frontend` (dev server Angular, script `start` của `src/frontend/package.json`). `bff` tham chiếu `api` và `frontend`; `api` tham chiếu `baseauth-db`, `valkey`, `kho-doi-tuong`, `mailpit`, `clamav` và chờ PostgreSQL, Valkey, kho đối tượng sẵn sàng. Phiên bản image khai báo một lần ở `src/backend/Hosts/BaseAuth.AppHost/ServiceImages.cs` (ADR-0019 QĐ 4).
+`postgres` (database `baseauth-db`), `valkey`, `kho-doi-tuong` (SeaweedFS), `mailpit`, `clamav`, `api`, `bff`, `frontend` (dev server Angular, script `start` của `src/frontend/package.json`). Dev server Angular nhận cổng qua biến `PORT` (Angular CLI đọc biến này); có health check HTTP `/`. `bff` tham chiếu `api` và `frontend`; `api` tham chiếu `baseauth-db`, `valkey`, `kho-doi-tuong`, `mailpit`, `clamav` và chờ PostgreSQL, Valkey, kho đối tượng sẵn sàng. Phiên bản image khai báo một lần ở `src/backend/Hosts/BaseAuth.AppHost/ServiceImages.cs` (ADR-0019 QĐ 4).
+
+Health check của AppHost: `postgres`, `valkey` (do Aspire cấp), `kho-doi-tuong` (`/cluster/status`), `mailpit` (`/livez`), `frontend` (`/`), `api` và `bff` (`/health/ready`). `clamav` không có health check của Aspire (clamd là TCP); image tự có HEALTHCHECK của Docker, nên `api` chưa `WaitFor` `clamav` và `mailpit` (chỉ tham chiếu). Hiện `/health/ready` của Api chưa kiểm PostgreSQL/Valkey (thuộc `GD2-BB-03`), nên luôn 200 khi tiến trình sống.
 
 ## 6. Kiểm thử không cần Docker
 
@@ -46,4 +48,4 @@ Lưu ý: volume dữ liệu PostgreSQL (`baseauth.apphost-…-postgres-data`) gi
 dotnet test --solution src/backend/BaseAuth.slnx -c Release
 ```
 
-`BaseAuth.AppHost.UnitTests` dựng mô hình AppHost bằng `DistributedApplicationTestingBuilder` (không khởi động container) và kiểm tập tài nguyên, tham chiếu, image.
+`BaseAuth.AppHost.UnitTests` dựng mô hình AppHost bằng `DistributedApplicationTestingBuilder` (không khởi động container) và kiểm tập tài nguyên, tham chiếu, health check, image; cùng dự án có test `WebApplicationFactory` trên `Program.cs` thật của Api và Bff (`/health/live`, `/health/ready`).

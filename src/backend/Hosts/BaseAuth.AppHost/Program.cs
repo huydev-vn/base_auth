@@ -28,14 +28,17 @@ var mailpit = builder.AddContainer(ResourceNames.Mailpit, ServiceImages.MailpitI
     .WithHttpEndpoint(targetPort: 8025, name: "http")
     .WithHttpHealthCheck("/livez", endpointName: "http");
 
+// ClamAV khong co health check HTTP; Aspire khong cung cap kiem tra TCP/clamd san, nen chua co health check cho clamav (xem docs/chay-dev.md muc 5).
 var clamAv = builder.AddContainer(ResourceNames.ClamAv, ServiceImages.ClamAvImage, ServiceImages.ClamAvTag)
     .WithEndpoint(targetPort: 3310, name: "clamd", scheme: "tcp");
 
+// Angular CLI (ng serve) doc bien moi truong PORT ("Environment variable PORT detected") nen khong can truyen --port; da kiem chung chay that.
 var frontend = builder.AddJavaScriptApp(
         ResourceNames.Frontend,
         Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", "..", "..", "frontend")),
         runScriptName: "start")
-    .WithHttpEndpoint(env: "PORT");
+    .WithHttpEndpoint(env: "PORT")
+    .WithHttpHealthCheck("/");
 
 var api = builder.AddDotnetProject(ResourceNames.Api, HostProjectPath(builder, "BaseAuth.Api"))
     .WithHttpEndpoint(env: "ASPNETCORE_HTTP_PORTS")

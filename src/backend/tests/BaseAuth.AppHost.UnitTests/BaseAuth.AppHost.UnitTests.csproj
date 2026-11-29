@@ -13,11 +13,14 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Shouldly" />
     <PackageReference Include="Aspire.Hosting.Testing" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\Hosts\BaseAuth.AppHost\BaseAuth.AppHost.csproj" />
     <ProjectReference Include="..\..\Hosts\BaseAuth.ServiceDefaults\BaseAuth.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\Hosts\BaseAuth.Api\BaseAuth.Api.csproj" />
+    <ProjectReference Include="..\..\Hosts\BaseAuth.Bff\BaseAuth.Bff.csproj" />
   </ItemGroup>
 
 </Project>

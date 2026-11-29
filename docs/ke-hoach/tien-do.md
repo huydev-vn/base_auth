@@ -54,13 +54,13 @@ Giai đoạn chỉ `Xong` khi báo cáo kết thúc giai đoạn đã gửi ch�
 
 | GĐ | Tổng | Chưa bắt đầu | Đang làm | Review | Xong |
 |---|---|---|---|---|---|
-| 2 | 13 | 13 | 0 | 0 | 0 |
+| 2 | 13 | 12 | 1 | 0 | 0 |
 | 3 | 27 | 27 | 0 | 0 | 0 |
 | 4 | 11 | 11 | 0 | 0 | 0 |
 | 5 | 5 | 5 | 0 | 0 | 0 |
 | 6 | 5 | 5 | 0 | 0 | 0 |
 | 7 | 4 | 4 | 0 | 0 | 0 |
-| **Cộng** | **65** | **65** | **0** | **0** | **0** |
+| **Cộng** | **65** | **64** | **1** | **0** | **0** |
 | `GD6-SUA-*` (2.7) | 0 | 0 | 0 | 0 | 0 |
 
 ### 1.3. Tài liệu và ADR mà gói phụ thuộc
@@ -167,7 +167,7 @@ Tên gói và cột phụ thuộc: xem `lo-trinh.md` (cùng mã). "Mức": M = M
 | Mã | Mức | Chặn khác | Ghi chú |
 |---|---|---|---|
 | GD2-KHUNG-01 | T | CH-01; ADR-0002, 0003, 0007, 0016 | — |
-| GD2-KHUNG-02 | T | ADR-0019 (ADR-0013 đã chấp nhận) | Review | agent viết GD2-KHUNG-02 (2026-11-29) | — | gd2/khung-building-blocks (chưa có PR) | 2026-11-29 | — | Chưa kiểm chứng: Api `/health/ready` 503 khi dừng PostgreSQL/Valkey (kiểm tra phụ thuộc thuộc `GD2-BB-03`, hiện Api chỉ có ServiceDefaults nên 200); test so phiên bản image với `deploy/compose.yaml` và Testcontainers (chưa có, thuộc `GD2-TK-01`, `GD2-BB-03`); ảnh chụp dashboard cho PR |
+| GD2-KHUNG-02 | T | ADR-0019 (ADR-0013 đã chấp nhận) | Đang làm: xem bảng 2.1.1 |
 | GD2-BB-01 | M | 1.3.2#3, #8; ADR-0021 | — |
 | GD2-BB-02 | M | 1.3.2#5, #6, #7, #14, #16; ADR-0008, 0009 | — |
 | GD2-BB-03 | M | 1.3.2#1, #2, #4, #12, #19; `csdl.md`; ADR-0004, 0010 | — |
@@ -179,6 +179,14 @@ Tên gói và cột phụ thuộc: xem `lo-trinh.md` (cùng mã). "Mức": M = M
 | GD2-FE-01 | T | `kien-truc-frontend.md`; `kiem-thu.md`; ADR-0015, 0016; 1.3.4: client TS | — |
 | GD2-CI-01 | T | `git-ci.md`; 1.3.4: giấy phép package | Bảo vệ nhánh và bật báo cáo lỗ hổng riêng tư do chủ dự án thực hiện |
 | GD2-TK-01 | T | `git-ci.md`; ADR-0018 (ADR-0013 đã chấp nhận) | — |
+
+### 2.1.1. Gói GĐ 2 đã rời `Chưa bắt đầu`
+
+Cột bổ sung theo TDO-03, TDO-04 (giữ bảng 2.1 đúng bốn cột).
+
+| Mã | Trạng thái | Phiên viết | Phiên review | Nhánh/PR | Bắt đầu | Xong | Ghi chú |
+|---|---|---|---|---|---|---|---|
+| GD2-KHUNG-02 | Đang làm | agent viết GD2-KHUNG-02 (2026-11-29) | — | gd2/khung-building-blocks (chưa có PR) | 2026-11-29 | — | Quay lại `Đang làm` (TDO-01) vì finding Nghiêm trọng: nghiệm thu "Api `/health/ready` 503 khi dừng PostgreSQL" CHƯA ĐẠT, Api chưa có check PostgreSQL/Valkey (thuộc `GD2-BB-03`); không chuyển `Review` cho đến khi có check hoặc có quyết định chủ dự án về phạm vi. Đã kiểm chứng 2026-11-30: AppHost chạy thật trên Windows, container và Api/Bff/frontend lên, `/health/ready` Api và Bff 200, frontend 200; test `WebApplicationFactory` trên `Program.cs` thật của Api và Bff. Chưa kiểm chứng: ảnh chụp dashboard cho PR; test so image với `deploy/compose.yaml` và Testcontainers (chưa có, thuộc `GD2-TK-01`, `GD2-BB-03`); health check cho `clamav` (không có kiểm tra TCP/clamd sẵn trong Aspire) |
 
 ### 2.2. GĐ 3 — Module backend lõi
 
@@ -274,7 +282,8 @@ Một dòng mỗi lần gói (kể cả `GD6-SUA-*`) đổi trạng thái (TDO-0
 
 | Ngày | Mã gói | Từ | Sang | Người chuyển (phiên agent) | Bằng chứng |
 |---|---|---|---|---|---|
-| 2026-11-29 | GD2-KHUNG-02 | Chưa bắt đầu | Review | agent viết GD2-KHUNG-02 | Commit cục bộ trên nhánh `gd2/khung-building-blocks` (SHA ở báo cáo BC-01); chưa có PR, chưa có phiên review; chuyển thẳng từ `Chưa bắt đầu` do điều phối giao việc |
+| 2026-11-29 | GD2-KHUNG-02 | Chưa bắt đầu | Review | agent viết GD2-KHUNG-02 | Commit cục bộ trên nhánh `gd2/khung-building-blocks` (SHA `2e39982`); chưa có PR, chưa có phiên review; chuyển thẳng từ `Chưa bắt đầu` do điều phối giao việc |
+| 2026-11-30 | GD2-KHUNG-02 | Review | Đang làm | agent sửa GD2-KHUNG-02 | Finding review sau `2e39982`: 503 của `/health/ready` chưa đạt (cần `GD2-BB-03`); sửa test host thật, bảng tiến độ, tài liệu chạy dev; commit sửa là commit chứa dòng này |
 
 ## 3. Nhật ký quyết định phát sinh
 

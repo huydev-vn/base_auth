@@ -17,12 +17,6 @@ public sealed class MoHinhAppHostTests : IClassFixture<MoHinhFixture>
         ResourceNames.Mailpit, ResourceNames.ClamAv, ResourceNames.Api, ResourceNames.Bff, ResourceNames.Frontend,
     ];
 
-    // Tai nguyen phu: do Aspire tu sinh quanh Api, Bff, dev server Angular va hai tham so mat khau dev (ADR-0019 QD 5).
-    private static readonly string[] TaiNguyenPhuAspire =
-    [
-        "frontend-installer", "__dotnet-project-build", "api-rebuilder", "bff-rebuilder", "postgres-password", "valkey-password",
-    ];
-
     private readonly DistributedApplicationModel _mo;
 
     public MoHinhAppHostTests(MoHinhFixture fixture)
@@ -35,7 +29,16 @@ public sealed class MoHinhAppHostTests : IClassFixture<MoHinhFixture>
     {
         var ten = _mo.Resources.Select(r => r.Name).ToList();
 
-        ten.ShouldBe([.. TaiNguyenDuAn, .. TaiNguyenPhuAspire], ignoreOrder: true);
+        // Chi doi chieu tai nguyen cua du an; tai nguyen phu Aspire tu sinh (installer, rebuilder, build, tham so) khong xet.
+        foreach (var mong in TaiNguyenDuAn)
+        {
+            ten.ShouldContain(mong, StringComparer.Ordinal);
+        }
+
+        var container = _mo.Resources.OfType<ContainerResource>().Select(r => r.Name).ToList();
+        container.ShouldBe(
+            [ResourceNames.Postgres, ResourceNames.Valkey, ResourceNames.ObjectStore, ResourceNames.Mailpit, ResourceNames.ClamAv],
+            ignoreOrder: true);
     }
 
     [Fact]
@@ -50,6 +53,16 @@ public sealed class MoHinhAppHostTests : IClassFixture<MoHinhFixture>
     public void ThamChieu_KhiDocQuanHeBff_ThamChieuApiVaDevServerAngular()
     {
         ThamChieuCua(ResourceNames.Bff).ShouldBe([ResourceNames.Api, ResourceNames.Frontend], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void HealthCheck_KhiDocTaiNguyenHttp_ApiBffFrontendVaMailpitCoKiemTra()
+    {
+        foreach (var ten in new[] { ResourceNames.Api, ResourceNames.Bff, ResourceNames.Frontend, ResourceNames.Mailpit })
+        {
+            _mo.Resources.Single(r => string.Equals(r.Name, ten, StringComparison.Ordinal)).Annotations
+                .OfType<HealthCheckAnnotation>().ShouldNotBeEmpty($"{ten} phai co health check");
+        }
     }
 
     [Fact]
@@ -72,6 +85,19 @@ public sealed class MoHinhAppHostTests : IClassFixture<MoHinhFixture>
         image[ResourceNames.Mailpit].ShouldBe(Anh(ServiceImages.MailpitImage, ServiceImages.MailpitTag));
         image[ResourceNames.ClamAv].ShouldBe(Anh(ServiceImages.ClamAvImage, ServiceImages.ClamAvTag));
         image.Count.ShouldBe(5);
+    }
+
+    [Fact]
+    public void Image_KhiDoiChieuTenAnhVoiBangAdr0007Qd5_DungKhoDichVuTheoVaiTro()
+    {
+        // Ten anh viet thang (khong qua hang so) theo ADR-0007 QD 5: PostgreSQL, Valkey (thay Redis), SeaweedFS (thay MinIO), ClamAV, Mailpit.
+        var ten = ImageCuaTaiNguyen().ToDictionary(x => x.Key, x => x.Value[..x.Value.LastIndexOf(':')], StringComparer.Ordinal);
+
+        ten[ResourceNames.Postgres].ShouldBe("postgres");
+        ten[ResourceNames.Valkey].ShouldBe("valkey/valkey");
+        ten[ResourceNames.ObjectStore].ShouldBe("chrislusf/seaweedfs");
+        ten[ResourceNames.Mailpit].ShouldBe("axllent/mailpit");
+        ten[ResourceNames.ClamAv].ShouldBe("clamav/clamav");
     }
 
     [Fact]

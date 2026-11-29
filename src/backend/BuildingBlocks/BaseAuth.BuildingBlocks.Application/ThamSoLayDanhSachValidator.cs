@@ -47,7 +47,7 @@ public sealed class ThamSoLayDanhSachValidator : AbstractValidator<ThamSoLayDanh
         }
 
         var pageToiDa = (long)ThamSoLayDanhSach.TichToiDa / thamSo.PageSize;
-        nguCanh.AddFailure(new ValidationFailure(nameof(ThamSoLayDanhSach.Page), "Tích page x pageSize vượt giới hạn.", thamSo.Page)
+        nguCanh.AddFailure(new ValidationFailure(nameof(ThamSoLayDanhSach.Page), MaLoiTruong.ViPhamGiaTriToiDa, thamSo.Page)
         {
             ErrorCode = MaLoiTruong.ViPhamGiaTriToiDa,
             CustomState = LoaiViTriLoi.ThamSo,

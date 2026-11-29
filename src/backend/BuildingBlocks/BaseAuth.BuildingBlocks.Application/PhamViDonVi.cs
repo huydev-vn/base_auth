@@ -32,5 +32,20 @@ public sealed record PhamViDonVi
     public bool Equals(PhamViDonVi? other) =>
         other is not null && ToanHeThong == other.ToanHeThong && DanhSachDonViId.SetEquals(other.DanhSachDonViId);
 
-    public override int GetHashCode() => ToanHeThong ? 1 : DanhSachDonViId.Count;
+    /// <summary>Ma bam theo noi dung tap (phep XOR giao hoan nen khong phu thuoc thu tu); hai pham vi bang nhau cho cung ma bam.</summary>
+    public override int GetHashCode()
+    {
+        if (ToanHeThong)
+        {
+            return 1;
+        }
+
+        var maBam = 0;
+        foreach (var donViId in DanhSachDonViId)
+        {
+            maBam ^= donViId.GetHashCode();
+        }
+
+        return HashCode.Combine(false, maBam);
+    }
 }

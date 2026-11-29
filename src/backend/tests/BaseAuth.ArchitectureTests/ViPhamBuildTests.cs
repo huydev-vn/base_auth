@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text.RegularExpressions;
 using Shouldly;
 using Xunit;
@@ -63,38 +62,8 @@ public sealed partial class ViPhamBuildTests
         MaLoi(maRule).IsMatch(ketQua.DauRa).ShouldBeTrue($"Khong thay 'error {maRule}' trong dau ra build:\n{ketQua.DauRa}");
     }
 
-    private static async Task<(int MaThoat, string DauRa)> ChayBuildAsync(string tenTep, string noiDung)
-    {
-        var thuMuc = Path.Combine(ThuMucRepo.Backend, ThuMucRepo.TenThuMucThu, Guid.CreateVersion7(TimeProvider.System.GetUtcNow()).ToString("N"));
-        Directory.CreateDirectory(thuMuc);
-        try
-        {
-            await File.WriteAllTextAsync(Path.Combine(thuMuc, "Fixture.csproj"), CsprojMau).ConfigureAwait(false);
-            await File.WriteAllTextAsync(Path.Combine(thuMuc, tenTep), noiDung).ConfigureAwait(false);
-
-            var thongTin = new ProcessStartInfo("dotnet")
-            {
-                WorkingDirectory = thuMuc,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-            };
-            foreach (var doiSo in new[] { "build", "Fixture.csproj", "-c", "Release", "--nologo", "-nodeReuse:false", "-p:UseSharedCompilation=false", "-p:RestoreLockedMode=false" })
-            {
-                thongTin.ArgumentList.Add(doiSo);
-            }
-
-            using var tienTrinh = Process.Start(thongTin) ?? throw new InvalidOperationException("Khong chay duoc dotnet.");
-            var doc = tienTrinh.StandardOutput.ReadToEndAsync();
-            var docLoi = tienTrinh.StandardError.ReadToEndAsync();
-            await tienTrinh.WaitForExitAsync().ConfigureAwait(false);
-            return (tienTrinh.ExitCode, await doc.ConfigureAwait(false) + await docLoi.ConfigureAwait(false));
-        }
-        finally
-        {
-            Directory.Delete(thuMuc, recursive: true);
-        }
-    }
+    private static Task<(int MaThoat, string DauRa)> ChayBuildAsync(string tenTep, string noiDung) =>
+        DuAnMau.BuildAsync("Fixture.csproj", CsprojMau, new Dictionary<string, string>(StringComparer.Ordinal) { [tenTep] = noiDung });
 
     private static Regex MaLoi(string maRule) => new($@"error {Regex.Escape(maRule)}\b", RegexOptions.None, TimeSpan.FromSeconds(5));
 }

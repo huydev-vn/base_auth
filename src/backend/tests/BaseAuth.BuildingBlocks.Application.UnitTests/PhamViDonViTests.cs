@@ -54,6 +54,18 @@ public sealed class PhamViDonViTests
     }
 
     [Fact]
+    public void GetHashCode_KhiCungTapKhacThuTu_BangNhauVaTapKhacCungSoLuongKhacMaBam()
+    {
+        var a = PhamViDonVi.TaoTheoDonVi([DonViA, DonViB]);
+        var b = PhamViDonVi.TaoTheoDonVi([DonViB, DonViA]);
+        var khac = PhamViDonVi.TaoTheoDonVi([DonViA, Guid.Parse("00000000-0000-7000-8000-00000000000c")]);
+
+        a.GetHashCode().ShouldBe(b.GetHashCode());
+        a.GetHashCode().ShouldNotBe(khac.GetHashCode());
+        PhamViDonVi.TaoToanHeThong().GetHashCode().ShouldBe(PhamViDonVi.TaoToanHeThong().GetHashCode());
+    }
+
+    [Fact]
     public void TaoTheoDonVi_KhiNull_NemArgumentNullException()
     {
         Should.Throw<ArgumentNullException>(() => PhamViDonVi.TaoTheoDonVi(null!));

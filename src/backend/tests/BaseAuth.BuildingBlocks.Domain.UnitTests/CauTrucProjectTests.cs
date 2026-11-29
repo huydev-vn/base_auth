@@ -35,6 +35,28 @@ public sealed class CauTrucProjectTests
         thamChieu.ShouldNotContain(t => t.Contains("AspNetCore", StringComparison.Ordinal)
             || t.StartsWith("Npgsql", StringComparison.Ordinal)
             || t.StartsWith("BaseAuth.Modules", StringComparison.Ordinal));
+        thamChieu.ShouldNotContain(t => ThuVienCam.Any(tienTo => t.StartsWith(tienTo, StringComparison.Ordinal)));
+        thamChieu.ShouldNotContain(t => t.StartsWith("System.Net", StringComparison.Ordinal), "Khong dung kieu HTTP (KTB-AT-39).");
+    }
+
+    [Theory]
+    [InlineData(typeof(Entity<>))]
+    public void Domain_ChuKyKieu_KhongDungTimeProviderVaKieuHttp(Type kieuTrongAssembly)
+    {
+        const BindingFlags tatCa = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+        var cam = new[] { typeof(TimeProvider), typeof(System.Net.HttpStatusCode) };
+
+        var viPham = new List<string>();
+        foreach (var kieu in kieuTrongAssembly.Assembly.GetTypes())
+        {
+            var kieuDuocDung = kieu.GetFields(tatCa).Select(f => f.FieldType)
+                .Concat(kieu.GetProperties(tatCa).Select(p => p.PropertyType))
+                .Concat(kieu.GetMethods(tatCa).SelectMany(m => m.GetParameters().Select(p => p.ParameterType).Append(m.ReturnType)))
+                .Concat(kieu.GetConstructors(tatCa).SelectMany(c => c.GetParameters().Select(p => p.ParameterType)));
+            viPham.AddRange(kieuDuocDung.Where(cam.Contains).Select(k => $"{kieu.FullName} dung {k.FullName}"));
+        }
+
+        viPham.ShouldBeEmpty("Domain khong dung TimeProvider (KTB-DOM-03) va kieu HTTP (KTB-AT-39).");
     }
 
     [Fact]
@@ -43,6 +65,15 @@ public sealed class CauTrucProjectTests
         typeof(PagedResult<>).Assembly.GetReferencedAssemblies()
             .ShouldNotContain(a => a.Name == typeof(Entity<>).Assembly.GetName().Name);
     }
+
+    private static readonly string[] ThuVienCam =
+    [
+        "Mediator",
+        "FluentValidation",
+        "OpenIddict",
+        "Quartz",
+        "Riok.Mapperly",
+    ];
 
     private static string TimCsproj(string tenProject)
     {

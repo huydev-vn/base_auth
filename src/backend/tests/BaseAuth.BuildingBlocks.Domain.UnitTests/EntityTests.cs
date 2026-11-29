@@ -6,7 +6,7 @@ namespace BaseAuth.BuildingBlocks.Domain.UnitTests;
 
 public sealed class EntityTests
 {
-    private readonly record struct MauId(Guid Value);
+    private readonly record struct MauId(Guid GiaTri) : IIdKieuManh;
 
     private sealed class MauEntity : Entity<MauId>
     {
@@ -79,6 +79,31 @@ public sealed class EntityTests
         var id = TaoId(new DateTimeOffset(2026, 11, 30, 0, 0, 0, TimeSpan.Zero));
 
         new MauEntity(id).Id.ShouldBe(id);
-        ((id.Value.ToByteArray(bigEndian: true)[6] >> 4) & 0x0F).ShouldBe(7);
+        ((id.GiaTri.ToByteArray(bigEndian: true)[6] >> 4) & 0x0F).ShouldBe(7);
+    }
+
+    private sealed class MauEntityCon : Entity<MauId>
+    {
+        public MauEntityCon(MauId id)
+            : base(id)
+        {
+        }
+    }
+
+    [Fact]
+    public void SoSanh_LopConKeThua_KhacKieuKhongBangNhauDuCungId()
+    {
+        var id = new MauId(Guid.Parse("00000000-0000-7000-8000-000000000001"));
+
+        new MauEntity(id).Equals(new MauEntityCon(id)).ShouldBeFalse();
+        new MauEntityCon(id).Equals(new MauEntityCon(id)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Id_KhongCoSetterCongKhaiVaKhongInitKeThua()
+    {
+        var thuocTinh = typeof(Entity<MauId>).GetProperty(nameof(Entity<MauId>.Id))!;
+
+        thuocTinh.SetMethod.ShouldBeNull();
     }
 }

@@ -11,14 +11,16 @@ public sealed class AggregateRootTests
     private sealed record MauDaTaoDomainEvent(Guid Id, DateTimeOffset ThoiDiemTao, string Ten)
         : DomainEvent(Id, ThoiDiemTao);
 
-    private sealed class MauAggregate : AggregateRoot<Guid>
+    private readonly record struct MauId(Guid GiaTri) : IIdKieuManh;
+
+    private sealed class MauAggregate : AggregateRoot<MauId>
     {
-        private MauAggregate(Guid id)
+        private MauAggregate(MauId id)
             : base(id)
         {
         }
 
-        public static MauAggregate Tao(Guid id, string ten, DateTimeOffset thoiDiem)
+        public static MauAggregate Tao(MauId id, string ten, DateTimeOffset thoiDiem)
         {
             var aggregate = new MauAggregate(id);
             aggregate.TaoDomainEvent(new MauDaTaoDomainEvent(Guid.CreateVersion7(thoiDiem), thoiDiem, ten));
@@ -31,7 +33,7 @@ public sealed class AggregateRootTests
     [Fact]
     public void Tao_GhiNhanDomainEvent_LayDuocQuaGiaoDienAggregateRoot()
     {
-        IAggregateRoot aggregate = MauAggregate.Tao(Guid.CreateVersion7(ThoiDiem), "vai tro", ThoiDiem);
+        IAggregateRoot aggregate = MauAggregate.Tao(new MauId(Guid.CreateVersion7(ThoiDiem)), "vai tro", ThoiDiem);
 
         var su = aggregate.DanhSachDomainEvent.ShouldHaveSingleItem();
         su.ShouldBeOfType<MauDaTaoDomainEvent>().Ten.ShouldBe("vai tro");
@@ -41,7 +43,7 @@ public sealed class AggregateRootTests
     [Fact]
     public void XoaDanhSachDomainEvent_SauKhiLay_DanhSachRong()
     {
-        var aggregate = MauAggregate.Tao(Guid.CreateVersion7(ThoiDiem), "vai tro", ThoiDiem);
+        var aggregate = MauAggregate.Tao(new MauId(Guid.CreateVersion7(ThoiDiem)), "vai tro", ThoiDiem);
 
         aggregate.XoaDanhSachDomainEvent();
 
@@ -51,7 +53,7 @@ public sealed class AggregateRootTests
     [Fact]
     public void DanhSachDomainEvent_KhongChoSuaTuBenNgoai()
     {
-        var aggregate = MauAggregate.Tao(Guid.CreateVersion7(ThoiDiem), "vai tro", ThoiDiem);
+        var aggregate = MauAggregate.Tao(new MauId(Guid.CreateVersion7(ThoiDiem)), "vai tro", ThoiDiem);
 
         (aggregate.DanhSachDomainEvent is ICollection<DomainEvent> ghiDuoc && !ghiDuoc.IsReadOnly).ShouldBeFalse();
     }
@@ -59,7 +61,7 @@ public sealed class AggregateRootTests
     [Fact]
     public void TaoDomainEvent_Null_NemArgumentNullException()
     {
-        var aggregate = MauAggregate.Tao(Guid.CreateVersion7(ThoiDiem), "vai tro", ThoiDiem);
+        var aggregate = MauAggregate.Tao(new MauId(Guid.CreateVersion7(ThoiDiem)), "vai tro", ThoiDiem);
 
         Should.Throw<ArgumentNullException>(aggregate.DangKyNull);
     }
@@ -73,7 +75,7 @@ public sealed class AggregateRootTests
     [Fact]
     public void Entity_AggregateKeThuaEntity_SoSanhTheoId()
     {
-        var id = Guid.CreateVersion7(ThoiDiem);
+        var id = new MauId(Guid.CreateVersion7(ThoiDiem));
 
         MauAggregate.Tao(id, "a", ThoiDiem).ShouldBe(MauAggregate.Tao(id, "b", ThoiDiem));
     }

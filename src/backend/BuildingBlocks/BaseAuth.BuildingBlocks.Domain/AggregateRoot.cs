@@ -3,7 +3,7 @@ namespace BaseAuth.BuildingBlocks.Domain;
 /// <summary>Lop nen aggregate root: ghi nhan domain event khi trang thai doi, ha tang lay qua <see cref="IAggregateRoot"/>.</summary>
 /// <typeparam name="TId">Id kieu manh <c>&lt;KhaiNiem&gt;Id</c>.</typeparam>
 public abstract class AggregateRoot<TId> : Entity<TId>, IAggregateRoot
-    where TId : notnull
+    where TId : struct, IIdKieuManh
 {
     private readonly List<DomainEvent> _danhSachDomainEvent = [];
 

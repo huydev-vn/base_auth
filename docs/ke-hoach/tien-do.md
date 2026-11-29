@@ -54,13 +54,13 @@ Giai đoạn chỉ `Xong` khi báo cáo kết thúc giai đoạn đã gửi ch�
 
 | GĐ | Tổng | Chưa bắt đầu | Đang làm | Review | Xong |
 |---|---|---|---|---|---|
-| 2 | 13 | 11 | 1 | 1 | 0 |
+| 2 | 13 | 11 | 2 | 0 | 0 |
 | 3 | 27 | 27 | 0 | 0 | 0 |
 | 4 | 11 | 11 | 0 | 0 | 0 |
 | 5 | 5 | 5 | 0 | 0 | 0 |
 | 6 | 5 | 5 | 0 | 0 | 0 |
 | 7 | 4 | 4 | 0 | 0 | 0 |
-| **Cộng** | **65** | **63** | **1** | **1** | **0** |
+| **Cộng** | **65** | **63** | **2** | **0** | **0** |
 | `GD6-SUA-*` (2.7) | 0 | 0 | 0 | 0 | 0 |
 
 ### 1.3. Tài liệu và ADR mà gói phụ thuộc
@@ -187,7 +187,7 @@ Cột bổ sung theo TDO-03, TDO-04 (giữ bảng 2.1 đúng bốn cột).
 | Mã | Trạng thái | Phiên viết | Phiên review | Nhánh/PR | Bắt đầu | Xong | Ghi chú |
 |---|---|---|---|---|---|---|---|
 | GD2-KHUNG-02 | Đang làm | agent viết GD2-KHUNG-02 (2026-11-29) | — | gd2/khung-building-blocks (chưa có PR) | 2026-11-29 | — | Quay lại `Đang làm` (TDO-01) vì finding Nghiêm trọng: nghiệm thu "Api `/health/ready` 503 khi dừng PostgreSQL" CHƯA ĐẠT, Api chưa có check PostgreSQL/Valkey (thuộc `GD2-BB-03`); không chuyển `Review` cho đến khi có check hoặc có quyết định chủ dự án về phạm vi. Đã kiểm chứng 2026-11-30: AppHost chạy thật trên Windows, container và Api/Bff/frontend lên, `/health/ready` Api và Bff 200, frontend 200; test `WebApplicationFactory` trên `Program.cs` thật của Api và Bff. Chưa kiểm chứng: ảnh chụp dashboard cho PR; test so image với `deploy/compose.yaml` và Testcontainers (chưa có, thuộc `GD2-TK-01`, `GD2-BB-03`); health check cho `clamav` (không có kiểm tra TCP/clamd sẵn trong Aspire) |
-| GD2-BB-01 | Review | agent viết GD2-BB-01 (2026-11-30) | — | gd2/khung-building-blocks (chưa có PR) | 2026-11-30 | — | Chưa có phiên review. Kiểu `Error` của lộ trình tạm đặt tên `LoiMien` vì CA1716 chặn build, xem QD-030. Chưa làm: Id kiểu mạnh dùng chung (tên interface đánh dấu chờ từ điển, ADR-0021 QĐ 4); hai integration event dùng chung của KTB-BB-01 ngoài phạm vi gói |
+| GD2-BB-01 | Đang làm | agent viết GD2-BB-01 (2026-11-30) | — | gd2/khung-building-blocks (chưa có PR) | 2026-11-30 | — | Quay lại `Đang làm` (TDO-01): còn finding Nghiêm trọng chưa đóng là QD-030 (kiểu lỗi miền tạm tên `LoiMien` thay `Error` của lộ trình vì CA1716 chặn build; chờ chủ dự án chọn A/B); nghiệm thu 'unit test `Error`' chỉ đạt có điều kiện cho đến khi QD-030 duyệt. Đã sửa theo review: thêm từ điển (commit `b59de87`), thêm Id kiểu mạnh (`IIdKieuManh`, `IIdKieuManh<TId>`, `IdKieuManh.TaoMoi`; `Entity<TId>`/`AggregateRoot<TId>` ràng buộc `struct, IIdKieuManh`), `Result`/`Result<T>` có so sánh bằng, `Entity.Id` chỉ đọc, test cấu trúc theo KTB-AT-08/39. Giới hạn đã ghi: `Entity` so sánh theo `GetType()` không dùng với proxy lazy-loading. Ngoài phạm vi gói: hai integration event dùng chung của KTB-BB-01; value converter EF/JSON/route/OpenAPI của Id ở `GD2-BB-03`, `GD2-BB-04`; test ArchitectureTests đầy đủ ở gói sau |
 
 ### 2.2. GĐ 3 — Module backend lõi
 
@@ -286,6 +286,7 @@ Một dòng mỗi lần gói (kể cả `GD6-SUA-*`) đổi trạng thái (TDO-0
 | 2026-11-29 | GD2-KHUNG-02 | Chưa bắt đầu | Review | agent viết GD2-KHUNG-02 | Commit cục bộ trên nhánh `gd2/khung-building-blocks` (SHA `2e39982`); chưa có PR, chưa có phiên review; chuyển thẳng từ `Chưa bắt đầu` do điều phối giao việc |
 | 2026-11-30 | GD2-KHUNG-02 | Review | Đang làm | agent sửa GD2-KHUNG-02 | Finding review sau `2e39982`: 503 của `/health/ready` chưa đạt (cần `GD2-BB-03`); sửa test host thật, bảng tiến độ, tài liệu chạy dev; commit sửa là commit chứa dòng này |
 | 2026-11-30 | GD2-BB-01 | Chưa bắt đầu | Review | agent viết GD2-BB-01 | Commit cục bộ trên nhánh `gd2/khung-building-blocks` (SHA ghi ở báo cáo BC-01); chưa có PR, chưa có phiên review; chuyển thẳng từ `Chưa bắt đầu` do điều phối giao việc |
+| 2026-11-30 | GD2-BB-01 | Review | Đang làm | agent sửa GD2-BB-01 | Finding review sau commit `e70e76f`: QD-030 chưa duyệt (Nghiêm trọng, giữ `LoiMien`, chờ chủ dự án); đã đóng: thiếu từ điển (`b59de87`), thiếu Id kiểu mạnh, finding Nhỏ. Dòng 2.8 trước ghi 'SHA ghi ở báo cáo BC-01': SHA thật là `e70e76f`; Co-Authored-By theo cấu hình agent của phiên (`Claude Opus 5.5`) |
 
 ## 3. Nhật ký quyết định phát sinh
 

@@ -1,9 +1,12 @@
 namespace BaseAuth.BuildingBlocks.Domain;
 
-/// <summary>Entity dinh danh bang Id kieu manh do ung dung sinh (ADR-0021); bang nhau khi cung kieu va cung Id.</summary>
+/// <summary>
+/// Entity dinh danh bang Id kieu manh do ung dung sinh (ADR-0021); bang nhau khi cung kieu va cung Id.
+/// Gioi han: so sanh dung <c>GetType()</c> nen khong dung voi proxy lazy-loading (EF); base khong bat lazy-loading proxy.
+/// </summary>
 /// <typeparam name="TId">Id kieu manh <c>&lt;KhaiNiem&gt;Id</c>.</typeparam>
 public abstract class Entity<TId> : IEquatable<Entity<TId>>
-    where TId : notnull
+    where TId : struct, IIdKieuManh
 {
     protected Entity(TId id)
     {
@@ -15,7 +18,7 @@ public abstract class Entity<TId> : IEquatable<Entity<TId>>
         Id = id;
     }
 
-    public TId Id { get; protected init; }
+    public TId Id { get; }
 
     public bool Equals(Entity<TId>? other)
     {

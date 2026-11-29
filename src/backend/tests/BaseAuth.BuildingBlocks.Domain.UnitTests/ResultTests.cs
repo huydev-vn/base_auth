@@ -63,4 +63,37 @@ public sealed class ResultTests
         ketQua.LaThanhCong.ShouldBeTrue();
         ketQua.GiaTri.ShouldBeNull();
     }
+
+    [Fact]
+    public void SoSanhBang_KhongGiaTri_ThanhCongBangThanhCongVaThatBaiTheoLoi()
+    {
+        var loiBang = new LoiMien("PhanQuyen.VaiTro.MaDaTonTai", "Ma vai tro da ton tai", LoaiLoi.XungDot);
+        var loiKhac = new LoiMien("PhanQuyen.VaiTro.KhongTimThay", "Khong tim thay", LoaiLoi.KhongTimThay);
+
+        (Result.ThanhCong() == Result.ThanhCong()).ShouldBeTrue();
+        (Result.ThatBai(LoiMau) == Result.ThatBai(loiBang)).ShouldBeTrue();
+        Result.ThatBai(LoiMau).GetHashCode().ShouldBe(Result.ThatBai(loiBang).GetHashCode());
+        (Result.ThatBai(LoiMau) != Result.ThatBai(loiKhac)).ShouldBeTrue();
+        (Result.ThanhCong() == Result.ThatBai(LoiMau)).ShouldBeFalse();
+        Result.ThanhCong().Equals(null).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void SoSanhBang_CoGiaTri_TheoGiaTriVaLoi()
+    {
+        (Result.ThanhCong(42) == Result.ThanhCong(42)).ShouldBeTrue();
+        Result.ThanhCong(42).GetHashCode().ShouldBe(Result.ThanhCong(42).GetHashCode());
+        (Result.ThanhCong(42) == Result.ThanhCong(43)).ShouldBeFalse();
+        (Result.ThanhCong<string?>(null) == Result.ThanhCong<string?>(null)).ShouldBeTrue();
+        (Result.ThatBai<int>(LoiMau) == Result.ThatBai<int>(LoiMau)).ShouldBeTrue();
+        (Result.ThatBai<int>(LoiMau) == Result.ThanhCong(0)).ShouldBeFalse();
+        (Result.ThanhCong(1) != Result.ThanhCong(2)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void BatBien_KetQuaKhongCoSetterCongKhai()
+    {
+        typeof(Result).GetProperties().ShouldAllBe(p => p.SetMethod == null);
+        typeof(Result<int>).GetProperties().ShouldAllBe(p => p.SetMethod == null);
+    }
 }

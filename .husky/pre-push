@@ -1,0 +1,20 @@
+# Hook pre-push (GCI-HOOK-01): build backend và lint + test frontend khi có thay đổi tương ứng so với nhánh đích.
+nhanh_dich=$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+if [ -z "$nhanh_dich" ] && git rev-parse --verify --quiet origin/main >/dev/null; then
+  nhanh_dich=origin/main
+fi
+
+if [ -n "$nhanh_dich" ]; then
+  tep_doi=$(git diff --name-only "$nhanh_dich"...HEAD)
+else
+  # Chưa có nhánh đích để so sánh: coi như mọi phần đều thay đổi.
+  tep_doi=$(printf 'src/backend/\nsrc/frontend/\n')
+fi
+
+if printf '%s\n' "$tep_doi" | grep -q '^src/backend/'; then
+  dotnet build src/backend/BaseAuth.slnx -c Release || exit 1
+fi
+
+if printf '%s\n' "$tep_doi" | grep -q '^src/frontend/'; then
+  (cd src/frontend && npm run lint && npm test) || exit 1
+fi

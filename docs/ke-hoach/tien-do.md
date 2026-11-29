@@ -176,7 +176,7 @@ Tên gói và cột phụ thuộc: xem `lo-trinh.md` (cùng mã). "Mức": M = M
 | GD2-BB-06 | T | — | — |
 | GD2-KT-01 | M | 1.3.2#5, #9, #10, #14, #15; `kiem-thu.md`; ADR-0016 | Phải `Xong` trước khi bất kỳ `GD3-*` nào sang `Review` |
 | GD2-KT-02 | T | 1.3.2#11 | — |
-| GD2-FE-01 | T | `kien-truc-frontend.md`; `kiem-thu.md`; ADR-0015, 0016; 1.3.4: client TS | — |
+| GD2-FE-01 | T | `kien-truc-frontend.md`; `kiem-thu.md`; ADR-0015, 0016; 1.3.4: client TS | Review | agent viết GD2-FE-01 (2026-11-29) | — | gd2/khung-building-blocks (chưa có PR) | 2026-11-29 | — | ADR-0022 (công cụ sinh kiểu) ở trạng thái Đề xuất, chờ chủ dự án duyệt; `api.generated.ts` là bản khởi tạo rỗng, sinh thật ở GĐ3 khi backend có `/openapi/v1.json` |
 | GD2-CI-01 | T | `git-ci.md`; 1.3.4: giấy phép package | Bảo vệ nhánh và bật báo cáo lỗ hổng riêng tư do chủ dự án thực hiện |
 | GD2-TK-01 | T | `git-ci.md`; ADR-0018 (ADR-0013 đã chấp nhận) | — |
 
@@ -274,8 +274,7 @@ Một dòng mỗi lần gói (kể cả `GD6-SUA-*`) đổi trạng thái (TDO-0
 
 | Ngày | Mã gói | Từ | Sang | Người chuyển (phiên agent) | Bằng chứng |
 |---|---|---|---|---|---|
-
-Chưa có lần chuyển nào.
+| 2026-11-29 | GD2-FE-01 | Chưa bắt đầu | Review | agent viết GD2-FE-01 | Commit cục bộ trên nhánh `gd2/khung-building-blocks` (SHA ở báo cáo BC-01); chưa có PR, chưa có phiên review; chuyển thẳng từ `Chưa bắt đầu` do điều phối giao việc, ADR-0022 chưa duyệt |
 
 ## 3. Nhật ký quyết định phát sinh
 

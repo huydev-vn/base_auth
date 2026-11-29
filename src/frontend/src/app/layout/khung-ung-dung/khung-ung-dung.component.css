@@ -1,0 +1,15 @@
+.khung-ung-dung__dau-trang {
+  padding: var(--spacing-khung);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.khung-ung-dung__ten-he-thong {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.khung-ung-dung__noi-dung {
+  flex: 1;
+  padding: var(--spacing-khung);
+}

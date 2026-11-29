@@ -1,0 +1,20 @@
+// Theme Angular Material (M3). Tệp này đứng trước styles.css để khai báo thứ tự cascade layer;
+// giá trị màu thực tế của theme được ghi đè từ token Tailwind trong styles.css (một nguồn sự thật).
+@use '@angular/material' as mat;
+
+@layer theme, base, material, components, utilities;
+
+@layer material {
+  html {
+    @include mat.theme(
+      (
+        color: mat.$azure-palette,
+        typography: (
+          plain-family: system-ui,
+          brand-family: system-ui,
+        ),
+        density: 0,
+      )
+    );
+  }
+}

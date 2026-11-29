@@ -1,0 +1,14 @@
+{
+  "chung": {
+    "tieuDe": {
+      "tenHeThong": "Administration system"
+    },
+    "hanhDong": {
+      "luu": "Save",
+      "huy": "Cancel"
+    },
+    "trangThai": {
+      "dangTai": "Loading"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.angular/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+src/app/core/api/api.generated.ts
+src/app/core/api/ma-loi-quyen-han-gia-tri.generated.json

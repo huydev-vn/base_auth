@@ -1,0 +1,14 @@
+{
+  "chung": {
+    "tieuDe": {
+      "tenHeThong": "Hệ thống quản trị"
+    },
+    "hanhDong": {
+      "luu": "Lưu",
+      "huy": "Hủy"
+    },
+    "trangThai": {
+      "dangTai": "Đang tải"
+    }
+  }
+}

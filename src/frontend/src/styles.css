@@ -1,0 +1,41 @@
+/*
+ * Thứ tự cascade layer được khai báo ở material-theme.scss (tệp nạp trước):
+ * theme, base, material, components, utilities.
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* Nguồn sự thật duy nhất cho màu và khoảng cách; Tailwind sinh tiện ích và biến CSS từ đây. */
+@theme {
+  --color-primary: #0b57d0;
+  --color-on-primary: #ffffff;
+  --color-surface: #fdfbff;
+  --color-on-surface: #1b1b1f;
+  --color-surface-variant: #e1e2ec;
+  --color-on-surface-variant: #44474f;
+  --color-outline: #74777f;
+  --spacing-khung: 1rem;
+}
+
+/* Theme Material đọc cùng giá trị qua token hệ thống --mat-sys-*. */
+@layer material {
+  html {
+    --mat-sys-primary: var(--color-primary);
+    --mat-sys-on-primary: var(--color-on-primary);
+    --mat-sys-surface: var(--color-surface);
+    --mat-sys-on-surface: var(--color-on-surface);
+    --mat-sys-surface-variant: var(--color-surface-variant);
+    --mat-sys-on-surface-variant: var(--color-on-surface-variant);
+    --mat-sys-outline: var(--color-outline);
+  }
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: system-ui, sans-serif;
+  }
+}

@@ -71,6 +71,7 @@
 | [0019](./0019-aspire-cho-moi-truong-dev.md) | .NET Aspire chỉ cho môi trường phát triển | Đề xuất | KTB-BFF-02, KTB-BFF-03 |
 | [0020](./0020-nhat-ky-chong-sua-doi.md) | Nhật ký chống sửa đổi: quyền chỉ-thêm, trigger, số thứ tự, chuỗi băm, điểm neo | Đề xuất | GD3-NHATKY-01, GD3-NHATKY-02; KTB-DL-06 |
 | [0021](./0021-dinh-danh-khoa-chinh.md) | Khóa chính UUID v7 ứng dụng sinh, Id kiểu mạnh | Đề xuất | DT-DB-04, bảng 6.2 |
+| [0022](./0022-cong-cu-sinh-kieu-openapi.md) | Sinh kiểu TypeScript từ OpenAPI bằng openapi-typescript, ApiService viết tay | Đề xuất | ADR-FE-04, KTF-HTTP-03, DT-NG-04; `GD2-FE-01` |
 
 ## 5. Quy trình
 

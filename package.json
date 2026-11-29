@@ -1,0 +1,15 @@
+{
+  "name": "base-auth-hook-git",
+  "private": true,
+  "description": "Công cụ hook git của repo (husky, lint-staged, commitlint). Không chứa mã ứng dụng; ứng dụng frontend ở src/frontend.",
+  "scripts": {
+    "prepare": "husky",
+    "audit": "npm audit --audit-level=low"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.6.3"
+  }
+}

@@ -1,0 +1,2 @@
+# Hook commit-msg (GCI-HOOK-01): kiểm Conventional Commits bằng commitlint.
+npx --no -- commitlint --edit "$1"

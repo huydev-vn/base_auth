@@ -1,0 +1,9 @@
+# Hook pre-commit (git-ci.md GCI-HOOK-01, GCI-HOOK-02): lint-staged rồi gitleaks trên nội dung stage.
+npx lint-staged
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "Không tìm thấy gitleaks trong PATH. Cài gitleaks theo hướng dẫn dev của repo rồi commit lại." >&2
+  echo "Cấm bỏ qua hook (git commit --no-verify, HUSKY=0): NTLV-CAM-03." >&2
+  exit 1
+fi
+gitleaks git --pre-commit --staged --redact

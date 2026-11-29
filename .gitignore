@@ -30,3 +30,5 @@ appsettings.*.local.json
 .idea/
 Thumbs.db
 .DS_Store
+
+.fixture-tmp/

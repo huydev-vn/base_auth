@@ -35,3 +35,6 @@ dotnet_diagnostic.CA1031.severity = error
 dotnet_diagnostic.RCS1075.severity = error
 dotnet_diagnostic.CA2012.severity = error
 dotnet_diagnostic.CS4014.severity = error
+
+# NTLV-CAM-01, CAM-10, KTB-AT-30..32: BannedApiAnalyzers la loi build
+dotnet_diagnostic.RS0030.severity = error

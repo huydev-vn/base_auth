@@ -1,11 +1,8 @@
-using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using BaseAuth.BuildingBlocks.Application;
 using BaseAuth.BuildingBlocks.Contracts;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -14,7 +11,7 @@ using Npgsql;
 namespace BaseAuth.BuildingBlocks.Infrastructure;
 
 /// <summary>
-/// Mot vong quet outbox cua mot module (KTB-OB-03): (1) thue lo trong giao dich ngan, <c>FOR UPDATE SKIP LOCKED</c>, commit ngay; (2) xu ly ngoai giao dich,
+/// Mot vong quet outbox cua mot module (KTB-OB-03): (1) thue lo bang <c>UPDATE</c> co dieu kien (LINQ, khong SQL tho): moi dong chi mot ban sao thue duoc, commit ngay; (2) xu ly ngoai giao dich,
 /// moi handler trong scope DI he thong rieng va giao dich rieng cua module nhan (lop boc inbox, KTB-OB-04); (3) ghi ket qua bang <c>UPDATE</c> co dieu kien
 /// "ma lan thue bang ma cua ban sao nay". Giao it nhat mot lan; "dung mot lan ve hieu ung" do inbox bao dam. "Hien tai" lay tu <see cref="TimeProvider"/>.
 /// </summary>
@@ -26,6 +23,8 @@ public sealed class OutboxProcessor(
     TimeProvider thoiGian,
     ILogger<OutboxProcessor> logger)
 {
+    private const int SoLanChonLaiKhiTranh = 5;
+
     private static readonly JsonSerializerOptions TuyChonJson = new(JsonSerializerDefaults.Web);
 
     /// <summary>Quet mot lan outbox cua <paramref name="module"/>; tra so ban ghi da duoc thue va xu ly (thanh cong hoac that bai).</summary>
@@ -37,6 +36,7 @@ public sealed class OutboxProcessor(
         OutboxLog.DaThueLo(logger, module.Module.Ten, danhSach.Count);
         foreach (var banGhi in danhSach)
         {
+            await GiaHanThueAsync(module, maLanThue, cancellationToken).ConfigureAwait(false);
             await XuLyBanGhiAsync(module, banGhi, maLanThue, cancellationToken).ConfigureAwait(false);
         }
 
@@ -59,46 +59,75 @@ public sealed class OutboxProcessor(
         var db = LayDbContext(scope, module);
         var bayGio = DateTimeOffsetMicroConverter.LamTron(thoiGian.GetUtcNow());
         var maLanThue = new Guid(RandomNumberGenerator.GetBytes(16));
+        var hetHan = bayGio.AddSeconds(cauHinh.ThoiGianThueGiay);
 
-        using var giaoDich = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-        var loaiEntity = db.Model.FindEntityType(typeof(OutboxEntry))!;
-        var tenBang = db.GetService<ISqlGenerationHelper>().DelimitIdentifier(loaiEntity.GetTableName()!, loaiEntity.GetSchema());
-        var cauLenh = string.Create(
-            CultureInfo.InvariantCulture,
-            $"SELECT * FROM {tenBang} WHERE thoi_diem_xu_ly_xong IS NULL AND so_lan_thu_lai < {{0}} AND thoi_diem_thu_lai_tiep_theo <= {{1}} AND (thoi_diem_het_han_thue IS NULL OR thoi_diem_het_han_thue < {{1}}) ORDER BY thoi_diem_tao, id LIMIT {{2}} FOR UPDATE SKIP LOCKED");
-
-        // NTLV-NL-003: dinh danh bang (schema, ten bang) lay tu metadata EF va dat trong ngoac kep bang ISqlGenerationHelper; moi gia tri la tham so (CSDL-13 ngoai le BB).
-#pragma warning disable RS0030, EF1002 // NTLV-NL-003
-        var danhSach = await db.Set<OutboxEntry>()
-            .FromSqlRaw(cauLenh, cauHinh.NguongThuLai, bayGio, cauHinh.SoBanGhiMoiLo)
-            .AsNoTracking()
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
-#pragma warning restore RS0030, EF1002
-
-        if (danhSach.Count > 0)
+        // Moi ban sao chon id ung vien bang LINQ roi chiem bang mot UPDATE co lai dieu kien: PostgreSQL (READ COMMITTED) lam UPDATE cua ban sao sau cho den khi UPDATE
+        // truoc commit roi danh gia lai WHERE, nen mot dong chi co mot ma lan thue. Ban sao thua cuoc chon lai (toi da SoLanChonLaiKhiTranh lan) thay vi bo vong.
+        for (var lan = 0; lan < SoLanChonLaiKhiTranh; lan++)
         {
-            var danhSachId = danhSach.Select(e => e.Id).ToList();
-            var hetHan = bayGio.AddSeconds(cauHinh.ThoiGianThueGiay);
-            _ = await db.Set<OutboxEntry>()
-                .Where(e => danhSachId.Contains(e.Id))
+            var danhSachId = await db.Set<OutboxEntry>()
+                .Where(e => e.ThoiDiemXuLyXong == null
+                    && e.SoLanThuLai < cauHinh.NguongThuLai
+                    && e.ThoiDiemThuLaiTiepTheo <= bayGio
+                    && (e.ThoiDiemHetHanThue == null || e.ThoiDiemHetHanThue < bayGio))
+                .OrderBy(e => e.ThoiDiemTao)
+                .ThenBy(e => e.Id)
+                .Take(cauHinh.SoBanGhiMoiLo)
+                .Select(e => e.Id)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+            if (danhSachId.Count == 0)
+            {
+                break;
+            }
+
+            var soDongThue = await db.Set<OutboxEntry>()
+                .Where(e => danhSachId.Contains(e.Id)
+                    && e.ThoiDiemXuLyXong == null
+                    && e.SoLanThuLai < cauHinh.NguongThuLai
+                    && e.ThoiDiemThuLaiTiepTheo <= bayGio
+                    && (e.ThoiDiemHetHanThue == null || e.ThoiDiemHetHanThue < bayGio))
                 .ExecuteUpdateAsync(
                     s => s.SetProperty(e => e.ThoiDiemHetHanThue, hetHan).SetProperty(e => e.MaLanThue, maLanThue),
                     cancellationToken)
                 .ConfigureAwait(false);
+            if (soDongThue > 0)
+            {
+                break;
+            }
         }
 
-        await giaoDich.CommitAsync(cancellationToken).ConfigureAwait(false);
+        var danhSach = await db.Set<OutboxEntry>()
+            .AsNoTracking()
+            .Where(e => e.MaLanThue == maLanThue)
+            .OrderBy(e => e.ThoiDiemTao)
+            .ThenBy(e => e.Id)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
         return (danhSach, maLanThue);
+    }
+
+    private async Task GiaHanThueAsync(ModuleDbContextRegistration module, Guid maLanThue, CancellationToken cancellationToken)
+    {
+        // Lo xu ly tuan tu: gia han thue cac ban ghi con lai truoc moi ban ghi de T chi can lon hon thoi gian xu ly toi da MOT ban ghi, khong phai ca lo (KTB-OB-03 buoc 4).
+        using var scope = scopeFactory.CreateScope();
+        var db = LayDbContext(scope, module);
+        var hetHan = DateTimeOffsetMicroConverter.LamTron(thoiGian.GetUtcNow()).AddSeconds(tuyChon.Value.ThoiGianThueGiay);
+        _ = await db.Set<OutboxEntry>()
+            .Where(e => e.MaLanThue == maLanThue && e.ThoiDiemXuLyXong == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(e => e.ThoiDiemHetHanThue, hetHan), cancellationToken)
+            .ConfigureAwait(false);
     }
 
     private async Task XuLyBanGhiAsync(ModuleDbContextRegistration module, OutboxEntry banGhi, Guid maLanThue, CancellationToken cancellationToken)
     {
         var kieuEvent = registry.TimKieu(banGhi.TenKieu);
-        string? loi = null;
+        string? loi;
         if (kieuEvent is null)
         {
-            OutboxLog.KhongCoHandler(logger, module.Module.Ten, banGhi.Id, banGhi.TenKieu);
+            // Ten kieu khong co trong danh muc (doi ten/xoa kieu, ban sao chay ma cu hon): that bai de thu lai, khong danh dau xong (khong mat event).
+            loi = "KieuEventKhongNhanDien";
+            OutboxLog.KieuKhongNhanDien(logger, module.Module.Ten, banGhi.Id, banGhi.TenKieu, banGhi.CorrelationId);
         }
         else
         {
@@ -110,40 +139,46 @@ public sealed class OutboxProcessor(
 
     private async Task<string?> GoiMoiHandlerAsync(ModuleDbContextRegistration module, OutboxEntry banGhi, Type kieuEvent, CancellationToken cancellationToken)
     {
-        string? loiDauTien = null;
-        IntegrationEvent suKien;
+        IntegrationEvent? suKien;
         try
         {
-            suKien = (IntegrationEvent)JsonSerializer.Deserialize(banGhi.NoiDung, kieuEvent, TuyChonJson)!;
+            suKien = (IntegrationEvent?)JsonSerializer.Deserialize(banGhi.NoiDung, kieuEvent, TuyChonJson);
         }
-        catch (JsonException loiJson)
+        catch (Exception loiJson) when (loiJson is JsonException or NotSupportedException or ArgumentException)
         {
             return $"{kieuEvent.FullName}: {loiJson.GetType().FullName}";
         }
 
+        if (suKien is null)
+        {
+            return $"{kieuEvent.FullName}: NoiDungRong";
+        }
+
+        string? loiDauTien = null;
         foreach (var dangKy in registry.LayDanhSachHandler(kieuEvent))
         {
-            // NTLV-NL-002 vi tri 1 (CAM-07): bien quanh mot handler cua mot ban ghi; loi duoc ghi vao dong outbox (so lan thu lai, loi) va log, khong bi nuot.
-#pragma warning disable CA1031 // NTLV-NL-002
-            try
+            // Lenh goi handler chay thanh Task rieng va doi bang WhenAny (khong nem): loi cua handler duoc doc tu Task, ghi vao dong outbox va log, khong bi nuot (CAM-07).
+            var tacVu = XuLyHandlerAsync(dangKy, suKien, cancellationToken);
+            _ = await Task.WhenAny(tacVu).ConfigureAwait(false);
+            if (tacVu.IsCompletedSuccessfully)
             {
-                await XuLyHandlerAsync(dangKy, suKien, cancellationToken).ConfigureAwait(false);
+                continue;
             }
-            catch (Exception loiHandler) when (loiHandler is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
-            {
-                loiDauTien ??= $"{dangKy.KieuHandler.FullName}: {loiHandler.GetType().FullName}";
-                var soLanSau = banGhi.SoLanThuLai + 1;
-                OutboxLog.HandlerThatBai(
-                    logger,
-                    module.Module.Ten,
-                    banGhi.Id,
-                    soLanSau,
-                    dangKy.KieuHandler.FullName ?? dangKy.KieuHandler.Name,
-                    loiHandler.GetType().FullName ?? loiHandler.GetType().Name,
-                    thoiGian.GetUtcNow().Add(tuyChon.Value.TinhBackoff(soLanSau)),
-                    banGhi.CorrelationId);
-            }
-#pragma warning restore CA1031
+
+            cancellationToken.ThrowIfCancellationRequested();
+            var loiHandler = tacVu.Exception?.InnerExceptions[0];
+            var tenKieuLoi = loiHandler?.GetType().FullName ?? typeof(OperationCanceledException).FullName!;
+            loiDauTien ??= $"{dangKy.KieuHandler.FullName}: {tenKieuLoi}";
+            var soLanSau = banGhi.SoLanThuLai + 1;
+            OutboxLog.HandlerThatBai(
+                logger,
+                module.Module.Ten,
+                banGhi.Id,
+                soLanSau,
+                dangKy.KieuHandler.FullName ?? dangKy.KieuHandler.Name,
+                tenKieuLoi,
+                thoiGian.GetUtcNow().Add(tuyChon.Value.TinhBackoff(soLanSau)),
+                banGhi.CorrelationId);
         }
 
         return loiDauTien;

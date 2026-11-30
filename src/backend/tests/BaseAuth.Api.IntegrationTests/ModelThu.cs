@@ -149,6 +149,9 @@ public static class ModelThu
 
         public bool DomainEventVongLap { get; set; }
 
+        /// <summary>Do tre that (dong ho he thong, khong qua <see cref="TimeProvider"/>) cua handler dau tien sau khi bao bat dau.</summary>
+        public TimeSpan DoTreXuLy { get; set; }
+
         public TaskCompletionSource<bool>? ChoBatDau { get; set; }
 
         public TaskCompletionSource<bool>? ChoTiepTuc { get; set; }
@@ -206,6 +209,11 @@ public static class ModelThu
                 {
                     _ = await choTiepTuc.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
                 }
+            }
+
+            if (dieuKhien.DoTreXuLy > TimeSpan.Zero)
+            {
+                await Task.Delay(dieuKhien.DoTreXuLy, cancellationToken).ConfigureAwait(false);
             }
 
             if (soLan <= dieuKhien.SoLanNemLoiTruocKhiThanhCong)

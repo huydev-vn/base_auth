@@ -245,4 +245,104 @@ public sealed class OutboxInboxTests(PostgreSqlFixture postgres)
         await dichVuNen.StopAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
         xong.ShouldBeTrue("Dich vu nen phai phat event trong vong 20 giay.");
     }
+
+    [Fact]
+    public async Task Phat_KhiTenKieuKhongNhanDienDuoc_TinhLaThatBaiVaThuLaiKhongDanhDauXong()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var chuoi = await postgres.TaoCsdlTuMauAsync().ConfigureAwait(true);
+        using var moiTruong = MoiTruongThu.Tao(chuoi);
+        var id = (await GuiSuKienAsync(moiTruong, 1).ConfigureAwait(true))[0];
+        _ = await PostgreSqlFixture.ChayLenhAsync(chuoi, $"UPDATE kiem_thu.outbox SET ten_kieu = 'Ten.Kieu.Da.Doi.Hoac.Xoa' WHERE id = '{id}'").ConfigureAwait(true);
+
+        (await LayBoXuLy(moiTruong).QuetMotLanAsync(LayModule(moiTruong), ct).ConfigureAwait(true)).ShouldBe(1);
+
+        (await DemAsync(chuoi, $"SELECT count(*) FROM kiem_thu.outbox WHERE id = '{id}' AND thoi_diem_xu_ly_xong IS NULL AND so_lan_thu_lai = 1 AND loi = 'KieuEventKhongNhanDien' AND ma_lan_thue IS NULL").ConfigureAwait(true)).ShouldBe(1);
+        (await DemAsync(chuoi, "SELECT count(*) FROM kiem_thu.inbox").ConfigureAwait(true)).ShouldBe(0);
+
+        moiTruong.DongHo.Tien(TimeSpan.FromSeconds(2));
+        (await LayBoXuLy(moiTruong).QuetMotLanAsync(LayModule(moiTruong), ct).ConfigureAwait(true)).ShouldBe(1, "Sau backoff ban ghi duoc thu lai (de ban sao co ma moi phat duoc khi trien khai cuon chieu).");
+        (await DemAsync(chuoi, $"SELECT so_lan_thu_lai FROM kiem_thu.outbox WHERE id = '{id}'").ConfigureAwait(true)).ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Phat_KhiNoiDungJsonNull_BanGhiThatBaiTheoTungDongVaKhongKetCaLo()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var chuoi = await postgres.TaoCsdlTuMauAsync().ConfigureAwait(true);
+        using var moiTruong = MoiTruongThu.Tao(chuoi);
+        var danhSachId = await GuiSuKienAsync(moiTruong, 2).ConfigureAwait(true);
+        var hong = danhSachId.Min();
+        var tot = danhSachId.Max();
+        _ = await PostgreSqlFixture.ChayLenhAsync(chuoi, $"UPDATE kiem_thu.outbox SET noi_dung = 'null' WHERE id = '{hong}'").ConfigureAwait(true);
+
+        (await LayBoXuLy(moiTruong).QuetMotLanAsync(LayModule(moiTruong), ct).ConfigureAwait(true)).ShouldBe(2);
+
+        (await DemAsync(chuoi, $"SELECT count(*) FROM kiem_thu.outbox WHERE id = '{hong}' AND thoi_diem_xu_ly_xong IS NULL AND so_lan_thu_lai = 1 AND loi LIKE '%NoiDungRong' AND ma_lan_thue IS NULL").ConfigureAwait(true)).ShouldBe(1);
+        (await DemAsync(chuoi, $"SELECT count(*) FROM kiem_thu.outbox WHERE id = '{tot}' AND thoi_diem_xu_ly_xong IS NOT NULL").ConfigureAwait(true)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Phat_KhiBanSaoBiHuyGiuaChungSauKhiThueLo_LoDuocBanSaoKhacPhatDungMotLanSauHanThue()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var chuoi = await postgres.TaoCsdlTuMauAsync().ConfigureAwait(true);
+        using var moiTruong = MoiTruongThu.Tao(chuoi);
+        var id = (await GuiSuKienAsync(moiTruong, 1).ConfigureAwait(true))[0];
+        moiTruong.DieuKhien.ChoBatDau = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        moiTruong.DieuKhien.ChoTiepTuc = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var huy = CancellationTokenSource.CreateLinkedTokenSource(ct);
+
+        var xuLyDau = Task.Run(async () => await LayBoXuLy(moiTruong).QuetMotLanAsync(LayModule(moiTruong), huy.Token).ConfigureAwait(false), ct);
+        _ = await moiTruong.DieuKhien.ChoBatDau.Task.WaitAsync(TimeSpan.FromSeconds(30), ct).ConfigureAwait(true);
+        await huy.CancelAsync().ConfigureAwait(true);
+        var biHuy = false;
+        try
+        {
+            _ = await xuLyDau.WaitAsync(TimeSpan.FromSeconds(30), ct).ConfigureAwait(true);
+        }
+        catch (OperationCanceledException)
+        {
+            biHuy = true;
+        }
+
+        biHuy.ShouldBeTrue("Host dung: huy phai lan ra ngoai, khong bi coi la loi handler.");
+        (await DemAsync(chuoi, $"SELECT count(*) FROM kiem_thu.outbox WHERE id = '{id}' AND thoi_diem_xu_ly_xong IS NULL AND ma_lan_thue IS NOT NULL AND so_lan_thu_lai = 0").ConfigureAwait(true)).ShouldBe(1);
+        (await DemAsync(chuoi, "SELECT count(*) FROM kiem_thu.inbox").ConfigureAwait(true)).ShouldBe(0);
+
+        moiTruong.DieuKhien.ChoBatDau = null;
+        moiTruong.DieuKhien.ChoTiepTuc = null;
+        (await LayBoXuLy(moiTruong).QuetMotLanAsync(LayModule(moiTruong), ct).ConfigureAwait(true)).ShouldBe(0, "Con trong han thue T cua lan bi huy.");
+        moiTruong.DongHo.Tien(TimeSpan.FromSeconds(new OutboxOptions().ThoiGianThueGiay + 1));
+        (await LayBoXuLy(moiTruong).QuetMotLanAsync(LayModule(moiTruong), ct).ConfigureAwait(true)).ShouldBe(1);
+
+        (await DemAsync(chuoi, $"SELECT count(*) FROM kiem_thu.outbox WHERE id = '{id}' AND thoi_diem_xu_ly_xong IS NOT NULL AND ma_lan_thue IS NULL AND so_lan_thu_lai = 0").ConfigureAwait(true)).ShouldBe(1);
+        (await DemAsync(chuoi, "SELECT count(*) FROM kiem_thu.inbox").ConfigureAwait(true)).ShouldBe(2);
+        (await DemAsync(chuoi, "SELECT count(*) FROM kiem_thu.ghi_nhan_thu").ConfigureAwait(true)).ShouldBe(2, "Hieu ung nghiep vu dung mot lan du handler da chay hai lan.");
+    }
+
+    [Fact]
+    [Trait("Toc do", "Cham")]
+    public async Task Phat_KhiHandlerChayHonSauMuoiGiayDongHoThat_VanDanhDauXongKhongLoiKetNoiVaKhongGiuKhoaModulePhat()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var chuoi = await postgres.TaoCsdlTuMauAsync().ConfigureAwait(true);
+        using var moiTruong = MoiTruongThu.Tao(chuoi);
+        var id = (await GuiSuKienAsync(moiTruong, 1).ConfigureAwait(true))[0];
+        moiTruong.DieuKhien.DoTreXuLy = TimeSpan.FromSeconds(62);
+        moiTruong.DieuKhien.ChoBatDau = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var xuLy = Task.Run(async () => await LayBoXuLy(moiTruong).QuetMotLanAsync(LayModule(moiTruong), ct).ConfigureAwait(false), ct);
+        _ = await moiTruong.DieuKhien.ChoBatDau.Task.WaitAsync(TimeSpan.FromSeconds(30), ct).ConfigureAwait(true);
+
+        // Trong luc handler dang cho: dong outbox cua module phat khong bi khoa va khong co phien nao treo giao dich tren outbox (lo da commit ngay luc thue).
+        _ = await PostgreSqlFixture.ChayLenhAsync(chuoi, $"SELECT id FROM kiem_thu.outbox WHERE id = '{id}' FOR UPDATE NOWAIT").ConfigureAwait(true);
+        var tenCsdl = new Npgsql.NpgsqlConnectionStringBuilder(chuoi).Database;
+        (await DemAsync(chuoi, $"SELECT count(*) FROM pg_stat_activity WHERE datname = '{tenCsdl}' AND state = 'idle in transaction' AND query ILIKE '%outbox%'").ConfigureAwait(true)).ShouldBe(0);
+
+        (await xuLy.WaitAsync(TimeSpan.FromSeconds(120), ct).ConfigureAwait(true)).ShouldBe(1);
+
+        (await DemAsync(chuoi, $"SELECT count(*) FROM kiem_thu.outbox WHERE id = '{id}' AND thoi_diem_xu_ly_xong IS NOT NULL AND loi IS NULL AND so_lan_thu_lai = 0 AND ma_lan_thue IS NULL").ConfigureAwait(true)).ShouldBe(1);
+        (await DemAsync(chuoi, "SELECT count(*) FROM kiem_thu.inbox").ConfigureAwait(true)).ShouldBe(2);
+    }
 }

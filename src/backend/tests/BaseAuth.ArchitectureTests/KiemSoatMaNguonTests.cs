@@ -7,6 +7,8 @@ namespace BaseAuth.ArchitectureTests;
 /// <summary>NTLV muc 10: CAM-01 (tu khoa viec dang do), CAM-03 (chi thi chan canh bao), CAM-07 (khoi rong).</summary>
 public sealed partial class KiemSoatMaNguonTests
 {
+    private sealed record DongSoNgoaiLe(string Ma, string ViTri, bool DaDuyet);
+
     private static readonly string[] MauMsBuild = ["*.csproj", "*.props", "*.targets"];
 
     private static readonly string[] CumTuViecDangDo =
@@ -55,27 +57,29 @@ public sealed partial class KiemSoatMaNguonTests
     }
 
     [Fact]
-    public void ChiThiChanCanhBao_KhiQuetMaVaCauHinh_MoiChiThiCoNtlvNlTaiCho()
+    public void ChiThiChanCanhBao_KhiQuetMaVaCauHinh_MoiChiThiCoNgoaiLeDaDuyetDungViTri()
     {
         var viPham = new List<string>();
         var goc = ThuMucRepo.Goc;
+        var soNgoaiLe = DocSoNgoaiLe(File.ReadAllLines(Path.Combine(goc, "docs", "rules", "00-nguyen-tac-lam-viec.md")));
+        soNgoaiLe.ShouldNotBeEmpty("Khong doc duoc so ngoai le NTLV muc 11.");
         var tepMa = ThuMucRepo.LietKeTep(ThuMucRepo.Backend, "*.cs");
         foreach (var tep in tepMa)
         {
-            viPham.AddRange(TimChiThiThieuNgoaiLe(File.ReadAllLines(tep), tep, LaChiThiMa));
+            viPham.AddRange(TimChiThiKhongCoNgoaiLeDuyet(File.ReadAllLines(tep), tep, LaChiThiMa, soNgoaiLe));
         }
 
         var tepCauHinh = ThuMucRepo.LietKeTep(ThuMucRepo.Backend, ".editorconfig")
             .Append(Path.Combine(goc, ".editorconfig"));
         foreach (var tep in tepCauHinh)
         {
-            viPham.AddRange(TimChiThiThieuNgoaiLe(File.ReadAllLines(tep), tep, LaHaMucEditorConfig));
+            viPham.AddRange(TimChiThiKhongCoNgoaiLeDuyet(File.ReadAllLines(tep), tep, LaHaMucEditorConfig, soNgoaiLe));
         }
 
         var tepMsBuild = MauMsBuild.SelectMany(mau => ThuMucRepo.LietKeTep(ThuMucRepo.Backend, mau));
         foreach (var tep in tepMsBuild)
         {
-            viPham.AddRange(TimChiThiThieuNgoaiLe(File.ReadAllLines(tep), tep, LaChiThiMsBuild));
+            viPham.AddRange(TimChiThiKhongCoNgoaiLeDuyet(File.ReadAllLines(tep), tep, LaChiThiMsBuild, soNgoaiLe));
         }
 
         viPham.ShouldBeEmpty();
@@ -93,16 +97,43 @@ public sealed partial class KiemSoatMaNguonTests
         (LaChiThiMa(dong) || LaHaMucEditorConfig(dong) || LaChiThiMsBuild(dong)).ShouldBe(laChiThi);
     }
 
-    [Fact]
-    public void TimChiThiThieuNgoaiLe_KhiThieuHoacCoNtlvNl_PhanBietDung()
-    {
-        string[] thieu = ["#pragma warning disable CA1031", "try { }"];
-        string[] co = ["// NTLV-NL-002", "#pragma warning disable CA1031"];
-        string[] cungDong = ["#pragma warning disable CA1031 // NTLV-NL-002"];
+    private static readonly string[] SoMau =
+    [
+        "| Mã | Luật | Vị trí | Lý do | Người duyệt | Trạng thái | Ngày duyệt |",
+        "|---|---|---|---|---|---|---|",
+        "| NTLV-NL-001 | `CA1707` | `src/backend/tests/.editorconfig` | Ten test | Chủ dự án | Đã duyệt | 2026-11-30 |",
+        "| NTLV-NL-002 | `CA1031` | `OutboxProcessor.cs` | Bien handler | Chủ dự án | Chờ duyệt | — |",
+        "| NTLV-NL-003 | `RS0030` | `Khac.cs` | Ly do | Chủ dự án | Đã duyệt | — |",
+    ];
 
-        TimChiThiThieuNgoaiLe(thieu, "mau.cs", LaChiThiMa).Count().ShouldBe(1);
-        TimChiThiThieuNgoaiLe(co, "mau.cs", LaChiThiMa).ShouldBeEmpty();
-        TimChiThiThieuNgoaiLe(cungDong, "mau.cs", LaChiThiMa).ShouldBeEmpty();
+    [Fact]
+    public void DocSoNgoaiLe_KhiGapBangMau_ChiDanhDauDaDuyetKhiCoTrangThaiVaNgayThat()
+    {
+        var soNgoaiLe = DocSoNgoaiLe(SoMau);
+
+        soNgoaiLe.Count.ShouldBe(3);
+        soNgoaiLe["NTLV-NL-001"].DaDuyet.ShouldBeTrue();
+        soNgoaiLe["NTLV-NL-002"].DaDuyet.ShouldBeFalse();
+        soNgoaiLe["NTLV-NL-003"].DaDuyet.ShouldBeFalse("Trang thai Da duyet ma thieu ngay duyet that khong co hieu luc.");
+    }
+
+    [Fact]
+    public void TimChiThiKhongCoNgoaiLeDuyet_KhiThieuChoDuyetHoacSaiViTri_PhanBietDung()
+    {
+        var soNgoaiLe = DocSoNgoaiLe(SoMau);
+        string[] thieu = ["#pragma warning disable CA1031", "try { }"];
+        string[] choDuyet = ["// NTLV-NL-002", "#pragma warning disable CA1031"];
+        string[] choDuyetCungDong = ["#pragma warning disable CA1031 // NTLV-NL-002"];
+        string[] khongCoTrongSo = ["#pragma warning disable CA1031 // NTLV-NL-099"];
+        string[] daDuyetDungTep = ["dotnet_diagnostic.CA1707.severity = none # NTLV-NL-001"];
+
+        TimChiThiKhongCoNgoaiLeDuyet(thieu, "mau.cs", LaChiThiMa, soNgoaiLe).Count().ShouldBe(1);
+        TimChiThiKhongCoNgoaiLeDuyet(choDuyet, "OutboxProcessor.cs", LaChiThiMa, soNgoaiLe).Count().ShouldBe(1, "NL Cho duyet khong co hieu luc (CAM-03).");
+        TimChiThiKhongCoNgoaiLeDuyet(choDuyetCungDong, "OutboxProcessor.cs", LaChiThiMa, soNgoaiLe).Count().ShouldBe(1);
+        TimChiThiKhongCoNgoaiLeDuyet(khongCoTrongSo, "mau.cs", LaChiThiMa, soNgoaiLe).Count().ShouldBe(1);
+        TimChiThiKhongCoNgoaiLeDuyet(daDuyetDungTep, ".editorconfig", LaHaMucEditorConfig, soNgoaiLe).ShouldBeEmpty();
+        TimChiThiKhongCoNgoaiLeDuyet(daDuyetDungTep, "KhacTep.editorconfig.cs", LaHaMucEditorConfig, soNgoaiLe).Count().ShouldBe(1);
+        TimChiThiKhongCoNgoaiLeDuyet(daDuyetDungTep, "ModuleKhac.props", LaHaMucEditorConfig, soNgoaiLe).Count().ShouldBe(1, "NL da duyet nhung o tep khong ghi trong cot Vi tri.");
     }
 
     [Fact]
@@ -152,8 +183,27 @@ public sealed partial class KiemSoatMaNguonTests
         }
     }
 
-    private static IEnumerable<string> TimChiThiThieuNgoaiLe(string[] dong, string tep, Func<string, bool> laChiThi)
+    private static Dictionary<string, DongSoNgoaiLe> DocSoNgoaiLe(IEnumerable<string> dong)
     {
+        var ketQua = new Dictionary<string, DongSoNgoaiLe>(StringComparer.Ordinal);
+        foreach (var d in dong.Where(d => d.StartsWith("| NTLV-NL-", StringComparison.Ordinal)))
+        {
+            var o = d.Split('|').Select(x => x.Trim()).ToArray();
+            if (o.Length < 9)
+            {
+                continue;
+            }
+
+            var daDuyet = string.Equals(o[6], "Đã duyệt", StringComparison.Ordinal) && NgayDuyet().IsMatch(o[7]);
+            ketQua[o[1]] = new DongSoNgoaiLe(o[1], o[3], daDuyet);
+        }
+
+        return ketQua;
+    }
+
+    private static IEnumerable<string> TimChiThiKhongCoNgoaiLeDuyet(string[] dong, string tep, Func<string, bool> laChiThi, Dictionary<string, DongSoNgoaiLe> soNgoaiLe)
+    {
+        var tenTep = Path.GetFileName(tep);
         for (var chiSo = 0; chiSo < dong.Length; chiSo++)
         {
             if (!laChiThi(dong[chiSo]))
@@ -161,8 +211,17 @@ public sealed partial class KiemSoatMaNguonTests
                 continue;
             }
 
-            var coNgoaiLe = NgoaiLe().IsMatch(dong[chiSo]) || (chiSo > 0 && NgoaiLe().IsMatch(dong[chiSo - 1]));
-            if (!coNgoaiLe)
+            var khop = NgoaiLe().Match(dong[chiSo]);
+            if (!khop.Success && chiSo > 0)
+            {
+                khop = NgoaiLe().Match(dong[chiSo - 1]);
+            }
+
+            var hopLe = khop.Success
+                && soNgoaiLe.TryGetValue(khop.Value, out var dongSo)
+                && dongSo.DaDuyet
+                && dongSo.ViTri.Contains(tenTep, StringComparison.Ordinal);
+            if (!hopLe)
             {
                 yield return $"{tep}:{chiSo + 1}";
             }
@@ -190,6 +249,9 @@ public sealed partial class KiemSoatMaNguonTests
 
     [GeneratedRegex(@"\b(TODO|FIXME|HACK|XXX|TBD)\b", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 2000)]
     private static partial Regex TuKhoaAscii();
+
+    [GeneratedRegex(@"^\d{4}-\d{2}-\d{2}$", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 2000)]
+    private static partial Regex NgayDuyet();
 
     [GeneratedRegex(@"NTLV-NL-\d{3}", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 2000)]
     private static partial Regex NgoaiLe();

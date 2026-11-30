@@ -19,6 +19,6 @@ internal static partial class OutboxLog
     [LoggerMessage(EventId = 2005, Level = LogLevel.Error, Message = "Outbox {TenModule}: vòng quét lỗi ({KieuException})")]
     internal static partial void VongQuetLoi(ILogger logger, Exception exception, string tenModule, string kieuException);
 
-    [LoggerMessage(EventId = 2006, Level = LogLevel.Debug, Message = "Outbox {TenModule}: event {SuKienId} không có handler đăng ký ({TenKieu}), đánh dấu xong")]
-    internal static partial void KhongCoHandler(ILogger logger, string tenModule, Guid suKienId, string tenKieu);
+    [LoggerMessage(EventId = 2006, Level = LogLevel.Warning, Message = "Outbox {TenModule}: event {SuKienId} có tên kiểu không nhận diện được ({TenKieu}); tính là thất bại và thử lại theo backoff, CorrelationId {CorrelationId}")]
+    internal static partial void KieuKhongNhanDien(ILogger logger, string tenModule, Guid suKienId, string tenKieu, string correlationId);
 }

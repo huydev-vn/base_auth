@@ -46,17 +46,17 @@ public sealed class OutboxPublisherService(
 
     private async Task<int> QuetModuleAsync(ModuleDbContextRegistration module, CancellationToken stoppingToken)
     {
-        // NTLV-NL-002 vi tri 2 (CAM-07): bien quanh mot vong quet cua BackgroundService; loi duoc ghi log Error va vong sau thu lai, bao ve tien trinh khoi sap vi mot lo hong.
-#pragma warning disable CA1031 // NTLV-NL-002
-        try
+        // Vong quet chay thanh Task rieng va doi bang WhenAny (khong nem): loi duoc doc tu Task va ghi log Error, vong sau thu lai, tien trinh khong sap vi mot lo hong (CAM-07).
+        var tacVu = boXuLy.QuetMotLanAsync(module, stoppingToken);
+        _ = await Task.WhenAny(tacVu).ConfigureAwait(false);
+        if (tacVu.IsCompletedSuccessfully)
         {
-            return await boXuLy.QuetMotLanAsync(module, stoppingToken).ConfigureAwait(false);
+            return await tacVu.ConfigureAwait(false);
         }
-        catch (Exception loi) when (loi is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
-        {
-            OutboxLog.VongQuetLoi(logger, loi, module.Module.Ten, loi.GetType().FullName ?? loi.GetType().Name);
-            return 0;
-        }
-#pragma warning restore CA1031
+
+        stoppingToken.ThrowIfCancellationRequested();
+        var loi = tacVu.Exception?.InnerExceptions[0] ?? new OperationCanceledException();
+        OutboxLog.VongQuetLoi(logger, loi, module.Module.Ten, loi.GetType().FullName ?? loi.GetType().Name);
+        return 0;
     }
 }

@@ -14,7 +14,7 @@ public sealed class IntegrationEventRegistryTests
     [Fact]
     public void TimKieu_KhiDaDangKy_TraKieuTheoTenDayDu()
     {
-        var soDangKy = new IntegrationEventRegistry([new ConsumerRegistration(typeof(MauAIntegrationEvent), typeof(object), "ModuleA")]);
+        var soDangKy = new IntegrationEventRegistry([new ConsumerRegistration(typeof(MauAIntegrationEvent), typeof(object), "ModuleA")], []);
 
         soDangKy.TimKieu(typeof(MauAIntegrationEvent).FullName!).ShouldBe(typeof(MauAIntegrationEvent));
         soDangKy.TimKieu(typeof(MauBIntegrationEvent).FullName!).ShouldBeNull();
@@ -25,9 +25,19 @@ public sealed class IntegrationEventRegistryTests
     {
         var mot = new ConsumerRegistration(typeof(MauAIntegrationEvent), typeof(string), "ModuleA");
         var hai = new ConsumerRegistration(typeof(MauAIntegrationEvent), typeof(int), "ModuleB");
-        var soDangKy = new IntegrationEventRegistry([mot, hai]);
+        var soDangKy = new IntegrationEventRegistry([mot, hai], []);
 
         soDangKy.LayDanhSachHandler(typeof(MauAIntegrationEvent)).ShouldBe([mot, hai]);
         soDangKy.LayDanhSachHandler(typeof(MauBIntegrationEvent)).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void TimKieu_KhiKhaiBaoKieuKhongCoHandler_NhanDienDuocVaKhongCoHandler()
+    {
+        var soDangKy = new IntegrationEventRegistry([], [new IntegrationEventRegistration(typeof(MauBIntegrationEvent))]);
+
+        soDangKy.TimKieu(typeof(MauBIntegrationEvent).FullName!).ShouldBe(typeof(MauBIntegrationEvent));
+        soDangKy.LayDanhSachHandler(typeof(MauBIntegrationEvent)).ShouldBeEmpty();
+        soDangKy.TimKieu("Ten.Khong.Co.IntegrationEvent").ShouldBeNull();
     }
 }

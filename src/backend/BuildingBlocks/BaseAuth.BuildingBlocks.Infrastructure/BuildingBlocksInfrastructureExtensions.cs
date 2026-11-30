@@ -55,6 +55,8 @@ public static class BuildingBlocksInfrastructureExtensions
         services.TryAddSingleton(sp => TaoDataSource(sp.GetRequiredService<IConfiguration>()));
         services.TryAddSingleton<ModuleMigrationState>();
         services.TryAddSingleton<IntegrationEventRegistry>();
+        _ = services.AddIntegrationEvent<BanGhiKiemToanDaTaoIntegrationEvent>();
+        _ = services.AddIntegrationEvent<SuKienAnNinhDaTaoIntegrationEvent>();
         services.TryAddSingleton<OutboxProcessor>();
 
         services.TryAddScoped<ChuTheHienTaiScope>();
@@ -115,6 +117,19 @@ public static class BuildingBlocksInfrastructureExtensions
 
         _ = services.AddScoped<THandler>();
         return services.AddSingleton(new ConsumerRegistration(typeof(TEvent), typeof(THandler), tenModuleNhan));
+    }
+
+    /// <summary>
+    /// Khai bao mot kieu integration event cho danh muc cua dich vu phat (KTB-OB-03): bat buoc voi moi event ma module dua vao outbox; kieu chua co handler van duoc
+    /// nhan dien (danh dau xong), con ten khong co trong danh muc thi that bai va thu lai de khong mat event.
+    /// </summary>
+    /// <typeparam name="TEvent">Kieu integration event.</typeparam>
+    public static IServiceCollection AddIntegrationEvent<TEvent>(this IServiceCollection services)
+        where TEvent : IntegrationEvent
+    {
+        ArgumentNullException.ThrowIfNull(services);
+
+        return services.AddSingleton(new IntegrationEventRegistration(typeof(TEvent)));
     }
 
     /// <summary>Dang ky handler domain event trong module (KTB-DE-01, KTB-DE-03): interceptor goi dong bo, cung scope, cung <c>DbContext</c>.</summary>

@@ -72,6 +72,7 @@
 | [0020](./0020-nhat-ky-chong-sua-doi.md) | Nhật ký chống sửa đổi: quyền chỉ-thêm, trigger, số thứ tự, chuỗi băm, điểm neo | Đề xuất | GD3-NHATKY-01, GD3-NHATKY-02; KTB-DL-06 |
 | [0021](./0021-dinh-danh-khoa-chinh.md) | Khóa chính UUID v7 ứng dụng sinh, Id kiểu mạnh | Đề xuất | DT-DB-04, bảng 6.2 |
 | [0022](./0022-cong-cu-sinh-kieu-openapi.md) | Sinh kiểu TypeScript từ OpenAPI bằng openapi-typescript, ApiService viết tay | Đã chấp nhận (2026-11-30, QD-033) | ADR-FE-04, KTF-HTTP-03, DT-NG-04; `GD2-FE-01` |
+| [0023](./0023-quan-ly-va-xoay-vong-khoa.md) | Quản lý, xoay vòng khóa: Data Protection lưu PostgreSQL bảo vệ bằng chứng thư ngoài DB, khóa dữ liệu AES-256-GCM có phiên bản, chứng thư token từ secret tệp | Đã chấp nhận (2026-11-30, QD-032 (e)) | `bao-mat.md` BM-MM-01, 04, 05, BM-BI-01 → 03; `GD2-BB-05` |
 
 ## 5. Quy trình
 

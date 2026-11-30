@@ -78,7 +78,7 @@ export function kiemPackageJson(packageJson, banGhiDs, nguon) {
   return loi;
 }
 
-export function kiemDotnetTools(json, banGhiDs, nguon = '.config/dotnet-tools.json') {
+export function kiemDotnetTools(json, banGhiDs, nguon = 'dotnet-tools.json') {
   const loi = [];
   for (const [ten, t] of Object.entries(json.tools ?? {})) {
     loi.push(...kiemTen(banGhiDs, 'dotnet-tool', 'goi-nuget', t.packageId ?? ten, nguon));
@@ -138,7 +138,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   loi.push(...kiemPackagesProps(doc('src/backend/Directory.Packages.props'), banGhiDs));
   for (const tep of duyetTep('src/backend', (t) => t.endsWith('.csproj'))) loi.push(...kiemCsproj(doc(tep), banGhiDs, tep));
   for (const tep of ['package.json', 'src/frontend/package.json']) loi.push(...kiemPackageJson(JSON.parse(doc(tep)), banGhiDs, tep));
-  if (existsSync('.config/dotnet-tools.json')) loi.push(...kiemDotnetTools(JSON.parse(doc('.config/dotnet-tools.json')), banGhiDs));
+  if (existsSync('dotnet-tools.json')) loi.push(...kiemDotnetTools(JSON.parse(doc('dotnet-tools.json')), banGhiDs));
   for (const tep of duyetTep('.github/workflows', (t) => t.endsWith('.yml'))) loi.push(...kiemWorkflow(doc(tep), banGhiDs, tep));
   const tepAnh = duyetTep('deploy', (t) => /^Dockerfile|\.ya?ml$/.test(t)).concat(duyetTep('src', (t) => /^Dockerfile/.test(t)));
   for (const tep of tepAnh) loi.push(...kiemAnh(doc(tep), banGhiDs, tep));

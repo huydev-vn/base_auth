@@ -4,6 +4,7 @@ const CHAY = 'node src/frontend/scripts/chay-cong-cu.mjs';
 const trichDan = (tepDs) => tepDs.map((tep) => `"${tep}"`).join(' ');
 
 export default {
+  '.github/workflows/*.yml': (tepDs) => [`node .github/scripts/actionlint-local.mjs ${trichDan(tepDs)}`],
   'src/frontend/**/*.{ts,html}': (tepDs) => [
     `${CHAY} eslint --fix --no-warn-ignored -- ${trichDan(tepDs)}`,
     `${CHAY} prettier --write -- ${trichDan(tepDs)}`,

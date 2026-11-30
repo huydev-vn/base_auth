@@ -1,0 +1,168 @@
+# CI backend (git-ci.md GCI-CI-02). Mọi job là check bắt buộc trên PR (không lọc đường dẫn, GCI-CI-01.4).
+name: ci-backend
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions: {}
+
+concurrency:
+  group: ci-backend-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: src/backend/**/packages.lock.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Restore (khóa packages.lock.json)
+        run: dotnet restore src/backend/BaseAuth.slnx --locked-mode
+      - name: Build Release, 0 cảnh báo, 0 lỗi
+        run: |
+          set -euo pipefail
+          dotnet build src/backend/BaseAuth.slnx -c Release --no-incremental --no-restore 2>&1 | tee "$RUNNER_TEMP/build.log"
+          grep -E '^\s*0 Warning\(s\)' "$RUNNER_TEMP/build.log"
+          grep -E '^\s*0 Error\(s\)' "$RUNNER_TEMP/build.log"
+      - name: Test (mọi project trừ ArchitectureTests), thất bại = 0, bỏ qua = 0
+        run: |
+          set -euo pipefail
+          mapfile -t du_an < <(node .github/scripts/test-projects.mjs list-main)
+          : > "$RUNNER_TEMP/test.log"
+          for p in "${du_an[@]}"; do
+            echo "::group::dotnet test $p"
+            dotnet test --project "$p" -c Release --no-build 2>&1 | tee -a "$RUNNER_TEMP/test.log"
+            echo "::endgroup::"
+          done
+          node .github/scripts/test-summary.mjs "$RUNNER_TEMP/test.log"
+      - name: Mô hình EF Core không có thay đổi chưa tạo migration
+        run: |
+          set -euo pipefail
+          node .github/scripts/ef-dbcontext.mjs > "$RUNNER_TEMP/ef.txt"
+          if [ -s "$RUNNER_TEMP/ef.txt" ]; then
+            dotnet tool restore
+            while IFS='|' read -r du_an khoi_dong ngu_canh; do
+              dotnet ef migrations has-pending-model-changes --project "$du_an" --startup-project "$khoi_dong" --context "$ngu_canh" --no-build -c Release
+            done < "$RUNNER_TEMP/ef.txt"
+          fi
+      - name: Cây làm việc sạch sau build và test
+        run: |
+          set -euo pipefail
+          test -z "$(git status --porcelain)" || { git status --porcelain; exit 1; }
+      - name: Lưu bằng chứng test
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-test-log
+          path: |
+            ${{ runner.temp }}/build.log
+            ${{ runner.temp }}/test.log
+          retention-days: 30
+
+  architecture-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: src/backend/**/packages.lock.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Hợp build-test và architecture-test phủ mọi project test trong .slnx
+        run: node .github/scripts/test-projects.mjs check
+      - name: Restore và build
+        run: |
+          set -euo pipefail
+          dotnet restore src/backend/BaseAuth.slnx --locked-mode
+          dotnet build src/backend/BaseAuth.slnx -c Release --no-restore
+      - name: Test kiến trúc, thất bại = 0, bỏ qua = 0
+        run: |
+          set -euo pipefail
+          mapfile -t du_an < <(node .github/scripts/test-projects.mjs list-arch)
+          dotnet test --project "${du_an[0]}" -c Release --no-build 2>&1 | tee "$RUNNER_TEMP/arch.log"
+          node .github/scripts/test-summary.mjs "$RUNNER_TEMP/arch.log"
+
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: src/backend/**/packages.lock.json
+      - name: dotnet format --verify-no-changes
+        run: |
+          set -euo pipefail
+          dotnet restore src/backend/BaseAuth.slnx --locked-mode
+          dotnet format src/backend/BaseAuth.slnx --no-restore --verify-no-changes
+
+  nuget-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: src/backend/**/packages.lock.json
+      - name: Kiểm lỗ hổng NuGet (NTLV-CAM-03)
+        run: |
+          set -euo pipefail
+          dotnet restore src/backend/BaseAuth.slnx --locked-mode
+          bash .github/scripts/nuget-audit.sh
+
+  license-nuget:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: src/backend/**/packages.lock.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Giấy phép cả cây NuGet (ADR-0007, TV-QT-09)
+        run: |
+          set -euo pipefail
+          dotnet restore src/backend/BaseAuth.slnx --locked-mode
+          node .github/scripts/license-nuget.mjs src/backend

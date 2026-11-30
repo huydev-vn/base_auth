@@ -1,0 +1,140 @@
+# CI frontend (git-ci.md GCI-CI-02). Mọi job là check bắt buộc trên PR (không lọc đường dẫn, GCI-CI-01.4).
+# `api-client-sync` (DT-NG-04) và `e2e` (GD5-CI-01) chưa dựng vì mã nguồn của chúng chưa có.
+name: ci-frontend
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions: {}
+
+concurrency:
+  group: ci-frontend-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: src/frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+      - run: npm ci
+      - name: Build production, 0 cảnh báo kể cả budget
+        run: |
+          set -euo pipefail
+          npm run build 2>&1 | tee "$RUNNER_TEMP/build.log"
+          if grep -Eiq '\[WARNING\]|warning:' "$RUNNER_TEMP/build.log"; then
+            echo "build có cảnh báo (CL-05)" >&2
+            exit 1
+          fi
+
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: src/frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+      - run: npm ci
+      - name: ESLint và kiểm tra repo (phụ thuộc, thứ tự layer, từ điển)
+        run: npm run lint
+      - name: Prettier
+        run: npx prettier --check .
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: src/frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+      - run: npm ci
+      - name: Vitest kèm độ phủ (ngưỡng KTH-COV-02 trong angular.json), bỏ qua và todo = 0
+        run: |
+          set -euo pipefail
+          npm test -- --coverage 2>&1 | tee "$RUNNER_TEMP/test.log"
+          if grep -Eiq '[0-9]+ (skipped|todo)' "$RUNNER_TEMP/test.log"; then
+            echo "có test bị bỏ qua hoặc todo (NTLV-CAM-02)" >&2
+            exit 1
+          fi
+      - name: Test công cụ kiểm tra repo
+        run: npm run test:cong-cu
+      - name: Test theo múi giờ
+        run: npm run test:tz
+
+  npm-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Kiểm lỗ hổng npm (NTLV-CAM-03), src/frontend và gốc repo
+        run: |
+          set -euo pipefail
+          npm run audit --prefix src/frontend
+          npm run audit
+
+  license-npm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+      - name: Build để có bundle
+        run: |
+          set -euo pipefail
+          npm ci --prefix src/frontend
+          npm run build --prefix src/frontend
+      - name: Giấy phép cả cây npm và bundle (ADR-0007 QĐ 4)
+        run: |
+          set -euo pipefail
+          node .github/scripts/license-npm.mjs src/frontend --dist src/frontend/dist
+          node .github/scripts/license-npm.mjs .

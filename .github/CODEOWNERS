@@ -1,0 +1,9 @@
+# Khu vực nhạy cảm (git-ci.md GCI-PR-03): chủ dự án là Code Owner; ruleset nhanh-main bật "Require review from Code Owners".
+/.github/ @huydev-vn
+/deploy/ @huydev-vn
+/docs/rules/ @huydev-vn
+/docs/adr/ @huydev-vn
+/src/backend/BuildingBlocks/ @huydev-vn
+/src/backend/Modules/DinhDanh/ @huydev-vn
+/src/backend/Modules/PhanQuyen/ @huydev-vn
+/src/backend/Hosts/BaseAuth.Bff/ @huydev-vn

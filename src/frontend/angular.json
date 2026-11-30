@@ -99,7 +99,21 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "tsconfig.spec.json",
-            "setupFiles": ["src/testing/thiet-lap-test.ts"]
+            "setupFiles": ["src/testing/thiet-lap-test.ts"],
+            "coverageInclude": ["src/app/**/*.ts"],
+            "coverageExclude": [
+              "src/app/**/*.spec.ts",
+              "src/app/**/api.generated.ts",
+              "src/app/**/*.handlers.ts",
+              "src/testing/**"
+            ],
+            "coverageThresholds": {
+              "statements": 80,
+              "branches": 70,
+              "functions": 80,
+              "lines": 80
+            },
+            "coverageReporters": ["text", "lcov"]
           }
         }
       }

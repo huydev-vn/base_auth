@@ -45,7 +45,7 @@ const pluginCucBo = {
 export default {
   extends: ['@commitlint/config-conventional'],
   plugins: [pluginCucBo],
-  ignores: [(thongDiep) => /^chore\(deps\)/.test(thongDiep) && /dependabot/i.test(thongDiep)],
+  ignores: [(thongDiep) => /^(build|chore)\(deps(-dev)?\)/.test(thongDiep) && /dependabot/i.test(thongDiep)],
   rules: {
     'type-enum': [
       2,

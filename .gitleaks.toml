@@ -1,0 +1,6 @@
+# gitleaks (git-ci.md GCI-BM-02): mở rộng bộ luật mặc định. Cấm allowlist theo đường dẫn rộng (cả thư mục).
+# Dương tính giả chỉ bỏ qua bằng fingerprint trong .gitleaksignore, mỗi dòng kèm chú thích lý do và mã NTLV-NL-<số>.
+title = "base_auth"
+
+[extend]
+useDefault = true

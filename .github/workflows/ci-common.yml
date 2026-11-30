@@ -1,0 +1,192 @@
+# Kiểm tra repo dùng chung (git-ci.md GCI-CI-02, GCI-CI-04). Mọi job là check bắt buộc trên PR.
+# `image-scan` (GD2-TK-01) và `codeql.yml` (CH-17) chưa dựng: chưa có Dockerfile, chưa có kết luận CH-17.
+name: ci-common
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions: {}
+
+concurrency:
+  group: ci-common-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: actionlint 1.7.12 (image ghim digest, kèm shellcheck)
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+      - name: Test script kiểm tra repo (mỗi kiểm tra có ca vi phạm, GCI-CI-04)
+        run: node --test ".github/scripts/*.test.mjs"
+      - name: dependabot.yml đủ 6 khối (GCI-PT-01)
+        run: node .github/scripts/dependabot-check.mjs
+
+  actions-pin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Quy tắc workflow GCI-CI-01 và GCI-BM-04
+        run: node .github/scripts/actions-pin.mjs .github/workflows
+
+  gitleaks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Cài gitleaks 8.30.1 (MIT), kiểm SHA-256 với giá trị ghim và checksums.txt
+        env:
+          GITLEAKS_TGZ_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          goc="https://github.com/gitleaks/gitleaks/releases/download/v8.30.1"
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" "$goc/gitleaks_8.30.1_linux_x64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/checksums.txt" "$goc/gitleaks_8.30.1_checksums.txt"
+          echo "$GITLEAKS_TGZ_SHA256  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          grep "$GITLEAKS_TGZ_SHA256  gitleaks_8.30.1_linux_x64.tar.gz" "$RUNNER_TEMP/checksums.txt"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" version
+      - name: Quét các commit của PR hoặc của lần push (GCI-BM-02)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/gitleaks" git --log-opts="${BASE_SHA}..${HEAD_SHA}" --redact --verbose .
+
+  commitlint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: Commit của PR hoặc của lần push theo Conventional Commits (GCI-COMMIT-01)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: npx --no -- commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+      - name: Tiêu đề PR theo Conventional Commits (GCI-PR-01)
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            printf '%s\n' "$PR_TITLE" | npx --no -- commitlint --verbose
+          else
+            echo "Sự kiện $EVENT_NAME không có tiêu đề PR để kiểm."
+          fi
+
+  branch-name:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Tên nhánh (GCI-NHANH-02)
+        env:
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+        run: node .github/scripts/branch-name.mjs
+
+  pr-template:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Thân PR đủ 16 mục (GCI-PR-02)
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_HEAD_REF: ${{ github.head_ref }}
+        run: node .github/scripts/pr-template.mjs
+
+  dependency-allowlist:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Phụ thuộc trực tiếp so với thu-vien-duoc-duyet.json và danh sách cấm (NTLV-CAM-12)
+        run: node .github/scripts/dependency-allowlist.mjs
+
+  deploy-config:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: DT-TK-01 đến DT-TK-04 và Trivy config (mức MEDIUM trở lên)
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          cac_moi_truong=(deploy/compose.*.yaml)
+          if [ "${#cac_moi_truong[@]}" -eq 0 ]; then
+            node .github/scripts/deploy-config.mjs
+            exit 0
+          fi
+          for tep in "${cac_moi_truong[@]}"; do
+            docker compose -f deploy/compose.yaml -f "$tep" config --format json > "$RUNNER_TEMP/$(basename "$tep").json"
+          done
+          node .github/scripts/deploy-config.mjs "$RUNNER_TEMP"/compose.*.json
+          docker run --rm -v "$PWD/deploy:/deploy:ro" aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb config --severity MEDIUM,HIGH,CRITICAL --exit-code 1 /deploy

@@ -61,6 +61,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
       - name: Cài gitleaks 8.30.1 (MIT), kiểm SHA-256 với giá trị ghim và checksums.txt
         env:
           GITLEAKS_TGZ_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
@@ -79,7 +82,12 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/gitleaks" git --log-opts="${BASE_SHA}..${HEAD_SHA}" --redact --verbose .
+          # before rỗng/toàn số 0/không còn trong kho (push tạo nhánh, force push, workflow_call từ tag): quét toàn bộ lịch sử tới HEAD.
+          if node .github/scripts/commit-base.mjs "$BASE_SHA"; then
+            "$RUNNER_TEMP/gitleaks" git --log-opts="${BASE_SHA}..${HEAD_SHA}" --redact --verbose .
+          else
+            "$RUNNER_TEMP/gitleaks" git --log-opts="${HEAD_SHA}" --redact --verbose .
+          fi
 
   commitlint:
     runs-on: ubuntu-24.04
@@ -101,7 +109,14 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: npx --no -- commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+        run: |
+          set -euo pipefail
+          # before rỗng/toàn số 0/không còn trong kho (push tạo nhánh, force push, workflow_call từ tag): chỉ lint commit HEAD.
+          if node .github/scripts/commit-base.mjs "$BASE_SHA"; then
+            npx --no -- commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+          else
+            npx --no -- commitlint --from "${HEAD_SHA}~1" --to "$HEAD_SHA" --verbose
+          fi
       - name: Tiêu đề PR theo Conventional Commits (GCI-PR-01)
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}

@@ -27,3 +27,17 @@ test('bắt không có tổng kết hoặc 0 test', () => {
   assert.ok(kiemTongKet('Build succeeded').loi.length > 0);
   assert.ok(kiemTongKet(mau(0, 0, 0)).loi.some((l) => /= 0/.test(l)));
 });
+
+test('TRX: đạt khi mọi kết quả Passed', async () => {
+  const { kiemTrx } = await import('./test-summary.mjs');
+  const trx = '<Results><UnitTestResult testName="a" outcome="Passed" /><UnitTestResult testName="b" outcome="Passed" /></Results>';
+  assert.deepEqual(kiemTrx(trx).loi, []);
+  assert.equal(kiemTrx(trx).total, 2);
+});
+
+test('TRX: bắt NotExecuted, Failed và TRX rỗng', async () => {
+  const { kiemTrx } = await import('./test-summary.mjs');
+  assert.ok(kiemTrx('<UnitTestResult testName="a" outcome="NotExecuted" />').loi.some((l) => /NotExecuted/.test(l)));
+  assert.ok(kiemTrx('<UnitTestResult testName="a" outcome="Failed" />').loi.some((l) => /Failed/.test(l)));
+  assert.ok(kiemTrx('<Results />').loi.length > 0);
+});

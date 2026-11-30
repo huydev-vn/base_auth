@@ -49,6 +49,7 @@ export const CHECK_BAT_BUOC = [
   'format',
   'nuget-audit',
   'license-nuget',
+  'breaking-check',
   'build',
   'lint',
   'test',

@@ -37,10 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           npm run build 2>&1 | tee "$RUNNER_TEMP/build.log"
-          if grep -Eiq '\[WARNING\]|warning:' "$RUNNER_TEMP/build.log"; then
-            echo "build có cảnh báo (CL-05)" >&2
-            exit 1
-          fi
+          node "$GITHUB_WORKSPACE/.github/scripts/build-warning.mjs" "$RUNNER_TEMP/build.log"
 
   lint:
     runs-on: ubuntu-24.04

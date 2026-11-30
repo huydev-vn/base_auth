@@ -39,17 +39,42 @@ jobs:
           dotnet build src/backend/BaseAuth.slnx -c Release --no-incremental --no-restore 2>&1 | tee "$RUNNER_TEMP/build.log"
           grep -E '^\s*0 Warning\(s\)' "$RUNNER_TEMP/build.log"
           grep -E '^\s*0 Error\(s\)' "$RUNNER_TEMP/build.log"
-      - name: Test (mọi project trừ ArchitectureTests), thất bại = 0, bỏ qua = 0
+      - name: Khôi phục công cụ dotnet (coverlet, ReportGenerator, dotnet-ef)
+        run: dotnet tool restore
+      - name: Test kèm coverage (mọi project trừ ArchitectureTests), thất bại = 0, bỏ qua = 0
         run: |
           set -euo pipefail
           mapfile -t du_an < <(node .github/scripts/test-projects.mjs list-main)
           : > "$RUNNER_TEMP/test.log"
+          mkdir -p "$RUNNER_TEMP/trx" "$RUNNER_TEMP/cov"
           for p in "${du_an[@]}"; do
-            echo "::group::dotnet test $p"
-            dotnet test --project "$p" -c Release --no-build 2>&1 | tee -a "$RUNNER_TEMP/test.log"
+            ten="$(basename "$p" .csproj)"
+            dll="$(dirname "$p")/bin/Release/net10.0/$ten.dll"
+            echo "::group::coverlet + dotnet test $p"
+            # Loại khỏi đo chỉ mã sinh (KTH-COV-01): *.g.cs, obj/, migration EF Core, mã đánh dấu GeneratedCode.
+            dotnet tool run coverlet "$dll" \
+              --target dotnet \
+              --targetargs "test --project $p -c Release --no-build --report-xunit-trx --results-directory $RUNNER_TEMP/trx/$ten" \
+              --format cobertura --output "$RUNNER_TEMP/cov/$ten.cobertura.xml" \
+              --include "[BaseAuth.*]*" --exclude "[BaseAuth.*Tests]*" \
+              --exclude-by-file "**/*.g.cs" --exclude-by-file "**/obj/**" --exclude-by-file "**/Migrations/**" \
+              --exclude-by-attribute "GeneratedCodeAttribute" \
+              2>&1 | tee -a "$RUNNER_TEMP/test.log"
             echo "::endgroup::"
           done
-          node .github/scripts/test-summary.mjs "$RUNNER_TEMP/test.log"
+          mapfile -t trx < <(find "$RUNNER_TEMP/trx" -name '*.trx' | sort)
+          test "${#trx[@]}" -ge "${#du_an[@]}" || { echo "thiếu TRX: ${#trx[@]} tệp cho ${#du_an[@]} project test" >&2; exit 1; }
+          node .github/scripts/test-summary.mjs "$RUNNER_TEMP/test.log" "${trx[@]}"
+      - name: Ngưỡng coverage theo tầng (KTH-COV-01, GCI-CI-03)
+        run: |
+          set -euo pipefail
+          dotnet tool run reportgenerator \
+            "-reports:$RUNNER_TEMP/cov/*.cobertura.xml" \
+            "-targetdir:$RUNNER_TEMP/cov/bao-cao" \
+            "-reporttypes:Cobertura;JsonSummary;TextSummary;HtmlInline" \
+            "-assemblyfilters:+BaseAuth.*;-BaseAuth.*Tests"
+          cat "$RUNNER_TEMP/cov/bao-cao/Summary.txt"
+          node .github/scripts/coverage-threshold.mjs "$RUNNER_TEMP/cov/bao-cao/Summary.json" src/backend
       - name: Mô hình EF Core không có thay đổi chưa tạo migration
         run: |
           set -euo pipefail
@@ -64,13 +89,17 @@ jobs:
         run: |
           set -euo pipefail
           test -z "$(git status --porcelain)" || { git status --porcelain; exit 1; }
-      - name: Lưu bằng chứng test
+      - name: Lưu bằng chứng test (log, TRX, coverage), kể cả khi bước trước lỗi
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: backend-test-log
+          name: backend-test-evidence
           path: |
             ${{ runner.temp }}/build.log
             ${{ runner.temp }}/test.log
+            ${{ runner.temp }}/trx
+            ${{ runner.temp }}/cov
+          if-no-files-found: warn
           retention-days: 30
 
   architecture-test:
@@ -101,8 +130,20 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t du_an < <(node .github/scripts/test-projects.mjs list-arch)
-          dotnet test --project "${du_an[0]}" -c Release --no-build 2>&1 | tee "$RUNNER_TEMP/arch.log"
-          node .github/scripts/test-summary.mjs "$RUNNER_TEMP/arch.log"
+          dotnet test --project "${du_an[0]}" -c Release --no-build --report-xunit-trx --results-directory "$RUNNER_TEMP/trx-arch" 2>&1 | tee "$RUNNER_TEMP/arch.log"
+          mapfile -t trx < <(find "$RUNNER_TEMP/trx-arch" -name '*.trx' | sort)
+          test "${#trx[@]}" -ge 1 || { echo "thiếu TRX kiến trúc" >&2; exit 1; }
+          node .github/scripts/test-summary.mjs "$RUNNER_TEMP/arch.log" "${trx[@]}"
+      - name: Lưu bằng chứng test kiến trúc, kể cả khi bước trước lỗi
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: architecture-test-evidence
+          path: |
+            ${{ runner.temp }}/arch.log
+            ${{ runner.temp }}/trx-arch
+          if-no-files-found: warn
+          retention-days: 30
 
   format:
     runs-on: ubuntu-24.04
@@ -166,3 +207,31 @@ jobs:
           set -euo pipefail
           dotnet restore src/backend/BaseAuth.slnx --locked-mode
           node .github/scripts/license-nuget.mjs src/backend
+
+  breaking-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # So sánh OpenAPI (GCI-PB-02 mục 3) của PR với main thêm vào bước này khi `/openapi/v1.json` có (GD2-KHUNG-02):
+      # truyền `--openapi-base <tệp> --openapi-head <tệp>`. Logic so sánh và test đã có ở breaking-check.mjs.
+      - name: Thay đổi phá vỡ phải có BREAKING CHANGE hoặc dấu "!" (GCI-PB-02)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          # Không có SHA nền hợp lệ (push tạo nhánh, force push, workflow_call từ tag): PR tương ứng đã được kiểm.
+          if node .github/scripts/commit-base.mjs "$BASE_SHA"; then
+            node .github/scripts/breaking-check.mjs "$BASE_SHA" "$HEAD_SHA"
+          else
+            echo "Không có SHA nền hợp lệ, không có dải commit để so sánh."
+          fi

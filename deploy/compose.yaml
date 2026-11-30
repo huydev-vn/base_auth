@@ -1,0 +1,148 @@
+# Compose nen cho staging/production (GD2-TK-01; DT-TK-01, 02, 04). Dev dung Aspire (AppHost), khong dung tep nay.
+# Dung kem tep moi truong:
+#   docker compose -f deploy/compose.yaml -f deploy/compose.staging.yaml up --build
+#   docker compose -f deploy/compose.yaml -f deploy/compose.production.yaml up
+# Bi mat nam trong deploy/secrets/*.env (khong commit; tao bang deploy/tao-secret.sh). Tep thieu thi dich vu tu choi khoi dong (dong that bai).
+# Image ha tang ghim phien ban chinh xac, cung phien ban voi BaseAuth.AppHost/ServiceImages.cs va Testcontainers
+# (.github/scripts/anh-dich-vu.mjs doi chieu trong CI). Cau hinh .NET chi qua bien moi truong (DT-TK-04).
+name: baseauth
+
+x-bao-mat: &bao-mat
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  postgres:
+    <<: *bao-mat
+    image: postgres:18.1
+    # Chay khong root ngay tu dau (uid 999 = postgres trong image); kich ban khoi tao tao 4 role CSDL-26 mot lan khi data dir trong.
+    user: "999:999"
+    environment:
+      POSTGRES_DB: baseauth
+    env_file:
+      - path: secrets/postgres.env
+        required: false
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/khoi-tao.sh:/docker-entrypoint-initdb.d/10-khoi-tao.sh:ro
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d baseauth -h 127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks: [noi-bo]
+
+  valkey:
+    <<: *bao-mat
+    image: valkey/valkey:9.0.1
+    user: "999:999"
+    env_file:
+      - path: secrets/valkey.env
+        required: false
+    # Thieu mat khau thi dung, khong bao gio chay khong xac thuc.
+    entrypoint:
+      - sh
+      - -c
+      - '[ -n "$$MAT_KHAU_VALKEY" ] || { echo "thieu MAT_KHAU_VALKEY (deploy/secrets/valkey.env)" >&2; exit 1; }; exec valkey-server --requirepass "$$MAT_KHAU_VALKEY" --dir /data'
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", 'valkey-cli --no-auth-warning -a "$$MAT_KHAU_VALKEY" ping | grep -q PONG']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [noi-bo]
+
+  kho-doi-tuong:
+    <<: *bao-mat
+    image: chrislusf/seaweedfs:4.55
+    # Image SeaweedFS chay root (khong co user khong root); ha tang hoa quyen bang cap_drop ALL, no-new-privileges, rootfs chi doc.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    env_file:
+      - path: secrets/kho-doi-tuong.env
+        required: false
+    # Khong co khoa truy cap thi SeaweedFS mo S3 cho moi nguoi: chan khoi dong.
+    entrypoint:
+      - sh
+      - -c
+      - '[ -n "$$AWS_ACCESS_KEY_ID" ] && [ -n "$$AWS_SECRET_ACCESS_KEY" ] || { echo "thieu AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY (deploy/secrets/kho-doi-tuong.env)" >&2; exit 1; }; exec /entrypoint.sh "$$@"'
+      - --
+    command: ["server", "-s3", "-dir=/data"]
+    volumes:
+      - kho-doi-tuong-data:/data
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9333/cluster/status >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks: [noi-bo]
+
+  clamav:
+    restart: unless-stopped
+    image: clamav/clamav:1.5.5
+    # Khoi dong tai co so du lieu mau (freshclam) nen can ra Internet va ton vai phut; init cua image can ghi nhieu duong dan nen khong dat read_only.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - clamav-data:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 300s
+    networks: [noi-bo]
+
+  api:
+    <<: *bao-mat
+    image: ghcr.io/huydev-vn/baseauth-api:${TAG_ANH:-0.0.0}
+    build:
+      context: ..
+      dockerfile: deploy/api.dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+    env_file:
+      - path: secrets/api.env
+        required: false
+    tmpfs:
+      - /tmp
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    networks: [noi-bo]
+
+  bff:
+    <<: *bao-mat
+    image: ghcr.io/huydev-vn/baseauth-bff:${TAG_ANH:-0.0.0}
+    build:
+      context: ..
+      dockerfile: deploy/bff.dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+    tmpfs:
+      - /tmp
+    depends_on:
+      api:
+        condition: service_started
+    networks: [noi-bo]
+
+networks:
+  noi-bo: {}
+
+volumes:
+  postgres-data: {}
+  valkey-data: {}
+  kho-doi-tuong-data: {}
+  clamav-data: {}

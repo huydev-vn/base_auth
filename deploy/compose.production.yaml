@@ -1,0 +1,16 @@
+# Lop production (GD2-TK-01; DT-TK-01, 02). Chi keo image da phat hanh (khong build), tag SemVer qua TAG_ANH:
+#   TAG_ANH=1.2.0 docker compose -f deploy/compose.yaml -f deploy/compose.production.yaml up -d
+# Chi bff mo cong, bind 127.0.0.1: dat reverse proxy TLS truoc bff. Api khong mo cong ra ngoai may chu.
+services:
+  api:
+    build: !reset null
+    pull_policy: always
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  bff:
+    build: !reset null
+    pull_policy: always
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+    ports:
+      - "127.0.0.1:8080:8080"

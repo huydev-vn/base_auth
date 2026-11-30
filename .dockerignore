@@ -1,0 +1,20 @@
+# Context build image = goc repo (KTB-BFF-04); chi giu thu muc can cho build api/bff.
+**/bin
+**/obj
+**/node_modules
+**/.angular
+**/coverage
+**/TestResults
+.git
+.github
+.claude
+.vscode
+.husky
+docs
+deploy/secrets
+src/backend/tests
+src/backend/Hosts/BaseAuth.AppHost
+src/frontend/dist
+src/frontend/e2e
+node_modules
+*.md

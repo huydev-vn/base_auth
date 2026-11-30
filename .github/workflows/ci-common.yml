@@ -1,5 +1,5 @@
 # Kiểm tra repo dùng chung (git-ci.md GCI-CI-02, GCI-CI-04). Mọi job là check bắt buộc trên PR.
-# `image-scan` (GD2-TK-01) và `codeql.yml` (CH-17) chưa dựng: chưa có Dockerfile, chưa có kết luận CH-17.
+# `codeql.yml` (CH-17) chưa dựng: chưa có kết luận CH-17.
 name: ci-common
 
 on:
@@ -204,4 +204,74 @@ jobs:
             docker compose -f deploy/compose.yaml -f "$tep" config --format json > "$RUNNER_TEMP/$(basename "$tep").json"
           done
           node .github/scripts/deploy-config.mjs "$RUNNER_TEMP"/compose.*.json
+          node .github/scripts/anh-dich-vu.mjs src/backend/Hosts/BaseAuth.AppHost/ServiceImages.cs "$RUNNER_TEMP"/compose.*.json
           docker run --rm -v "$PWD/deploy:/deploy:ro" aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb config --severity MEDIUM,HIGH,CRITICAL --exit-code 1 /deploy
+      - name: Script vai trò PostgreSQL chạy thật trên container tạm (CSDL-26; ghim image trong compose.yaml)
+        run: bash deploy/postgres/kiem-tra-vai-tro.sh
+
+  image-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      TRIVY_IMAGE: aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+      COMPOSE: docker compose -f deploy/compose.yaml -f deploy/compose.staging.yaml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build image api, bff (không push; push GHCR chỉ ở release.yml)
+        run: |
+          set -euo pipefail
+          echo "TAG_ANH=sha-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          TAG_ANH="sha-${GITHUB_SHA::7}" $COMPOSE build api bff
+      - name: User khác root, bff có wwwroot/index.html (GD2-TK-01 nghiệm thu)
+        run: |
+          set -euo pipefail
+          for dich_vu in api bff; do
+            anh="ghcr.io/huydev-vn/baseauth-$dich_vu:$TAG_ANH"
+            nguoi_dung="$(docker inspect --format '{{.Config.User}}' "$anh")"
+            echo "$anh User=$nguoi_dung"
+            case "$nguoi_dung" in ''|root|0|0:*|root:*) echo "image $dich_vu chạy root" >&2; exit 1 ;; esac
+          done
+          id="$(docker create "ghcr.io/huydev-vn/baseauth-bff:$TAG_ANH")"
+          docker cp "$id:/app/wwwroot/index.html" "$RUNNER_TEMP/index.html"
+          docker rm "$id"
+          test -s "$RUNNER_TEMP/index.html"
+      - name: Trivy image (GCI-CI-05) — có bản vá ở mọi mức; chưa vá thì HIGH, CRITICAL
+        run: |
+          set -euo pipefail
+          tuy_chon=()
+          if [ -f .trivyignore ]; then tuy_chon+=(--ignorefile /repo/.trivyignore); fi
+          for dich_vu in api bff; do
+            anh="ghcr.io/huydev-vn/baseauth-$dich_vu:$TAG_ANH"
+            quet() { docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/repo:ro" "$TRIVY_IMAGE" image --scanners vuln "$@" "$anh"; }
+            echo "::group::$dich_vu: lỗ hổng đã có bản vá, mọi mức"
+            quet --ignore-unfixed --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL --exit-code 1 "${tuy_chon[@]}"
+            echo "::endgroup::"
+            echo "::group::$dich_vu: HIGH, CRITICAL kể cả chưa có bản vá"
+            quet --severity HIGH,CRITICAL --exit-code 1 "${tuy_chon[@]}"
+            echo "::endgroup::"
+          done
+      - name: Dựng staging bằng compose, /health/ready của api và bff trả 200
+        run: |
+          set -euo pipefail
+          bash deploy/tao-secret.sh
+          $COMPOSE up -d --no-build
+          cho_san_sang() {
+            for _ in $(seq 1 60); do
+              if [ "$(curl -s -o /dev/null -w '%{http_code}' "$1")" = "200" ]; then echo "$1 = 200"; return 0; fi
+              sleep 2
+            done
+            echo "$1 không trả 200" >&2
+            $COMPOSE ps >&2
+            $COMPOSE logs --no-color >&2
+            return 1
+          }
+          cho_san_sang http://127.0.0.1:8081/health/ready
+          cho_san_sang http://127.0.0.1:8081/health/live
+          cho_san_sang http://127.0.0.1:8080/health/ready
+      - name: Dọn staging
+        if: always()
+        run: $COMPOSE down --volumes --remove-orphans

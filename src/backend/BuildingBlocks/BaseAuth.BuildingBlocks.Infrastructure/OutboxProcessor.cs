@@ -1,0 +1,230 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text.Json;
+using BaseAuth.BuildingBlocks.Application;
+using BaseAuth.BuildingBlocks.Contracts;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Npgsql;
+
+namespace BaseAuth.BuildingBlocks.Infrastructure;
+
+/// <summary>
+/// Mot vong quet outbox cua mot module (KTB-OB-03): (1) thue lo trong giao dich ngan, <c>FOR UPDATE SKIP LOCKED</c>, commit ngay; (2) xu ly ngoai giao dich,
+/// moi handler trong scope DI he thong rieng va giao dich rieng cua module nhan (lop boc inbox, KTB-OB-04); (3) ghi ket qua bang <c>UPDATE</c> co dieu kien
+/// "ma lan thue bang ma cua ban sao nay". Giao it nhat mot lan; "dung mot lan ve hieu ung" do inbox bao dam. "Hien tai" lay tu <see cref="TimeProvider"/>.
+/// </summary>
+public sealed class OutboxProcessor(
+    IServiceScopeFactory scopeFactory,
+    IntegrationEventRegistry registry,
+    IEnumerable<ModuleDbContextRegistration> danhSachModule,
+    IOptions<OutboxOptions> tuyChon,
+    TimeProvider thoiGian,
+    ILogger<OutboxProcessor> logger)
+{
+    private static readonly JsonSerializerOptions TuyChonJson = new(JsonSerializerDefaults.Web);
+
+    /// <summary>Quet mot lan outbox cua <paramref name="module"/>; tra so ban ghi da duoc thue va xu ly (thanh cong hoac that bai).</summary>
+    public async Task<int> QuetMotLanAsync(ModuleDbContextRegistration module, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(module);
+
+        var (danhSach, maLanThue) = await ThueLoAsync(module, cancellationToken).ConfigureAwait(false);
+        OutboxLog.DaThueLo(logger, module.Module.Ten, danhSach.Count);
+        foreach (var banGhi in danhSach)
+        {
+            await XuLyBanGhiAsync(module, banGhi, maLanThue, cancellationToken).ConfigureAwait(false);
+        }
+
+        return danhSach.Count;
+    }
+
+    private static ModuleDbContext LayDbContext(IServiceScope scope, ModuleDbContextRegistration module)
+    {
+        scope.ServiceProvider.GetRequiredService<ChuTheHienTaiScope>().DatXuLyHeThong();
+        return (ModuleDbContext)scope.ServiceProvider.GetRequiredService(module.KieuDbContext);
+    }
+
+    private static bool LaViPhamUnique(DbUpdateException loi) =>
+        loi.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
+
+    private async Task<(List<OutboxEntry> DanhSach, Guid MaLanThue)> ThueLoAsync(ModuleDbContextRegistration module, CancellationToken cancellationToken)
+    {
+        var cauHinh = tuyChon.Value;
+        using var scope = scopeFactory.CreateScope();
+        var db = LayDbContext(scope, module);
+        var bayGio = DateTimeOffsetMicroConverter.LamTron(thoiGian.GetUtcNow());
+        var maLanThue = new Guid(RandomNumberGenerator.GetBytes(16));
+
+        using var giaoDich = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        var loaiEntity = db.Model.FindEntityType(typeof(OutboxEntry))!;
+        var tenBang = db.GetService<ISqlGenerationHelper>().DelimitIdentifier(loaiEntity.GetTableName()!, loaiEntity.GetSchema());
+        var cauLenh = string.Create(
+            CultureInfo.InvariantCulture,
+            $"SELECT * FROM {tenBang} WHERE thoi_diem_xu_ly_xong IS NULL AND so_lan_thu_lai < {{0}} AND thoi_diem_thu_lai_tiep_theo <= {{1}} AND (thoi_diem_het_han_thue IS NULL OR thoi_diem_het_han_thue < {{1}}) ORDER BY thoi_diem_tao, id LIMIT {{2}} FOR UPDATE SKIP LOCKED");
+
+        // NTLV-NL-003: dinh danh bang (schema, ten bang) lay tu metadata EF va dat trong ngoac kep bang ISqlGenerationHelper; moi gia tri la tham so (CSDL-13 ngoai le BB).
+#pragma warning disable RS0030, EF1002 // NTLV-NL-003
+        var danhSach = await db.Set<OutboxEntry>()
+            .FromSqlRaw(cauLenh, cauHinh.NguongThuLai, bayGio, cauHinh.SoBanGhiMoiLo)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+#pragma warning restore RS0030, EF1002
+
+        if (danhSach.Count > 0)
+        {
+            var danhSachId = danhSach.Select(e => e.Id).ToList();
+            var hetHan = bayGio.AddSeconds(cauHinh.ThoiGianThueGiay);
+            _ = await db.Set<OutboxEntry>()
+                .Where(e => danhSachId.Contains(e.Id))
+                .ExecuteUpdateAsync(
+                    s => s.SetProperty(e => e.ThoiDiemHetHanThue, hetHan).SetProperty(e => e.MaLanThue, maLanThue),
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        await giaoDich.CommitAsync(cancellationToken).ConfigureAwait(false);
+        return (danhSach, maLanThue);
+    }
+
+    private async Task XuLyBanGhiAsync(ModuleDbContextRegistration module, OutboxEntry banGhi, Guid maLanThue, CancellationToken cancellationToken)
+    {
+        var kieuEvent = registry.TimKieu(banGhi.TenKieu);
+        string? loi = null;
+        if (kieuEvent is null)
+        {
+            OutboxLog.KhongCoHandler(logger, module.Module.Ten, banGhi.Id, banGhi.TenKieu);
+        }
+        else
+        {
+            loi = await GoiMoiHandlerAsync(module, banGhi, kieuEvent, cancellationToken).ConfigureAwait(false);
+        }
+
+        await GhiKetQuaAsync(module, banGhi, maLanThue, loi, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<string?> GoiMoiHandlerAsync(ModuleDbContextRegistration module, OutboxEntry banGhi, Type kieuEvent, CancellationToken cancellationToken)
+    {
+        string? loiDauTien = null;
+        IntegrationEvent suKien;
+        try
+        {
+            suKien = (IntegrationEvent)JsonSerializer.Deserialize(banGhi.NoiDung, kieuEvent, TuyChonJson)!;
+        }
+        catch (JsonException loiJson)
+        {
+            return $"{kieuEvent.FullName}: {loiJson.GetType().FullName}";
+        }
+
+        foreach (var dangKy in registry.LayDanhSachHandler(kieuEvent))
+        {
+            // NTLV-NL-002 vi tri 1 (CAM-07): bien quanh mot handler cua mot ban ghi; loi duoc ghi vao dong outbox (so lan thu lai, loi) va log, khong bi nuot.
+#pragma warning disable CA1031 // NTLV-NL-002
+            try
+            {
+                await XuLyHandlerAsync(dangKy, suKien, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception loiHandler) when (loiHandler is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+            {
+                loiDauTien ??= $"{dangKy.KieuHandler.FullName}: {loiHandler.GetType().FullName}";
+                var soLanSau = banGhi.SoLanThuLai + 1;
+                OutboxLog.HandlerThatBai(
+                    logger,
+                    module.Module.Ten,
+                    banGhi.Id,
+                    soLanSau,
+                    dangKy.KieuHandler.FullName ?? dangKy.KieuHandler.Name,
+                    loiHandler.GetType().FullName ?? loiHandler.GetType().Name,
+                    thoiGian.GetUtcNow().Add(tuyChon.Value.TinhBackoff(soLanSau)),
+                    banGhi.CorrelationId);
+            }
+#pragma warning restore CA1031
+        }
+
+        return loiDauTien;
+    }
+
+    private async Task XuLyHandlerAsync(ConsumerRegistration dangKy, IntegrationEvent suKien, CancellationToken cancellationToken)
+    {
+        var moduleNhan = danhSachModule.Single(m => string.Equals(m.Module.Ten, dangKy.TenModuleNhan, StringComparison.Ordinal));
+        using var scope = scopeFactory.CreateScope();
+        var db = LayDbContext(scope, moduleNhan);
+        var tenHandler = dangKy.KieuHandler.FullName ?? dangKy.KieuHandler.Name;
+
+        using var giaoDich = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        var daXuLy = await db.Set<InboxEntry>()
+            .AnyAsync(i => i.SuKienId == suKien.Id && i.TenHandler == tenHandler, cancellationToken)
+            .ConfigureAwait(false);
+        if (daXuLy)
+        {
+            return;
+        }
+
+        var handler = scope.ServiceProvider.GetRequiredService(dangKy.KieuHandler);
+        var phuongThuc = typeof(IIntegrationEventConsumer<>).MakeGenericType(dangKy.KieuEvent).GetMethod(nameof(IIntegrationEventConsumer<IntegrationEvent>.Handle))!;
+        await ((ValueTask)phuongThuc.Invoke(handler, [suKien, cancellationToken])!).ConfigureAwait(false);
+
+        var bayGio = DateTimeOffsetMicroConverter.LamTron(thoiGian.GetUtcNow());
+        db.Set<InboxEntry>().Add(new InboxEntry { Id = Guid.CreateVersion7(bayGio), SuKienId = suKien.Id, TenHandler = tenHandler, ThoiDiemTao = bayGio });
+        try
+        {
+            _ = await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            await giaoDich.CommitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateException loi) when (LaViPhamUnique(loi))
+        {
+            // Ban sao khac da xu ly cung (event, handler) truoc: inbox chan, hieu ung chi xay ra mot lan (KTB-OB-04).
+            await giaoDich.RollbackAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private async Task GhiKetQuaAsync(ModuleDbContextRegistration module, OutboxEntry banGhi, Guid maLanThue, string? loi, CancellationToken cancellationToken)
+    {
+        var cauHinh = tuyChon.Value;
+        using var scope = scopeFactory.CreateScope();
+        var db = LayDbContext(scope, module);
+        var bayGio = DateTimeOffsetMicroConverter.LamTron(thoiGian.GetUtcNow());
+        var cuaToi = db.Set<OutboxEntry>().Where(e => e.Id == banGhi.Id && e.MaLanThue == maLanThue);
+
+        int soDong;
+        if (loi is null)
+        {
+            soDong = await cuaToi
+                .ExecuteUpdateAsync(
+                    s => s.SetProperty(e => e.ThoiDiemXuLyXong, bayGio)
+                        .SetProperty(e => e.ThoiDiemHetHanThue, (DateTimeOffset?)null)
+                        .SetProperty(e => e.MaLanThue, (Guid?)null)
+                        .SetProperty(e => e.Loi, (string?)null),
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
+        else
+        {
+            var soLanThuLai = banGhi.SoLanThuLai + 1;
+            var thuLaiLuc = bayGio.Add(cauHinh.TinhBackoff(soLanThuLai));
+            soDong = await cuaToi
+                .ExecuteUpdateAsync(
+                    s => s.SetProperty(e => e.SoLanThuLai, soLanThuLai)
+                        .SetProperty(e => e.Loi, loi)
+                        .SetProperty(e => e.ThoiDiemThuLaiTiepTheo, thuLaiLuc)
+                        .SetProperty(e => e.ThoiDiemHetHanThue, (DateTimeOffset?)null)
+                        .SetProperty(e => e.MaLanThue, (Guid?)null),
+                    cancellationToken)
+                .ConfigureAwait(false);
+            if (soDong > 0 && soLanThuLai >= cauHinh.NguongThuLai)
+            {
+                OutboxLog.DatNguongThuLai(logger, module.Module.Ten, banGhi.Id, banGhi.TenKieu, soLanThuLai, banGhi.CorrelationId);
+            }
+        }
+
+        if (soDong == 0)
+        {
+            OutboxLog.MatLanThue(logger, module.Module.Ten, banGhi.Id);
+        }
+    }
+}

@@ -11,7 +11,18 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\BuildingBlocks\BaseAuth.BuildingBlocks.Application\BaseAuth.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\BuildingBlocks\BaseAuth.BuildingBlocks.Infrastructure\BaseAuth.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\BaseAuth.ServiceDefaults\BaseAuth.ServiceDefaults.csproj" />
   </ItemGroup>
+
+  <!-- DT-I18N-03, KTF-HTTP-03: buoc build xuat ma loi, permission code, enum ra tep JSON cho frontend (commit cung PR); loi xuat lam build that bai. Tat bang -p:XuatMaLoiQuyenHanGiaTri=false khi chi can DLL. -->
+  <Target Name="XuatMaLoiQuyenHanGiaTri" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true' And '$(XuatMaLoiQuyenHanGiaTri)' != 'false'">
+    <PropertyGroup>
+      <DotnetChay Condition="'$(DOTNET_HOST_PATH)' != ''">$(DOTNET_HOST_PATH)</DotnetChay>
+      <DotnetChay Condition="'$(DotnetChay)' == ''">dotnet</DotnetChay>
+      <TepJsonSinh>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '..', '..', '..', 'frontend', 'src', 'app', 'core', 'api', 'ma-loi-quyen-han-gia-tri.generated.json'))</TepJsonSinh>
+    </PropertyGroup>
+    <Exec Command="&quot;$(DotnetChay)&quot; &quot;$(TargetPath)&quot; --xuat-ma-loi-quyen-han-gia-tri &quot;$(TepJsonSinh)&quot;" />
+  </Target>
 
 </Project>

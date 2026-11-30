@@ -1,0 +1,55 @@
+{
+  "maLoi": [
+    "HeThong.Request.GiaTriKhongHopLe",
+    "HeThong.Request.KhongCoGiaTri",
+    "HeThong.Request.KhongHopLe",
+    "HeThong.Request.SaiDinhDang",
+    "HeThong.Request.ViPhamDoDaiToiDa",
+    "HeThong.Request.ViPhamDoDaiToiThieu",
+    "HeThong.Request.ViPhamGiaTriToiDa",
+    "HeThong.Request.ViPhamGiaTriToiThieu"
+  ],
+  "quyenHan": [],
+  "giaTri": {
+    "KetQuaKiemToan": [
+      "ThanhCong",
+      "ThatBai"
+    ],
+    "LoaiChuThe": [
+      "NguoiDung",
+      "TaiKhoanDichVu",
+      "HeThong"
+    ],
+    "LoaiSuKien": [
+      "DangNhapThanhCong",
+      "DangNhapThatBai",
+      "DangXuat",
+      "TamKhoaTaiKhoan",
+      "KhoaTaiKhoan",
+      "MoKhoaTaiKhoan",
+      "DoiMatKhau",
+      "DatLaiMatKhau",
+      "DangKyMfa",
+      "HuyDangKyMfa",
+      "DatLaiMfa",
+      "TaoLaiRecoveryCode",
+      "ThuHoiPhienDangNhap",
+      "TaoApiKey",
+      "ThuHoiApiKey",
+      "ThayDoiVaiTro",
+      "ThayDoiPhanCongVaiTro",
+      "ThayDoiChinhSachMatKhau",
+      "ThayDoiThamSoHeThong",
+      "TuChoiTruyCap",
+      "XemDayDuDuLieuCaNhan",
+      "XuatNhatKy",
+      "KiemTraToanVenThatBai",
+      "TepCoMalware"
+    ],
+    "MucDo": [
+      "BinhThuong",
+      "CanhBao",
+      "NghiemTrong"
+    ]
+  }
+}

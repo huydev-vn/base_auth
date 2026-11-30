@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using BaseAuth.BuildingBlocks.Contracts;
 
 namespace BaseAuth.BuildingBlocks.Application;
 
@@ -11,12 +12,16 @@ public sealed record SuKienAnNinh
     private static readonly ReadOnlyDictionary<string, string> KhongChiTiet = new(new Dictionary<string, string>(0, StringComparer.Ordinal));
 
     public SuKienAnNinh(
-        string loaiSuKien,
+        LoaiSuKien loaiSuKien,
         string? loaiDoiTuong = null,
         Guid? doiTuongId = null,
         IReadOnlyDictionary<string, string>? chiTiet = null)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(loaiSuKien);
+        if (!Enum.IsDefined(loaiSuKien))
+        {
+            throw new ArgumentOutOfRangeException(nameof(loaiSuKien), loaiSuKien, "Loai su kien khong thuoc enum LoaiSuKien.");
+        }
+
         if (loaiDoiTuong is not null)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(loaiDoiTuong);
@@ -30,8 +35,8 @@ public sealed record SuKienAnNinh
             : new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(chiTiet, StringComparer.Ordinal));
     }
 
-    /// <summary>Ten thanh vien cua enum <c>LoaiSuKien</c> cua NhatKy (NK-04), vi du <c>TuChoiTruyCap</c>; NhatKy tu choi gia tri ngoai enum.</summary>
-    public string LoaiSuKien { get; }
+    /// <summary>Loai su kien (NK-04); enum o <c>BB.Contracts</c> (CH-49 (A)).</summary>
+    public LoaiSuKien LoaiSuKien { get; }
 
     public string? LoaiDoiTuong { get; }
 
@@ -42,7 +47,7 @@ public sealed record SuKienAnNinh
 
     public bool Equals(SuKienAnNinh? other) =>
         other is not null
-        && string.Equals(LoaiSuKien, other.LoaiSuKien, StringComparison.Ordinal)
+        && LoaiSuKien == other.LoaiSuKien
         && string.Equals(LoaiDoiTuong, other.LoaiDoiTuong, StringComparison.Ordinal)
         && DoiTuongId == other.DoiTuongId
         && ChiTiet.Count == other.ChiTiet.Count

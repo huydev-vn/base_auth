@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- KTB-BB-01: BB.Infrastructure co framework reference Microsoft.AspNetCore.App (health check, hosted service, Options). -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- Goi theo KTB-BB-01 / thu-vien.md; health check PostgreSQL/Valkey tu viet tren Npgsql va StackExchange.Redis (khong them goi health check ngoai danh sach duyet, CAM-12). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="StackExchange.Redis" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BaseAuth.BuildingBlocks.Domain\BaseAuth.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\BaseAuth.BuildingBlocks.Contracts\BaseAuth.BuildingBlocks.Contracts.csproj" />
+    <ProjectReference Include="..\BaseAuth.BuildingBlocks.Application\BaseAuth.BuildingBlocks.Application.csproj" />
+  </ItemGroup>
+
+</Project>

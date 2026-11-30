@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <!-- Chi de sinh migration cua DbContext thu (dotnet ef) trong project test; khong di vao ma nguon. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Hosts\BaseAuth.Api\BaseAuth.Api.csproj" />
+    <ProjectReference Include="..\..\Hosts\BaseAuth.ServiceDefaults\BaseAuth.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\BuildingBlocks\BaseAuth.BuildingBlocks.Infrastructure\BaseAuth.BuildingBlocks.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

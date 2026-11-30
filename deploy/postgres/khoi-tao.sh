@@ -2,6 +2,9 @@
 # Khoi tao PostgreSQL (csdl.md CSDL-01, CSDL-26; GD2-TK-01). Chay bang tai khoan quan tri (superuser), idempotent:
 # chay lai an toan khi module them schema (them ten vao CAC_SCHEMA). Khong tao bang, khong tao quyen tren bang da ton tai
 # (tranh tra lai UPDATE/DELETE tren bang nhat ky sau khi migration NhatKy da thu hoi, CSDL-26).
+# CHUA LAM (hoan co can cu, NK-14): REVOKE UPDATE, DELETE, TRUNCATE cho role ung dung tren bang nhat_ky_* va trigger chan sua/xoa thuoc migration
+# cua module NhatKy (GD3-NHATKY-01), vi bang chua ton tai o GD 2. Default privileges o day cap DML cho moi schema ke ca nhat_ky.
+# Script chi bao dam: chay lai khong tra lai quyen da thu hoi tren bang da co.
 #
 # Bon role (tien to MA_DU_AN, mac dinh baseauth):
 #   <maduan>_so_huu      NOLOGIN, so huu schema module va doi tuong trong do

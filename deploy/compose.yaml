@@ -2,7 +2,9 @@
 # Dung kem tep moi truong:
 #   docker compose -f deploy/compose.yaml -f deploy/compose.staging.yaml up --build
 #   docker compose -f deploy/compose.yaml -f deploy/compose.production.yaml up
-# Bi mat nam trong deploy/secrets/*.env (khong commit; tao bang deploy/tao-secret.sh). Tep thieu thi dich vu tu choi khoi dong (dong that bai).
+# Bi mat nam trong deploy/secrets/ (khong commit; tao bang deploy/tao-secret.sh). Ha tang (postgres, valkey, kho-doi-tuong) nhan bi mat bang Docker secrets
+# mount /run/secrets/<ten>, doc qua *_FILE (BM-BI-02), khong qua bien moi truong. Tep thieu thi compose bao loi, khong khoi dong (dong that bai).
+# NGOAI LE CHO DUYET (QD phat sinh): host Api chua ho tro *_FILE cho chuoi ket noi nen api doc secrets/api.env (env_file, bat buoc phai co).
 # Image ha tang ghim phien ban chinh xac, cung phien ban voi BaseAuth.AppHost/ServiceImages.cs va Testcontainers
 # (.github/scripts/anh-dich-vu.mjs doi chieu trong CI). Cau hinh .NET chi qua bien moi truong (DT-TK-04).
 name: baseauth
@@ -16,14 +18,16 @@ x-bao-mat: &bao-mat
 services:
   postgres:
     <<: *bao-mat
-    image: postgres:18.1
+    image: postgres:18.1@sha256:1090bc3a8ccfb0b55f78a494d76f8d603434f7e4553543d6e807bc7bd6bbd17f
     # Chay khong root ngay tu dau (uid 999 = postgres trong image); kich ban khoi tao tao 4 role CSDL-26 mot lan khi data dir trong.
     user: "999:999"
     environment:
       POSTGRES_DB: baseauth
-    env_file:
-      - path: secrets/postgres.env
-        required: false
+      POSTGRES_PASSWORD_FILE: /run/secrets/mat-khau-postgres
+      MAT_KHAU_MIGRATION_FILE: /run/secrets/mat-khau-migration
+      MAT_KHAU_UNG_DUNG_FILE: /run/secrets/mat-khau-ung-dung
+      MAT_KHAU_SAO_LUU_FILE: /run/secrets/mat-khau-sao-luu
+    secrets: [mat-khau-postgres, mat-khau-migration, mat-khau-ung-dung, mat-khau-sao-luu]
     volumes:
       - postgres-data:/var/lib/postgresql
       - ./postgres/khoi-tao.sh:/docker-entrypoint-initdb.d/10-khoi-tao.sh:ro
@@ -40,20 +44,20 @@ services:
 
   valkey:
     <<: *bao-mat
-    image: valkey/valkey:9.0.1
+    image: valkey/valkey:9.0.1@sha256:546304417feac0874c3dd576e0952c6bb8f06bb4093ea0c9ca303c73cf458f63
     user: "999:999"
-    env_file:
-      - path: secrets/valkey.env
-        required: false
-    # Thieu mat khau thi dung, khong bao gio chay khong xac thuc.
+    secrets: [mat-khau-valkey]
+    # Thieu mat khau thi dung, khong bao gio chay khong xac thuc. Mat khau vao tep cau hinh tren tmpfs (khong nam tren dong lenh/danh sach tien trinh).
     entrypoint:
       - sh
       - -c
-      - '[ -n "$$MAT_KHAU_VALKEY" ] || { echo "thieu MAT_KHAU_VALKEY (deploy/secrets/valkey.env)" >&2; exit 1; }; exec valkey-server --requirepass "$$MAT_KHAU_VALKEY" --dir /data'
+      - '[ -s /run/secrets/mat-khau-valkey ] || { echo "thieu secret mat-khau-valkey" >&2; exit 1; }; umask 077; printf "requirepass %s\n" "$$(cat /run/secrets/mat-khau-valkey)" > /tmp/valkey.conf; exec valkey-server /tmp/valkey.conf --dir /data'
     volumes:
       - valkey-data:/data
+    tmpfs:
+      - /tmp
     healthcheck:
-      test: ["CMD-SHELL", 'valkey-cli --no-auth-warning -a "$$MAT_KHAU_VALKEY" ping | grep -q PONG']
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$$(cat /run/secrets/mat-khau-valkey)" valkey-cli ping | grep -q PONG']
       interval: 5s
       timeout: 5s
       retries: 20
@@ -61,17 +65,15 @@ services:
 
   kho-doi-tuong:
     <<: *bao-mat
-    image: chrislusf/seaweedfs:4.55
+    image: chrislusf/seaweedfs:4.55@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
     # Image SeaweedFS chay root (khong co user khong root); ha tang hoa quyen bang cap_drop ALL, no-new-privileges, rootfs chi doc.
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
-    env_file:
-      - path: secrets/kho-doi-tuong.env
-        required: false
-    # Khong co khoa truy cap thi SeaweedFS mo S3 cho moi nguoi: chan khoi dong.
+    secrets: [khoa-truy-cap-s3, khoa-bi-mat-s3]
+    # Khong co khoa truy cap thi SeaweedFS mo S3 cho moi nguoi: chan khoi dong. Khoa doc tu tep secret vao moi truong cua tien trinh server (khong nam trong cau hinh container).
     entrypoint:
       - sh
       - -c
-      - '[ -n "$$AWS_ACCESS_KEY_ID" ] && [ -n "$$AWS_SECRET_ACCESS_KEY" ] || { echo "thieu AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY (deploy/secrets/kho-doi-tuong.env)" >&2; exit 1; }; exec /entrypoint.sh "$$@"'
+      - '[ -s /run/secrets/khoa-truy-cap-s3 ] && [ -s /run/secrets/khoa-bi-mat-s3 ] || { echo "thieu secret khoa-truy-cap-s3/khoa-bi-mat-s3" >&2; exit 1; }; export AWS_ACCESS_KEY_ID="$$(cat /run/secrets/khoa-truy-cap-s3)" AWS_SECRET_ACCESS_KEY="$$(cat /run/secrets/khoa-bi-mat-s3)"; exec /entrypoint.sh "$$@"'
       - --
     command: ["server", "-s3", "-dir=/data"]
     volumes:
@@ -88,7 +90,7 @@ services:
 
   clamav:
     restart: unless-stopped
-    image: clamav/clamav:1.5.5
+    image: clamav/clamav:1.5.5@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
     # Khoi dong tai co so du lieu mau (freshclam) nen can ra Internet va ton vai phut; init cua image can ghi nhieu duong dan nen khong dat read_only.
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
@@ -113,7 +115,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
     env_file:
       - path: secrets/api.env
-        required: false
+        required: true
     tmpfs:
       - /tmp
     depends_on:
@@ -140,6 +142,22 @@ services:
 
 networks:
   noi-bo: {}
+
+secrets:
+  mat-khau-postgres:
+    file: secrets/mat-khau-postgres
+  mat-khau-migration:
+    file: secrets/mat-khau-migration
+  mat-khau-ung-dung:
+    file: secrets/mat-khau-ung-dung
+  mat-khau-sao-luu:
+    file: secrets/mat-khau-sao-luu
+  mat-khau-valkey:
+    file: secrets/mat-khau-valkey
+  khoa-truy-cap-s3:
+    file: secrets/khoa-truy-cap-s3
+  khoa-bi-mat-s3:
+    file: secrets/khoa-bi-mat-s3
 
 volumes:
   postgres-data: {}

@@ -67,7 +67,8 @@ test('image: bắt image cấm, chưa duyệt, chưa ghim digest; miễn image c
   assert.ok(kiemAnh('FROM ubuntu:24.04', DS, 'D').some((l) => /chưa có bản ghi/.test(l)));
   assert.ok(kiemAnh('    image: minio/minio:latest', DS, 'c').some((l) => /cấm/.test(l)));
   assert.ok(kiemAnh('    image: redis:7', DS, 'c').some((l) => /cấm/.test(l)));
-  assert.deepEqual(kiemAnh('    image: postgres:18', DS, 'c'), []);
+  assert.deepEqual(kiemAnh(`    image: postgres:18@sha256:${SHA}`, DS, 'c'), []);
+  assert.ok(kiemAnh('    image: postgres:18', DS, 'c').some((l) => /dịch vụ postgres:18 chưa ghim digest/.test(l)));
   assert.deepEqual(kiemAnh('    image: ghcr.io/huydev-vn/baseauth-api:1.2.0', DS, 'c'), []);
 });
 

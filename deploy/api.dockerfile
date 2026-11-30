@@ -3,7 +3,7 @@
 #   docker build -f deploy/api.dockerfile -t ghcr.io/huydev-vn/baseauth-api:<tag> .
 # Image co so: chinh thuc Microsoft (ADR-0007 QD 9). Runtime chiseled: khong shell, khong trinh quan ly goi, user khong root.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.404 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d AS build
 WORKDIR /src
 COPY global.json nuget.config ./
 COPY src/backend ./src/backend
@@ -17,7 +17,7 @@ RUN dotnet publish src/backend/Hosts/BaseAuth.Api/BaseAuth.Api.csproj \
       -p:UseAppHost=false \
       -p:DebugType=none
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra@sha256:c8dd08a50d8ffd19bd8da72edee05a7ac15b486a5b1869cf46fdb370bf1fbc76 AS runtime
 WORKDIR /app
 COPY --from=build /app ./
 ENV ASPNETCORE_HTTP_PORTS=8080

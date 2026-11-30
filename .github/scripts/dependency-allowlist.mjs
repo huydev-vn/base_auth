@@ -99,7 +99,7 @@ export function kiemWorkflow(noiDung, banGhiDs, nguon) {
 /** Image cơ sở (`FROM`) và dịch vụ (`image:`): tên không tag phải có bản ghi; ảnh của base (api/bff) được miễn. */
 export function kiemAnh(noiDung, banGhiDs, nguon) {
   const loi = [];
-  const giaiDoan = new Set([...noiDung.matchAll(/^s*FROMs+.*s+ASs+(S+)/gim)].map((m) => m[1]));
+  const giaiDoan = new Set([...noiDung.matchAll(/^\s*FROM\s+.*\s+AS\s+(\S+)/gim)].map((m) => m[1]));
   const anh = [
     ...[...noiDung.matchAll(/^\s*FROM\s+(?:--platform=\S+\s+)?(\S+)/gim)].map((m) => ({ ref: m[1], loai: 'image-co-so' })),
     ...[...noiDung.matchAll(/^\s*image:\s*["']?([^\s"'#]+)/gm)].map((m) => ({ ref: m[1], loai: 'dich-vu-container' })),
@@ -115,7 +115,7 @@ export function kiemAnh(noiDung, banGhiDs, nguon) {
     if (!banGhiDs.some((b) => (b.loai === 'image-co-so' || b.loai === 'dich-vu-container') && b.ten === ten)) {
       loi.push(`${nguon}: image ${ten} chưa có bản ghi (NTLV-CAM-12)`);
     }
-    if (loai === 'image-co-so' && !/@sha256:[0-9a-f]{64}/.test(ref)) loi.push(`${nguon}: image cơ sở ${ref} chưa ghim digest (TV-QT-02)`);
+    if (!/@sha256:[0-9a-f]{64}/.test(ref)) loi.push(`${nguon}: image ${loai === 'image-co-so' ? 'cơ sở' : 'dịch vụ'} ${ref} chưa ghim digest (TV-QT-02)`);
   }
   return loi;
 }

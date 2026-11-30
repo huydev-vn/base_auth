@@ -200,6 +200,9 @@ jobs:
             node .github/scripts/deploy-config.mjs
             exit 0
           fi
+          node .github/scripts/kiem-dockerfile.mjs deploy/api.dockerfile deploy/bff.dockerfile
+          bash deploy/tao-secret.sh
+          export TAG_ANH="sha-${GITHUB_SHA::7}"
           for tep in "${cac_moi_truong[@]}"; do
             docker compose -f deploy/compose.yaml -f "$tep" config --format json > "$RUNNER_TEMP/$(basename "$tep").json"
           done
@@ -237,8 +240,14 @@ jobs:
           done
           id="$(docker create "ghcr.io/huydev-vn/baseauth-bff:$TAG_ANH")"
           docker cp "$id:/app/wwwroot/index.html" "$RUNNER_TEMP/index.html"
+          # KTB-BFF-04 KC: image bff không chứa EF Core, Npgsql (BFF không truy cập CSDL).
+          docker export "$id" | tar -t > "$RUNNER_TEMP/bff-tep.txt"
           docker rm "$id"
           test -s "$RUNNER_TEMP/index.html"
+          if grep -E '(^|/)(Microsoft.EntityFrameworkCore[^/]*|Npgsql[^/]*).dll$' "$RUNNER_TEMP/bff-tep.txt"; then
+            echo "image bff chứa EF Core hoặc Npgsql (KTB-BFF-04)" >&2
+            exit 1
+          fi
       - name: Trivy image (GCI-CI-05) — có bản vá ở mọi mức; chưa vá thì HIGH, CRITICAL
         run: |
           set -euo pipefail
@@ -258,7 +267,8 @@ jobs:
         run: |
           set -euo pipefail
           bash deploy/tao-secret.sh
-          $COMPOSE up -d --no-build
+          $COMPOSE up -d --no-build --wait --wait-timeout 900
+          $COMPOSE ps --format '{{.Service}} {{.State}} {{.Health}}'
           cho_san_sang() {
             for _ in $(seq 1 60); do
               if [ "$(curl -s -o /dev/null -w '%{http_code}' "$1")" = "200" ]; then echo "$1 = 200"; return 0; fi

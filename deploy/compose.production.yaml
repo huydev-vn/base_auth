@@ -3,11 +3,13 @@
 # Chi bff mo cong, bind 127.0.0.1: dat reverse proxy TLS truoc bff. Api khong mo cong ra ngoai may chu.
 services:
   api:
+    image: ghcr.io/huydev-vn/baseauth-api:${TAG_ANH:?bat buoc dat TAG_ANH theo SemVer o production}
     build: !reset null
     pull_policy: always
     environment:
       ASPNETCORE_ENVIRONMENT: Production
   bff:
+    image: ghcr.io/huydev-vn/baseauth-bff:${TAG_ANH:?bat buoc dat TAG_ANH theo SemVer o production}
     build: !reset null
     pull_policy: always
     environment:

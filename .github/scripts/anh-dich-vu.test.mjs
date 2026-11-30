@@ -17,10 +17,10 @@ const CS = `
 `;
 const SACH = {
   services: {
-    postgres: { image: 'postgres:18.1' },
-    valkey: { image: 'valkey/valkey:9.0.1' },
-    'kho-doi-tuong': { image: 'chrislusf/seaweedfs:4.55' },
-    clamav: { image: 'clamav/clamav:1.5.5' },
+    postgres: { image: 'postgres:18.1@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' },
+    valkey: { image: 'valkey/valkey:9.0.1@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' },
+    'kho-doi-tuong': { image: 'chrislusf/seaweedfs:4.55@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' },
+    clamav: { image: 'clamav/clamav:1.5.5@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' },
   },
 };
 
@@ -33,7 +33,7 @@ test('compose khớp AppHost không vi phạm (Mailpit không bắt buộc có t
 });
 
 test('bắt tag lệch giữa compose và AppHost', () => {
-  const lech = { services: { ...SACH.services, postgres: { image: 'postgres:17.2' } } };
+  const lech = { services: { ...SACH.services, postgres: { image: 'postgres:17.2@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' } } };
   assert.ok(kiemAnh(docServiceImages(CS), lech, 'c').some((l) => /service postgres/.test(l)));
 });
 
@@ -49,4 +49,9 @@ test('bắt ServiceImages.cs thiếu hằng', () => {
 test('ServiceImages.cs thật của repo đọc ra đủ bốn dịch vụ hạ tầng', () => {
   const anh = docServiceImages(readFileSync(new URL('../../src/backend/Hosts/BaseAuth.AppHost/ServiceImages.cs', import.meta.url), 'utf8'));
   for (const k of ['Postgres', 'Valkey', 'ObjectStore', 'ClamAv']) assert.ok(anh[k]?.Image && anh[k]?.Tag, k);
+});
+
+test('bắt image hạ tầng chỉ ghim tag, không digest (TV-QT-03)', () => {
+  const khongDigest = { services: { ...SACH.services, valkey: { image: 'valkey/valkey:9.0.1' } } };
+  assert.ok(kiemAnh(docServiceImages(CS), khongDigest, 'c').some((l) => /service valkey.*chưa ghim digest/.test(l)));
 });

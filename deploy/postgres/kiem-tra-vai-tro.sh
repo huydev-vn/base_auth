@@ -70,7 +70,7 @@ tu_choi "role ung dung CREATE TABLE public.x" sql baseauth_ung_dung "CREATE TABL
 tu_choi "role migration CREATE TABLE public.x" sql baseauth_migration "CREATE TABLE public.x (id int)"
 tu_choi "role ung dung CREATE TABLE trong schema module" sql baseauth_ung_dung "CREATE TABLE phan_quyen.x (id int)"
 
-echo "Gia lap migration (role migration)"
+echo "Gia lap migration (role migration). Bang/ham nhat_ky la GIA LAP do test tu tao, khong trigger that: chi chung minh script khong tra lai quyen da thu hoi, KHONG chung minh NK-14 (kiem voi bang + trigger that o GD3-NHATKY-01)"
 sql baseauth_migration "
   CREATE TABLE phan_quyen.vai_tro (id serial PRIMARY KEY, ten text NOT NULL);
   CREATE TABLE phan_quyen.__ef_migrations_history (migration_id text PRIMARY KEY, product_version text NOT NULL);

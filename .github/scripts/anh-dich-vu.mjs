@@ -24,8 +24,10 @@ export function kiemAnh(anhDev, cauHinh, nguon) {
       continue;
     }
     const mong = `${dev.Image}:${dev.Tag}`;
-    const thuc = cauHinh.services?.[service]?.image;
-    if (thuc !== mong) loi.push(`${nguon}: service ${service} dùng "${thuc}", AppHost dùng "${mong}" (cùng phiên bản dev/compose)`);
+    const thuc = cauHinh.services?.[service]?.image ?? '';
+    const [tenTag, digest] = thuc.split('@');
+    if (tenTag !== mong) loi.push(`${nguon}: service ${service} dùng "${thuc}", AppHost dùng "${mong}" (cùng phiên bản dev/compose)`);
+    if (!/^sha256:[0-9a-f]{64}$/.test(digest ?? '')) loi.push(`${nguon}: image service ${service} "${thuc}" chưa ghim digest dạng <tag>@sha256:<64 hex> (TV-QT-03)`);
   }
   return loi;
 }

@@ -2,7 +2,7 @@
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Trạng thái | Đề xuất — chờ chủ dự án duyệt |
+| Trạng thái | Đã chấp nhận — agent quản lý theo ủy quyền, 2026-11-30 |
 | Ngày | 2026-11-29 |
 | Liên quan | ADR-0007, 0014, 0015; `kien-truc-frontend.md` ADR-FE-04, KTF-HTTP-03, KTF-IMP-04; `dat-ten.md` DT-NG-04; `thu-vien.md` mục 3; QD-013; `tien-do.md` 1.3.4; `lo-trinh.md` GD2-FE-01 |
 

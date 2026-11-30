@@ -407,6 +407,8 @@ Không store giữ dữ liệu cá nhân ngoài thông tin chủ thể hiển th
 - Nhập thời điểm: hiểu là giờ `Asia/Ho_Chi_Minh`, gửi ISO 8601 UTC có `Z`. Nhập ngày lịch: gửi `yyyy-MM-dd`, cấm `Date.toISOString()`.
 - Cấm `DatePipe` của Angular cho dữ liệu nghiệp vụ.
 
+*Tạm chấp nhận (QD-032 (b), 2026-11-30):* đến khi có `core/thoi-diem/` (`GD4-FE-01`), script `test:tz` chạy toàn bộ test ở ba múi giờ; khi có thư mục đó thì làm đúng KC dưới đây.
+
 *KC:* `package.json` có script `test:tz` chạy Vitest **hai lần nối tiếp**, mỗi lần một tiến trình riêng, chỉ cho test thời điểm/ngày: `cross-env TZ=America/New_York vitest run src/app/core/thoi-diem` rồi `cross-env TZ=UTC vitest run src/app/core/thoi-diem` (hoặc tương đương nếu `@angular/build:unit-test` nhận biến môi trường trực tiếp — chốt ở `GD2-FE-01`; gói thêm theo ADR-0007); `ci-frontend.yml` chạy `npm run test:tz` ngoài `npm test`; mỗi tệp test khẳng định đầu tệp `Intl.DateTimeFormat().resolvedOptions().timeZone` bằng `process.env.TZ`. Ca kiểm cả hai lần: `'2026-11-28T17:30:00.000000Z'` → `29/11/2026 00:30`; `'2026-11-28'` → `28/11/2026`; nhập 10:00 ngày 28/11/2026 giờ Việt Nam → `2026-11-28T03:00:00.000Z`; script quét template cấm `| date`.
 
 ## 11. An ninh trình duyệt

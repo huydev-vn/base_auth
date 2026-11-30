@@ -79,7 +79,7 @@
 | `Respawn` | Dọn dữ liệu giữa test | `MIT` | ghim ở GD2 | `BaseAuth.Api.IntegrationTests` | CHƯA XÁC MINH |
 | `WireMock.Net` | Giả HTTP | `Apache-2.0` | 2.x | Api giả cho BFF test, dịch vụ ngoài | CHƯA XÁC MINH |
 | `Verify` (gói tích hợp xUnit) | Snapshot | `MIT` | ghim ở GD2 | Project integration test; tên gói chính xác ghi ở GD2 | CHƯA XÁC MINH |
-| `Microsoft.AspNetCore.Mvc.Testing` | `WebApplicationFactory` | `MIT` | 10.x | Project integration test | CHƯA XÁC MINH |
+| `Microsoft.AspNetCore.Mvc.Testing` | `WebApplicationFactory` | `MIT` | 10.x (10.0.13) | Project integration test; thuộc danh sách duyệt mục test (QD-032 (c)) | Đ (nuspec gói 10.0.13 khôi phục từ nuget.org: `MIT`, 2026-11-30) |
 | `Aspire.Hosting.Testing` | Test tập tài nguyên AppHost | `MIT` | cùng phiên bản `Aspire.*` | Chỉ `BaseAuth.AppHost.UnitTests` (dev); ADR-0019 QĐ 7 | CHƯA XÁC MINH |
 | `ReportGenerator` | Ngưỡng coverage (CI) | `Apache-2.0` | ghim ở GD2 | `dotnet tool` | CHƯA XÁC MINH |
 
@@ -123,7 +123,7 @@
 | `date-fns` | Ngày giờ, locale `vi` | `MIT` | ghim ở GD2 | Không `moment`, `dayjs`, `luxon` | CHƯA XÁC MINH |
 | `@date-fns/tz` | Múi giờ `Asia/Ho_Chi_Minh` | `MIT` | ghim ở GD2 | KTF-I18N-05; thêm cùng `date-fns` | CHƯA XÁC MINH |
 | `@microsoft/signalr` | Client SignalR (hub `ThongBao`) | `MIT` | ghim ở GD2 | Chỉ `thong-diep-hub.service.ts`; tên gói chưa chốt trong tài liệu khác | CHƯA XÁC MINH |
-| `openapi-typescript` | Sinh kiểu `api.generated.ts` từ OpenAPI | `MIT` | 7.x (7.13.0) | Chờ ADR chọn công cụ sinh client (QD-013; `tien-do.md` 1.3.4); chưa dùng khi ADR chưa duyệt; nếu chọn: chỉ sinh kiểu (KTF-HTTP-03); CI `api-client-sync` | CHƯA XÁC MINH |
+| `openapi-typescript` | Sinh kiểu `api.generated.ts` từ OpenAPI | `MIT` | 7.x (7.13.0) | ADR-0022 đã chấp nhận 2026-11-30 (QD-033); chỉ sinh kiểu (KTF-HTTP-03); CI `api-client-sync`; cài ở `GD4-FE-01` mục 9, chưa có trong `package.json` | CHƯA XÁC MINH |
 | `dompurify` | Làm sạch HTML | `Apache-2.0` hoặc `MPL-2.0` (`OR`) | ghim ở GD2 | **Chỉ khi có ADR** cho vị trí hiển thị HTML (KTF-AN-06); nằm trong Trusted Types policy duy nhất; dùng nhánh `Apache-2.0` | CHƯA XÁC MINH |
 | `vitest` | Khung test | `MIT` | ghim ở GD2 | Builder `@angular/build:unit-test` | CHƯA XÁC MINH |
 | `@testing-library/angular` | Test component | `MIT` | ghim ở GD2 | `*.spec.ts` | CHƯA XÁC MINH |
@@ -176,7 +176,7 @@ Danh sách cấm thắng họ gói và bản ghi (TV-QT-07). Gói cấm xuất h
 | `primeng`, `@primeuix/*`, `@primeng/*`, `tailwindcss-primeui` (PrimeUI License: điều kiện doanh thu, bắt buộc khóa giấy phép, cấm phân phối lại; đã tra ngày 2026-11-29 trên bản 22.1.6, 19.1.4, 20.x, 21.x) | ADR-0007 QĐ 6, ADR-0014 QĐ 5 (đã chấp nhận, QD-026) — xem 6.1 |
 | `@ngrx/store`, `@ngrx/effects`, `@ngrx/entity`, `@ngxs/*`, `@datorama/akita`, `@ngneat/elf`, `@tanstack/*-query*` | ADR-0015 QĐ 8 |
 | `zone.js`, `@angular/ssr`, `@angular/platform-server`, `@angular/localize`, `@ngx-translate/*`, `moment`, `dayjs`, `luxon`, `angular-oauth2-oidc`, `angular-auth-oidc-client`, `oidc-client-ts` và mọi thư viện OIDC/OAuth phía trình duyệt | KTF-IMP-03 |
-| `SonarAnalyzer.CSharp` ("SONAR Source-Available License v1.0") | Không bản ghi cho tới khi chủ dự án kết luận CH-01 |
+| `SonarAnalyzer.CSharp` ("SONAR Source-Available License v1.0") | Không bản ghi và không dùng (CH-01 (B), kết luận 2026-11-30) |
 | Redis server ≥ 7.4 (`RSALv2`/`SSPLv1`/`AGPLv3`; Redis 8 không còn giấy phép BSD), MinIO mọi hình thức: image, SDK `Minio`, công cụ `mc` (`AGPL-3.0`, ngừng phát hành bản cộng đồng) | ADR-0007 QĐ 5, QĐ 6, ADR-0013 QĐ 3, 9 (QD-025) |
 | `gitleaks/gitleaks-action`, Semgrep (`LGPL-2.1`, bộ luật không mở) | `git-ci.md` GCI-CI-05 |
 
@@ -211,7 +211,7 @@ Danh sách cấm thắng họ gói và bản ghi (TV-QT-07). Gói cấm xuất h
 
 - `MailKit` (SMTP, `MIT`, CHƯA XÁC MINH): chưa có bản ghi; cần ADR thư viện SMTP hoặc bản ghi theo `tien-do.md` mục 1.3.4 trước khi dùng.
 - `ClosedXML` hay `MiniExcel`; `QuestPDF`: cần ADR trước khi gói việc dùng (NTLV-GP-03 mục 2).
-- `SonarAnalyzer.CSharp`: chờ CH-01.
+- `SonarAnalyzer.CSharp`: không dùng (CH-01 (B), kết luận 2026-11-30).
 - `dompurify`: chờ ADR vị trí hiển thị HTML.
 
 ## 7. Quy trình đề xuất thêm hoặc thay thư viện

@@ -89,7 +89,7 @@ Bảng `nhat_ky_an_ninh`:
 
 ## 3. Nhật ký an ninh
 
-**NK-04 (BẮT BUỘC) — Danh mục sự kiện an ninh.** Mỗi điều kiện "Phát sinh khi" sinh **đúng một** bản ghi (không thiếu, không trùng); không sự kiện ngoài 24 loại dưới đây và 4 loại NK-04b. Loại mới: bổ sung từ điển (3.5), ma trận cấp độ 3 và bảng này trong cùng PR trước khi viết mã.
+**NK-04 (BẮT BUỘC) — Danh mục sự kiện an ninh.** Mỗi điều kiện "Phát sinh khi" sinh **đúng một** bản ghi (không thiếu, không trùng); không sự kiện ngoài 24 loại dưới đây và 4 loại NK-04b. Loại mới: bổ sung từ điển (3.5), ma trận cấp độ 3 và bảng này trong cùng PR trước khi viết mã. Enum `LoaiSuKien` và enum `MucDo` khai báo ở `BaseAuth.BuildingBlocks.Contracts` (CH-49 (A), 2026-11-30; `kien-truc-backend.md` KTB-BB-01), dùng chung cho port, integration event và NhatKy; `SuKienAnNinh.LoaiSuKien` kiểu enum.
 
 Quy ước: "Chủ thể" = `chu_the_id`/`loai_chu_the`; "Đối tượng" = `loai_doi_tuong`/`doi_tuong_id`; "—" = `NULL`. Khóa chi tiết camelCase; "cách thức" = khóa chờ từ điển (mục 13 dòng 3), tập đóng {`MatKhau`, `Totp`, `Passkey`, `RecoveryCode`, `DangNhapNgoai`, `ApiKey`, `ClientSecret`}. Đường ghi (NK-06): **O** = outbox module phát cùng lần lưu; **P** = port ghi sự kiện an ninh (KTB-GT-08); **N** = NhatKy ghi trực tiếp.
 
@@ -142,7 +142,7 @@ Quy ước: "Chủ thể" = `chu_the_id`/`loai_chu_the`; "Đối tượng" = `lo
 *Kiểm chứng:* test reflection — enum `LoaiSuKien` có đúng thành viên cột 2 NK-04 (và NK-04b sau bổ sung); test bảng đối chiếu (hằng trong test, cập nhật cùng PR tài liệu) so khớp mức độ và tập thuộc tính record chi tiết với cột "Chi tiết"; integration test **từng** dòng: "Phát sinh khi" → đúng 1 bản ghi đúng chủ thể, đối tượng, chi tiết; "Không phát sinh khi" → không bản ghi; #2 với tài khoản không tồn tại và tên đăng nhập canh gác → giá trị canh gác không xuất hiện trong hai bảng và log.
 
 **NK-05 (BẮT BUỘC) — Mức độ cố định theo loại; `NghiemTrong` sinh cảnh báo.**
-- Mức độ là hằng theo cột `MucDo` NK-04, khai báo **một chỗ** trong NhatKy (`switch` đầy đủ trên `LoaiSuKien`, không nhánh mặc định). Module phát không tự chọn mức. Tương quan nhiều sự kiện là việc của SIEM (mục 11).
+- Mức độ là hằng theo cột `MucDo` NK-04, ánh xạ `LoaiSuKien` → `MucDo` khai báo **một chỗ** trong NhatKy (`switch` đầy đủ trên `LoaiSuKien`, không nhánh mặc định); kiểu enum `MucDo` ở `BB.Contracts` (CH-49). Module phát không tự chọn mức. Tương quan nhiều sự kiện là việc của SIEM (mục 11).
 - `CanhBao`: giảm mức bảo vệ (gỡ MFA), đổi đặc quyền (vai trò, phân công, chính sách mật khẩu), dấu hiệu tấn công (tạm khóa, từ chối truy cập). `NghiemTrong`: hệ thống bị xâm phạm (nhật ký bị sửa, malware). Còn lại `BinhThuong`.
 - Mỗi bản ghi `NghiemTrong` làm NhatKy phát integration event (outbox NhatKy, cùng giao dịch chèn) để ThongBao gửi cảnh báo trong ứng dụng và email tới mọi chủ thể giữ `QuanTriAnNinh` (mẫu do `GD3-THONGBAO-01` seed). Riêng `KiemTraToanVenThatBai`: tới mọi chủ thể giữ `QuanTriAnNinh` **và** `KiemToanVien` (mỗi chủ thể một lần dù giữ cả hai vai trò). Nội dung chỉ gồm loại sự kiện, thời điểm, `correlation_id`, đối tượng; không chi tiết.
 

@@ -84,7 +84,7 @@
 | loại lỗi | `LoaiLoi` | — | — | Enum phân loại lỗi miền, 5 thành viên: `KhongTimThay`, `XungDot`, `ViPhamQuyTac`, `NgoaiPhamViDuLieu`, `KhongHopLe`; thuộc tính `Loai` của kiểu lỗi miền (`kien-truc-backend.md` mục 16 dòng 3). |
 | quy tắc | `QuyTac` | — | — | Quy tắc nghiệp vụ; `ViPhamQuyTac` là loại lỗi vi phạm quy tắc nghiệp vụ. |
 | ngoài | `Ngoai` | — | — | Tiền tố phủ định phạm vi (`NgoaiPhamViDuLieu` = ngoài phạm vi dữ liệu của chủ thể). |
-| miền | `Mien` | — | — | Miền nghiệp vụ (domain) trong tên kiểu lỗi `LoiMien`; tạm theo QD-030 (chưa duyệt), đổi theo quyết định của chủ dự án. |
+| miền | `Mien` | — | — | Miền nghiệp vụ (domain) trong tên kiểu lỗi miền `LoiMien` (QD-030, đã duyệt 2026-11-30). |
 | vị trí | `ViTri` | — | — | Nơi phát sinh lỗi theo trường (API-08): JSON Pointer hoặc tên tham số; `LoaiViTriLoi` phân loại (`ThanRequest`, `ThamSo`). |
 | giới hạn | `GioiHan` | — | — | Cặp tên-giá trị số đi kèm lỗi theo trường (`doDaiToiDa`, `giaTriToiThieu`; API-08). |
 | thành phần so sánh | `ThanhPhan`; `SoSanh` | — | — | Các giá trị tham gia so sánh bằng của value object (`LayThanhPhanSoSanh`). |

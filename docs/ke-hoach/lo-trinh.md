@@ -153,8 +153,8 @@ Dựng `src/backend`, `src/frontend`, `deploy/`, `docs/` thay scaffold `api/`, `
 
 #### GD2-KHUNG-01 — Cấu trúc monorepo và cấu hình build
 
-- **Phạm vi:** cấu trúc KTB-CAU-01 (`src/backend/{BaseAuth.slnx,BuildingBlocks,Modules,Hosts,tests}`, `src/frontend/`, `deploy/`, `.github/workflows/`, `README.md`; xóa `api/` ở gói này, `client/` ở `GD2-FE-01`); `global.json` SDK `10.0.401`, `rollForward: latestPatch`; `Directory.Build.props`: `net10.0`, `Nullable=enable`, `ImplicitUsings=enable`, `TreatWarningsAsErrors=true`, `EnforceCodeStyleInBuild=true`, `AnalysisLevel=latest-recommended`, `NuGetAudit=true`, `NuGetAuditMode=all`, `NuGetAuditLevel=low` (NTLV-CAM-03), `Deterministic=true`, `ContinuousIntegrationBuild` ở CI, `RestorePackagesWithLockFile=true`; `Directory.Packages.props`: `ManagePackageVersionsCentrally=true`, `CentralPackageTransitivePinningEnabled=true`, không `.csproj` nào ghi `Version=`/`VersionOverride` (KTB-AT-25); analyzer qua `GlobalPackageReference`: Meziantou.Analyzer, Roslynator.Analyzers, `Microsoft.CodeAnalysis.BannedApiAnalyzers` + `src/backend/BannedSymbols.txt` (KTB-AT-30 → 32), SonarAnalyzer.CSharp chỉ khi CH-01 cho phép (không thì ánh xạ rule Sonar NTLV mục 10 `S1135`, `S1134`, `S3717`, `S108`, `S2486` sang rule tương đương được phép); `.editorconfig` (`src/backend`, `src/backend/tests`) đúng `dat-ten.md` mục 15 (`IDE0130`, `IDE0161`, `IDE1006`, `CA1715`, `MA0048`, `RCS1161`, `CA1707`) + mức `error` cho rule NTLV mục 10; `.gitattributes` (LF trừ `*.cmd`, `*.bat`), `.gitignore` .NET + Node, `nuget.config` (nuget.org + GitHub Packages nội bộ, `packageSourceMapping`).
-- **Phụ thuộc:** tài liệu GĐ 1 được duyệt; CH-01.
+- **Phạm vi:** cấu trúc KTB-CAU-01 (`src/backend/{BaseAuth.slnx,BuildingBlocks,Modules,Hosts,tests}`, `src/frontend/`, `deploy/`, `.github/workflows/`, `README.md`; xóa `api/` ở gói này, `client/` ở `GD2-FE-01`); `global.json` SDK `10.0.401`, `rollForward: latestPatch`; `Directory.Build.props`: `net10.0`, `Nullable=enable`, `ImplicitUsings=enable`, `TreatWarningsAsErrors=true`, `EnforceCodeStyleInBuild=true`, `AnalysisLevel=latest-recommended`, `NuGetAudit=true`, `NuGetAuditMode=all`, `NuGetAuditLevel=low` (NTLV-CAM-03), `Deterministic=true`, `ContinuousIntegrationBuild` ở CI, `RestorePackagesWithLockFile=true`; `Directory.Packages.props`: `ManagePackageVersionsCentrally=true`, `CentralPackageTransitivePinningEnabled=true`, không `.csproj` nào ghi `Version=`/`VersionOverride` (KTB-AT-25); analyzer qua `GlobalPackageReference`: Meziantou.Analyzer, Roslynator.Analyzers, `Microsoft.CodeAnalysis.BannedApiAnalyzers` + `src/backend/BannedSymbols.txt` (KTB-AT-30 → 32), không dùng SonarAnalyzer.CSharp (CH-01 (B), 2026-11-30: ánh xạ rule Sonar NTLV mục 10 `S1135`, `S1134`, `S3717`, `S108`, `S2486` sang rule tương đương được phép); `.editorconfig` (`src/backend`, `src/backend/tests`) đúng `dat-ten.md` mục 15 (`IDE0130`, `IDE0161`, `IDE1006`, `CA1715`, `MA0048`, `RCS1161`, `CA1707`) + mức `error` cho rule NTLV mục 10; `.gitattributes` (LF trừ `*.cmd`, `*.bat`), `.gitignore` .NET + Node, `nuget.config` (nuget.org + GitHub Packages nội bộ, `packageSourceMapping`).
+- **Phụ thuộc:** tài liệu GĐ 1 được duyệt; CH-01 (đã kết luận (B), 2026-11-30).
 - **Nghiệm thu riêng:** lớp vi phạm cố ý (nhánh thử, không merge) làm build lỗi từng `IDE0130`, `IDE0161`, `MA0048`, `CA1707`, `RCS1161`; kết quả ghi vào PR.
 
 #### GD2-KHUNG-02 — Host và .NET Aspire dev
@@ -169,9 +169,9 @@ Dựng `src/backend`, `src/frontend`, `deploy/`, `docs/` thay scaffold `api/`, `
 
 #### GD2-BB-01 — BuildingBlocks.Domain
 
-- **Phạm vi:** `BaseAuth.BuildingBlocks.Domain` (KTB-BB-01): `Entity<TId>`, `AggregateRoot<TId>` (giữ domain event; tên thành viên theo `kien-truc-backend.md` mục 16 dòng 8), `ValueObject`, `DomainEvent`; `Result`, `Result<T>`, `Error` bất biến (KTB-LOI-01; mã lỗi DT-KHAC-01; loại lỗi → mã HTTP theo KTB-LOI-03, enum theo mục 16 dòng 3; lỗi theo trường); interface cột kiểm toán + xóa mềm (`ThoiDiemTao`, `TaoBoiId`, `ThoiDiemCapNhat`, `CapNhatBoiId`, `DaXoa`, `ThoiDiemXoa`, `XoaBoiId`, `ConcurrencyToken`); `BaseAuth.BuildingBlocks.Contracts`: `IntegrationEvent` (Id, `ThoiDiemTao`, `CorrelationId`), `PagedResult<T>`, enum `LoaiChuThe`; thời gian dùng `TimeProvider` (KTB-AT-30 cấm `DateTime.UtcNow`…); Id kiểu mạnh `<KhaiNiem>Id` (`readonly record struct`, `dat-ten.md` mục 6.2), UUID v7 do ứng dụng sinh (ADR-0021), value converter ở `GD2-BB-03`.
+- **Phạm vi:** `BaseAuth.BuildingBlocks.Domain` (KTB-BB-01): `Entity<TId>`, `AggregateRoot<TId>` (giữ domain event; tên thành viên theo `kien-truc-backend.md` mục 16 dòng 8), `ValueObject`, `DomainEvent`; `Result`, `Result<T>`, `LoiMien` bất biến (KTB-LOI-01; mã lỗi DT-KHAC-01; loại lỗi → mã HTTP theo KTB-LOI-03, enum theo mục 16 dòng 3; lỗi theo trường); interface cột kiểm toán + xóa mềm (`ThoiDiemTao`, `TaoBoiId`, `ThoiDiemCapNhat`, `CapNhatBoiId`, `DaXoa`, `ThoiDiemXoa`, `XoaBoiId`, `ConcurrencyToken`); `BaseAuth.BuildingBlocks.Contracts`: `IntegrationEvent` (Id, `ThoiDiemTao`, `CorrelationId`), `PagedResult<T>`, enum `LoaiChuThe`; thời gian dùng `TimeProvider` (KTB-AT-30 cấm `DateTime.UtcNow`…); Id kiểu mạnh `<KhaiNiem>Id` (`readonly record struct`, `dat-ten.md` mục 6.2), UUID v7 do ứng dụng sinh (ADR-0021), value converter ở `GD2-BB-03`.
 - **Phụ thuộc:** `GD2-KHUNG-01`; bổ sung từ điển cho `kien-truc-backend.md` mục 16 dòng 3, 8 đã duyệt; ADR-0021.
-- **Nghiệm thu riêng:** hai project không có `PackageReference` (KTB-BB-01); unit test `Result`/`Error`/`ValueObject` (so sánh bằng, bất biến).
+- **Nghiệm thu riêng:** hai project không có `PackageReference` (KTB-BB-01); unit test `Result`/`LoiMien`/`ValueObject` (so sánh bằng, bất biến).
 
 #### GD2-BB-02 — BuildingBlocks.Application và Contracts
 
@@ -187,8 +187,9 @@ Dựng `src/backend`, `src/frontend`, `deploy/`, `docs/` thay scaffold `api/`, `
   3. Outbox/Inbox tự viết (ADR-BE-04, KTB-OB-01 → 05): bảng trong schema từng module; dịch vụ phát nền `FOR UPDATE SKIP LOCKED`, thử lại backoff lũy thừa có ngưỡng, Options `BuildingBlocks:Outbox:…`; wrapper handler ghi inbox + thay đổi nghiệp vụ một giao dịch. Bảng idempotency trong schema module sở hữu endpoint + kho cho filter `GD2-BB-04` (API-13 bước 4; tên bảng theo mục 16 dòng 2).
   4. Migration (KTB-DL-05): tự áp dụng khi khởi động chỉ ở Development và test; staging/production dùng EF migration bundle mỗi `DbContext` (sinh ở `release.yml`, `GD7-GOI-01`); tên migration theo `dat-ten.md` mục 6.3.
   5. Xuất mã lỗi, permission code, enum ra `src/frontend/src/app/core/api/ma-loi-quyen-han-gia-tri.generated.json` ở bước build (DT-I18N-03).
+  6. Health check PostgreSQL và Valkey đăng ký vào `/health/ready` của host Api (KTB-BFF-03; chuyển từ `GD2-KHUNG-02` theo QD-032 (d)); Valkey chỉ kiểm khi cấu hình bật.
 - **Phụ thuộc:** `GD2-BB-02`; bổ sung từ điển mục 16 dòng 1, 2, 4 đã duyệt; `csdl.md` đã duyệt.
-- **Nghiệm thu riêng:** integration test Testcontainers với `DbContext` thử, đúng *Kiểm chứng* KTB-DL-02, KTB-OB-01, 03, 04, KTB-DE-02: (a) nghiệp vụ + outbox cùng commit/rollback; (b) dừng tiến trình giữa chừng vẫn phát sau khởi động lại; (c) hai instance phát song song: mỗi event mỗi handler đúng một lần; (d) giao hai lần chỉ xử lý một lần (inbox); (e) handler thất bại 2 lần rồi thành công: thử lại = 2; (f) xóa entity xóa mềm để lại `da_xoa = true`; (g) `ASPNETCORE_ENVIRONMENT=Production` trên DB trống: host không tạo bảng.
+- **Nghiệm thu riêng:** integration test Testcontainers với `DbContext` thử, đúng *Kiểm chứng* KTB-DL-02, KTB-OB-01, 03, 04, KTB-DE-02: (a) nghiệp vụ + outbox cùng commit/rollback; (b) dừng tiến trình giữa chừng vẫn phát sau khởi động lại; (c) hai instance phát song song: mỗi event mỗi handler đúng một lần; (d) giao hai lần chỉ xử lý một lần (inbox); (e) handler thất bại 2 lần rồi thành công: thử lại = 2; (f) xóa entity xóa mềm để lại `da_xoa = true`; (g) `ASPNETCORE_ENVIRONMENT=Production` trên DB trống: host không tạo bảng; (h) host Api: dừng container PostgreSQL → `/health/ready` trả 503, chạy lại → 200 (nghiệm thu còn thiếu của `GD2-KHUNG-02`).
 
 #### GD2-BB-04 — BuildingBlocks.Api: pipeline HTTP
 
@@ -196,7 +197,7 @@ Dựng `src/backend`, `src/frontend`, `deploy/`, `docs/` thay scaffold `api/`, `
   1. Đăng ký module tường minh (ADR-BE-07, KTB-HOST-01): `<TenModule>ModuleExtensions` với `Add<TenModule>Module(this IHostApplicationBuilder)`, `Map<TenModule>Endpoints(this IEndpointRouteBuilder)`; `IEndpoint`; nhóm `/api/v{version:apiVersion}`; `UseBuildingBlocks()` đúng thứ tự KTB-HOST-02.
   2. `Result` → HTTP (`ToHttpResult`) theo KTB-LOI-03 + `api.md` mục 3; ProblemDetails RFC 9457: `type` = `urn:baseauth:loi:<MaLoi>`, `code`, `traceId`, `correlationId`, `errors`; `IExceptionHandler` toàn cục không lộ stack trace, tên kiểu, SQL.
   3. `CorrelationIdMiddleware`: đọc/sinh `X-Correlation-Id`, gắn log scope, `Activity`, nhật ký, outbox; trả trong response.
-  4. Endpoint filter `Idempotency-Key` đúng API-13 (UUID, khóa theo chủ thể, dấu vân tay SHA-256, lưu PostgreSQL cùng giao dịch qua kho `GD2-BB-03`, header `Idempotency-Replayed` — vị trí tên trong `HttpHeaderNames` theo CH-27, không lưu thân phản hồi chứa bí mật, giữ 24 giờ).
+  4. Endpoint filter `Idempotency-Key` đúng API-13 (UUID, khóa theo chủ thể, dấu vân tay SHA-256, lưu PostgreSQL cùng giao dịch qua kho `GD2-BB-03`, header `Idempotency-Replayed` — tên khai báo trong `HttpHeaderNames`, CH-27 (A) kết luận 2026-11-30, không lưu thân phản hồi chứa bí mật, giữ 24 giờ).
   5. Concurrency API-14, 15: `ETag` mạnh từ `xmin`, kiểm `If-Match` trong `UPDATE`; mã HTTP `428`/`412` theo API-15, KTB-LOI-03.
   6. Asp.Versioning URL segment `/api/v{major}`; `Microsoft.AspNetCore.OpenApi` sinh `/openapi/v1.json` (`operationId` = tên slice, tag = module); OpenAPI và Scalar (`/scalar`) chỉ map ở Development (KTB-HOST-02, API-20).
   7. JSON camelCase, enum chuỗi, ISO 8601 UTC có `Z` (DT-API-05, 08, API-11, 19).
@@ -204,13 +205,13 @@ Dựng `src/backend`, `src/frontend`, `deploy/`, `docs/` thay scaffold `api/`, `
   9. `SecurityHeadersMiddleware`: mọi header bảo mật theo BM-HDR-01, đặt qua `OnStarting` theo KTB-HOST-02 bước 3.
   10. Hằng `HttpHeaderNames`, `ClaimNames` (DT-API-06, DT-KHAC-10, API-16); giới hạn kích thước request theo API-18.
   11. IP nguồn tin cậy (KTB-HOST-02 bước 1, BM-TQ-07): `UseForwardedHeaders` đứng đầu pipeline; `KnownProxies`, `KnownNetworks`, `ForwardLimit` qua Options Building Blocks, mặc định **rỗng**; ở triển khai Api chỉ tin địa chỉ mạng của BFF; xóa danh sách mặc định (loopback). Một thành phần dùng chung cấp IP đã xử lý cho rate limiting, nhật ký, `PhienDangNhap`, đồng ý xử lý dữ liệu, giới hạn mạng quản trị (BM-TQ-06, QD-028); không thành phần nào đọc trực tiếp `X-Forwarded-For`.
-- **Phụ thuộc:** `GD2-BB-03`; CH-27.
+- **Phụ thuộc:** `GD2-BB-03`; CH-27 (đã kết luận (A), 2026-11-30).
 - **Nghiệm thu riêng:** integration test từng mục 2 → 11 trên endpoint thử theo *Kiểm chứng* KTB-HOST-02, KTB-LOI-03, API-13, API-15, BM-TQ-07; `/scalar`, `/openapi/v1.json` 404 khi `Production`; lỗi 500 có `X-Correlation-Id` + security header; mục 11: (a) nguồn ngoài danh sách proxy tin cậy kèm `X-Forwarded-For: 203.0.113.7` → IP ghi nhận là IP kết nối thật; (b) từ proxy tin cậy → IP là giá trị proxy ghi; (c) qua proxy tin cậy, hai IP nguồn khác nhau có bộ đếm rate limit riêng; (d) cấu hình mặc định rỗng thì `X-Forwarded-For` bị bỏ qua.
 
 #### GD2-BB-05 — BuildingBlocks an ninh lõi
 
 - **Phạm vi:** cài HTTP `IChuTheHienTai` từ claim BFF/OpenIddict (Infrastructure); `ClaimNames` gồm `loai_chu_the`, `don_vi_id` (DT-KHAC-10); `QuyenHanRequirement`, `QuyenHanPolicyProvider` (tên policy = permission code; quyền chủ thể qua port "tra mã quyền hạn hiệu lực" KTB-GT-08, PhanQuyen cài ở `GD3-PHANQUYEN-03`, GĐ này dùng cài giả chỉ trong project test); port phạm vi dữ liệu (KTB-GT-08: handler nhận tập đơn vị được phép, hoặc "toàn hệ thống", "chỉ cá nhân", để lọc truy vấn; cài thật ở `GD3-PHANQUYEN-03`); 403 ghi `LoaiSuKien.TuChoiTruyCap` qua port "ghi một sự kiện an ninh" (KTB-GT-08; cài thật ở `GD3-NHATKY-01`); `FieldEncryption`: value converter EF Core AES-GCM, khóa qua Data Protection (bảng `data_protection_keys`; khóa bảo vệ bằng chứng thư/khóa ngoài DB theo ADR), hỗ trợ xoay khóa (giải mã được dữ liệu khóa cũ); `Masking`: thuộc tính đánh dấu dữ liệu cá nhân + quy tắc che theo loại (email, số điện thoại, ngày sinh, họ tên) cho DTO, log (Serilog destructuring), nhật ký kiểm toán; port ký số (QD-029, CH-40; tên cần thuật ngữ — từ điển mục 6) ở `BuildingBlocks.Application`: ký và xác minh dữ liệu/tệp, **không** có cài đặt mặc định (dự án cài theo chứng thư số do cơ quan có thẩm quyền cấp).
-- **Phụ thuộc:** `GD2-BB-04`; ADR quản lý/xoay vòng khóa đã duyệt.
+- **Phụ thuộc:** `GD2-BB-04`; ADR-0023 quản lý/xoay vòng khóa đã duyệt (QD-032 (e); đang viết).
 - **Nghiệm thu riêng:** unit test mã hóa → xoay khóa → giải mã; integration test đọc trực tiếp cột không thấy bản rõ; log Serilog của DTO chứa email chỉ có giá trị che; endpoint thử có policy trả 403 và tạo sự kiện an ninh khi thiếu quyền; port ký số: test dùng bản cài thử trong project test (ký rồi xác minh đúng, sửa 1 byte thì sai), host không đăng ký cài đặt thì lời gọi ký thất bại rõ ràng (không ký giả).
 
 #### GD2-BB-06 — Quan sát, cache, tính năng
@@ -241,8 +242,8 @@ Dựng `src/backend`, `src/frontend`, `deploy/`, `docs/` thay scaffold `api/`, `
   5. `scripts/kiem-tra-tu-dien.mjs` (từ điển mục 9.5); `src/i18n.spec.ts` (DT-I18N-01 → 04).
   6. Vitest + @testing-library/angular, MSW; Playwright cài sẵn `e2e/` (chưa kịch bản).
   7. husky + lint-staged + commitlint (Conventional Commits) ở gốc repo.
-  8. Script sinh `src/app/core/api/api.generated.ts` từ `/openapi/v1.json` bằng công cụ chọn ở ADR công cụ sinh mã client (MIT/Apache/BSD; NTLV-GP-03 mục 1).
-- **Phụ thuộc:** `GD2-KHUNG-01`; ADR-0014 (đã chấp nhận); ADR công cụ sinh mã client đã duyệt.
+  8. **Không thuộc gói này** (QD-033): cài `openapi-typescript` và script sinh `src/app/core/api/api.generated.ts` chuyển sang `GD4-FE-01` mục 9; gói này không thêm `openapi-typescript` vào `package.json`.
+- **Phụ thuộc:** `GD2-KHUNG-01`; ADR-0014 (đã chấp nhận); ADR-0022 (đã chấp nhận 2026-11-30) chỉ ghi công cụ cho `GD4-FE-01`.
 - **Nghiệm thu riêng:** CL-05 xanh; script kiểm `package.json` không có `primeng`, `@primeuix/`, `@primeng/`, `tailwindcss-primeui` và `@angular/material`, `@angular/cdk` trùng phiên bản `@angular/core` (PR thử thêm `primeng` làm job `dependency-allowlist` đỏ); import cố ý `features/a` → `features/b` (nhánh thử) làm lint lỗi; khóa i18n chỉ có ở `vi.json` làm `i18n.spec.ts` lỗi.
 
 #### GD2-CI-01 — GitHub Actions
@@ -587,9 +588,10 @@ Trình duyệt chỉ nói chuyện với BFF; token không xuống trình duyệ
   3. ProblemDetails: `code` → khóa `loi.*`, `errors` → lỗi trường.
   4. Guard theo `data.quyenHan`; trang `/tu-choi-truy-cap`, `/khong-tim-thay`.
   5. Transloco `vi` mặc định, `en`; lưu lựa chọn vào `HoSoNguoiDung.NgonNgu` qua `cua-toi`.
-  6. `DinhDangThoiDiemPipe` (`Asia/Ho_Chi_Minh`, `date-fns`).
+  6. `DinhDangThoiDiemPipe` (`Asia/Ho_Chi_Minh`, `date-fns`) trong `core/thoi-diem/`; khi có thư mục này, đổi `test:tz` về đúng KTF-I18N-05 (chỉ chạy test `src/app/core/thoi-diem`, QD-032 (b)).
   7. Trusted Types policy duy nhất (nếu cần); DOMPurify chỉ khi bắt buộc hiển thị HTML (cần ADR theo NTLV-GP-03 mục 1 + nhật ký quyết định).
   8. SignalR (`@microsoft/signalr`) tới `/hubs/thong-bao` qua BFF, tự kết nối lại.
+  9. Cài lại `openapi-typescript` (ghim `7.13.0`, `overrides` TypeScript theo ADR-0022 QĐ 2, 4) và script sinh `src/app/core/api/api.generated.ts` từ `/openapi/v1.json` (chỉ kiểu, không client; ADR-0022 `Đã chấp nhận` 2026-11-30, QD-033); chế độ `--kiem-tra` cho CI `api-client-sync`; cập nhật bản ghi đã có ở `thu-vien.md`. Chuyển từ `GD2-FE-01` mục 8.
 - **Phụ thuộc:** `GD4-BFF-01`, `GD3-PHANQUYEN-04`.
 - **Nghiệm thu riêng:** chạy với CSP của BFF không vi phạm CSP/Trusted Types (Playwright thu `securitypolicyviolation`).
 

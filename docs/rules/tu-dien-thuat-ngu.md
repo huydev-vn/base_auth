@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã tài liệu | RULE-TU-DIEN |
-| Phiên bản | 2.2 (2026-12-01: TD-07, TD-12, mục 3.1 đổi `BuildingBlocks` → `Foundation`, QD-034) |
+| Phiên bản | 2.3 (2026-12-01: mục 3.1 thêm thuật ngữ `GD2-BB-05`, chuyển `DuLieuCaNhan`, `DuLieuCaNhanNhayCam` từ 3.4 — chờ agent quản lý duyệt, TD-54) |
 | Trạng thái | Dự thảo — chờ chủ dự án duyệt |
 | Hiệu lực | **BẮT BUỘC**. Tên khái niệm nghiệp vụ (thực thể, bảng, enum nghiệp vụ, permission code, URL resource) lấy từ từ điển này. |
 | Đi kèm | [`dat-ten.md`](./dat-ten.md) — cách viết tên; tài liệu này quy định dùng từ nào cho khái niệm nghiệp vụ |
@@ -94,6 +94,12 @@
 | concurrency token | `ConcurrencyToken` | `xmin` (thư viện) | — | Chống ghi đè đồng thời, ánh xạ `xmin` PostgreSQL. |
 | che dữ liệu | `Masking` | — | — | Che một phần dữ liệu cá nhân khi hiển thị, ghi log, xuất cho người không có quyền xem đầy đủ. |
 | mã hóa trường | `FieldEncryption` | — | — | Mã hóa từng cột dữ liệu cá nhân nhạy cảm trước khi lưu DB. |
+| dữ liệu cá nhân | `DuLieuCaNhan` | — | — | Theo Luật Bảo vệ dữ liệu cá nhân 2025 và NĐ 13/2023/NĐ-CP. Thuộc `Foundation` vì attribute đánh dấu `DuLieuCaNhanAttribute` (CSDL-16, BM-DL-02) dùng chung cho che, log, kiểm toán, mã hóa trường của mọi module (`csdl.md` mục 13 dòng 5; chuyển từ mục 3.4, `GD2-BB-05`). |
+| dữ liệu cá nhân nhạy cảm | `DuLieuCaNhanNhayCam` | — | — | Bắt buộc mã hóa trường và che khi hiển thị; cờ `NhayCam` của `DuLieuCaNhanAttribute`. |
+| khóa mã hóa trường | `FieldEncryptionKey` | `dinh_danh.field_encryption_key` | — | Khóa AES-256-GCM của `FieldEncryption` (ADR-0023 QĐ 4): `phien_ban` (`PhienBan`, số nguyên tăng dần, là `kid` trong bản mã), `trang_thai`, `key_da_bao_ve`, `thoi_diem_tao`, `thoi_diem_thu_hoi`. Foundation định nghĩa entity; bảng nằm trong schema của `DbContext` đăng ký (`dinh_danh`). |
+| khóa đã bảo vệ | `KeyDaBaoVe` | `field_encryption_key.key_da_bao_ve` | — | Vật liệu khóa đã bọc bằng Data Protection (`bytea`); không bao giờ lưu khóa ở dạng bản rõ; rỗng khi `DaThuHoi`. |
+| trạng thái khóa mã hóa trường | `TrangThaiFieldEncryptionKey` | `field_encryption_key.trang_thai` | — | Enum: `DangDung` (đúng một khóa, dùng để mã hóa), `NgungDung` (chỉ để giải mã dữ liệu cũ), `DaThuHoi` (đã xóa vật liệu khóa, giải mã báo lỗi). |
+| chữ ký số | `Signature` | — | — | Chữ ký số trên dữ liệu/tệp qua port `ISignatureService` (QD-029, CH-40); base không có cài đặt mặc định. |
 | sao lưu / khôi phục sao lưu | `SaoLuu`; `KhoiPhucSaoLuu` | — | — | Thuộc `HaTang`: base cung cấp script/tài liệu; khôi phục phải kiểm thử định kỳ. |
 | lưu trữ | `LuuTru` | — | — | Chuyển dữ liệu quá số ngày giữ lại ra kho ngoài, vẫn đọc lại được. Khác `SaoLuu`. |
 
@@ -165,8 +171,6 @@
 | đường dẫn cây | `DuongDanCay` | `don_vi.duong_dan_cay` | — | Chuỗi tổ tiên để truy vấn "đơn vị và cấp dưới"; tên cột cố định bất kể kiểu PostgreSQL. |
 | cấp dưới | `CapDuoi` | — | — | Mọi đơn vị dưới một đơn vị, mọi độ sâu. |
 | hồ sơ người dùng | `HoSoNguoiDung` | `to_chuc.ho_so_nguoi_dung` | `ho-so-nguoi-dung` | Nhân thân và công tác (Id = `NguoiDungId`); không chứa email, số điện thoại. Cột: `ho_ten` (`HoTen`), `chuc_vu` (`ChucVu`, mã mục danh mục), `ngay_sinh` (`NgaySinh`), `don_vi_cong_tac_id` (`DonViCongTacId`, đơn vị chính, phạm vi mặc định), `ngon_ngu`. |
-| dữ liệu cá nhân | `DuLieuCaNhan` | — | — | Theo Luật Bảo vệ dữ liệu cá nhân 2025 và NĐ 13/2023/NĐ-CP. |
-| dữ liệu cá nhân nhạy cảm | `DuLieuCaNhanNhayCam` | — | — | Bắt buộc mã hóa trường và che khi hiển thị. |
 | chủ thể dữ liệu | `ChuTheDuLieu` | — | — | Người mà dữ liệu cá nhân phản ánh. Khác `ChuThe`. |
 | sự đồng ý xử lý dữ liệu cá nhân | `DongYXuLyDuLieu` | `to_chuc.dong_y_xu_ly_du_lieu` | `dong-y-xu-ly-du-lieu` | Chủ thể dữ liệu đồng ý một mục đích ở một phiên bản nội dung. Cột: `thoi_diem_dong_y` (`ThoiDiemDongY`), `thoi_diem_rut_lai` (`ThoiDiemRutLai`). |
 | mục đích xử lý | `MucDichXuLy` | `to_chuc.muc_dich_xu_ly` | `muc-dich-xu-ly` | Mục đích công bố khi xử lý dữ liệu cá nhân: mã, nội dung, phiên bản. |

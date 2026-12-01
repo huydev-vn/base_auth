@@ -36,7 +36,7 @@ public static class BanGhiKiemToanFactory
         "LockoutEnd",
     };
 
-    private static readonly string[] TuKhoaBiMat =
+    private static readonly string[] TuKhoaDanhDauBiMat =
     [
         "matkhau", "password", "passwd", "hash", "totp", "recoverycode", "secret", "apikey", "privatekey",
     ];
@@ -92,7 +92,7 @@ public static class BanGhiKiemToanFactory
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(tenThuocTinh);
 
-        if (TuKhoaBiMat.Any(tuKhoa => tenThuocTinh.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase)))
+        if (TuKhoaDanhDauBiMat.Any(tuKhoa => tenThuocTinh.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase)))
         {
             return true;
         }

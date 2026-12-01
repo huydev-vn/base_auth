@@ -12,7 +12,7 @@ namespace BaseAuth.Foundation.Api.Logging;
 
 /// <summary>
 /// Destructuring Serilog dung chung cho Api va Bff (NK-13 co che 2, BM-LOG-01): doi tuong ghi bang <c>{@...}</c> co thuoc tinh mang <see cref="BiMatAttribute"/>, thuoc tinh
-/// <c>DuLieuCaNhanNhayCam</c> (<see cref="DuLieuCaNhanAttribute.NhayCam"/>) hoac thuoc tinh co ten (khong phan biet hoa thuong) chua mot trong <see cref="TuKhoaBiMat"/> thi ghi
+/// <c>DuLieuCaNhanNhayCam</c> (<see cref="DuLieuCaNhanAttribute.NhayCam"/>) hoac thuoc tinh co ten (khong phan biet hoa thuong) chua mot trong <see cref="TuKhoaDanhDauBiMat"/> thi ghi
 /// <see cref="GiaTriBiMat"/> (khong phu thuoc quy tac che); thuoc tinh mang <see cref="DuLieuCaNhanAttribute"/> khac thi ghi gia tri da che (<see cref="Masking"/>); thuoc tinh
 /// khac destructure binh thuong (de quy qua chinh sach nay). Kieu khong co thuoc tinh nao nhu vay thi de Serilog xu ly mac dinh. Chi la luoi an toan: quy tac van la chi ghi Id.
 /// Dang ky: <c>LoggerConfiguration.Destructure.With&lt;MaskingDestructuringPolicy&gt;()</c> khi host cau hinh Serilog.
@@ -26,7 +26,7 @@ public sealed class MaskingDestructuringPolicy : IDestructuringPolicy
     /// Tu khoa ten thuoc tinh bi mat, so khong phan biet hoa thuong: danh sach NK-13 co che 2 cong cac ten bi mat CSDL-18/NK-13 hay gap (<c>hash</c>, <c>privatekey</c>,
     /// <c>securitystamp</c>, <c>chuoiketnoi</c>, <c>connectionstring</c>). Ten khong chua tu khoa nao thi thuoc tinh bi mat phai mang <see cref="BiMatAttribute"/>.
     /// </summary>
-    public static readonly IReadOnlyList<string> TuKhoaBiMat =
+    public static readonly IReadOnlyList<string> TuKhoaDanhDauBiMat =
     [
         "password", "matkhau", "secret", "token", "apikey", "authorization", "cookie", "recoverycode", "otp", "totp", "csrf",
         "hash", "privatekey", "securitystamp", "chuoiketnoi", "connectionstring",
@@ -61,7 +61,7 @@ public sealed class MaskingDestructuringPolicy : IDestructuringPolicy
     public static bool LaTenBiMat(string tenThuocTinh)
     {
         ArgumentNullException.ThrowIfNull(tenThuocTinh);
-        return TuKhoaBiMat.Any(tuKhoa => tenThuocTinh.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase));
+        return TuKhoaDanhDauBiMat.Any(tuKhoa => tenThuocTinh.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase));
     }
 
     private static LogEventPropertyValue TaoGiaTri(ThuocTinhCanXuLy thuocTinh, object? giaTri, ILogEventPropertyValueFactory propertyValueFactory)

@@ -13,10 +13,10 @@ gh api -X POST repos/huydev-vn/base_auth/rulesets --input .github/rulesets/nhanh
 Điểm cần đối chiếu sau khi nhập `nhanh-main`:
 
 - Bypass list rỗng (kể cả chủ dự án); chỉ cho Squash; 1 approve, Dismiss stale approvals, Require review from Code Owners, Require approval of most recent reviewable push, Require conversation resolution; Require linear history; Block force pushes; Restrict deletions.
-- 18 check bắt buộc, tên trùng tên job (`build-test`, `architecture-test`, `format`, `nuget-audit`, `license-nuget`, `build`, `lint`, `test`, `npm-audit`, `license-npm`, `actionlint`, `actions-pin`, `gitleaks`, `commitlint`, `branch-name`, `pr-template`, `dependency-allowlist`, `deploy-config`), bật "Require branches to be up to date before merging".
+- 19 check bắt buộc, tên trùng tên job (`build-test`, `architecture-test`, `format`, `nuget-audit`, `license-nuget`, `build`, `lint`, `test`, `npm-audit`, `license-npm`, `actionlint`, `actions-pin`, `gitleaks`, `commitlint`, `branch-name`, `pr-template`, `dependency-allowlist`, `deploy-config`, `breaking-check`), bật "Require branches to be up to date before merging".
 - `tag-phat-hanh` chỉ cho vai trò Admin tạo tag `v*`; không ai sửa hoặc xóa tag.
 
-Check thêm vào ruleset cùng ngày gói tương ứng "Xong" (GCI-CI-02): `image-scan` (`GD2-TK-01`), `e2e` (`GD5-CI-01`), `analyze` của `codeql.yml` (khi `CH-17` = A hoặc B), `breaking-check` và `api-client-sync` (khi dựng ở gói có OpenAPI). Sửa đồng thời `.github/rulesets/nhanh-main.json` và hằng `CHECK_BAT_BUOC` trong `.github/scripts/repo-settings.mjs` (test `repo-settings.test.mjs` bắt hai nơi lệch nhau).
+Check thêm vào ruleset cùng ngày gói tương ứng "Xong" (GCI-CI-02): `image-scan` (`GD2-TK-01`), `e2e` (`GD5-CI-01`), `analyze` của `codeql.yml` (khi `CH-17` = A hoặc B), `api-client-sync` (khi dựng ở gói có OpenAPI; `breaking-check` đã dựng và đã nằm trong 19 check bắt buộc). Sửa đồng thời `.github/rulesets/nhanh-main.json` và hằng `CHECK_BAT_BUOC` trong `.github/scripts/repo-settings.mjs` (test `repo-settings.test.mjs` bắt hai nơi lệch nhau).
 
 ## 2. Cài đặt repo (GCI-BV-03)
 

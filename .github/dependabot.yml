@@ -33,6 +33,22 @@ updates:
       - dependency-name: "Aspire.*"
         versions: [">= 18.0.0-0"]
 
+  # Manifest công cụ dotnet (coverlet, reportgenerator, dotnet-ef) nằm ở gốc repo: cần khối riêng vì khối trên chỉ quét /src/backend.
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "Asia/Ho_Chi_Minh"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "build"
+      include: "scope"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: "npm"
     directory: "/src/frontend"
     schedule:

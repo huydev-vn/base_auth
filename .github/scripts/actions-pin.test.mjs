@@ -34,6 +34,7 @@ const caViPham = [
   ['nội suy github.event', SACH.replace('echo ok', 'echo ${{ github.event.pull_request.title }}'), /nội suy/],
   ['|| true', SACH.replace('echo ok', 'false || true'), /nới lỏng/],
   ['thiếu persist-credentials', SACH.replace('        with:\n          persist-credentials: false\n', ''), /persist-credentials/],
+  ['timeout vượt trần', SACH.replace('timeout-minutes: 5', 'timeout-minutes: 45'), /vượt trần 30/],
   ['thiếu timeout', SACH.replace('    timeout-minutes: 5\n', ''), /timeout-minutes/],
   ['secret ngoài environment', SACH.replace('echo ok', 'echo ${{ secrets.TOKEN_X }}'), /secrets\.TOKEN_X/],
 ];

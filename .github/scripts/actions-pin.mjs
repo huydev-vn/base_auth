@@ -96,8 +96,15 @@ export function kiemWorkflow(tenTep, noiDung) {
   const congKhai = WORKFLOW_DUOC_DUNG_SECRET.has(tenTep);
   for (const job of layJob(dongDs)) {
     const thanJob = dongDs.slice(job.dongDau, job.dongCuoi);
-    if (!thanJob.some((d) => /^ {4}timeout-minutes:/.test(d))) {
+    const dongTimeout = thanJob.find((d) => /^ {4}timeout-minutes:/.test(d));
+    if (!dongTimeout) {
       them(job.dongDau + 1, `job \`${job.ten}\` thiếu timeout-minutes (GCI-CI-01.7)`);
+    } else {
+      const phut = Number(/timeout-minutes:\s*(\d+)/.exec(dongTimeout)?.[1]);
+      const tran = job.ten === 'e2e' ? 45 : 30;
+      if (!(phut <= tran)) {
+        them(job.dongDau + 1, `job \`${job.ten}\` timeout-minutes vượt trần ${tran} phút (GCI-CI-01.7)`);
+      }
     }
     const coEnvironment = thanJob.some((d) => /^ {4}environment:/.test(d));
     thanJob.forEach((d, k) => {

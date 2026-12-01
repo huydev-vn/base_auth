@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Sockets;
 using Microsoft.AspNetCore.Http;
 
 namespace BaseAuth.Foundation.Api.Security;
@@ -28,6 +29,12 @@ public static class DiaChiIpNguon
             return diaChi.MapToIPv4();
         }
 
+        if (diaChi.AddressFamily != AddressFamily.InterNetworkV6)
+        {
+            return diaChi;
+        }
+
+        // ScopeId chi co nghia voi IPv6: doc tren IPv4 nem SocketException.
         return diaChi.ScopeId == 0 ? diaChi : new IPAddress(diaChi.GetAddressBytes());
     }
 }

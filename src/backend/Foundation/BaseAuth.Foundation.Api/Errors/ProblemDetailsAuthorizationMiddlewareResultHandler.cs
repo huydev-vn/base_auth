@@ -20,6 +20,12 @@ public sealed class ProblemDetailsAuthorizationMiddlewareResultHandler : IAuthor
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(authorizeResult);
 
+        // Duong dan khong khop route nao (vi du /scalar, /openapi/v1.json o Production, API-20) khong co gi de bao ve: de routing tra 404 thay vi 401 de khong lo route nao ton tai.
+        if (context.GetEndpoint() is null)
+        {
+            return next(context);
+        }
+
         if (authorizeResult.Challenged)
         {
             context.Response.Headers[HttpHeaderNames.WwwAuthenticate] = GiaTriWwwAuthenticate;

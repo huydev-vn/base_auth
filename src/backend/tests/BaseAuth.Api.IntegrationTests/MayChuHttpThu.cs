@@ -62,7 +62,8 @@ public sealed class MayChuHttpThu : IAsyncDisposable
         DangKyXacThucVaChuThe(builder);
         if (tuyChon.ChuoiKetNoiCsdl is { } chuoi)
         {
-            _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal) { ["ConnectionStrings:baseauth-db"] = chuoi });
+            // Testcontainers khong co TLS: ha yeu cau TLS bang co tuong minh (BM-MM-03, DV-05), nhu HostSanSangTests.
+            _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal) { ["ConnectionStrings:baseauth-db"] = chuoi, ["Foundation:KetNoiCsdl:ChoPhepHaYeuCauTls"] = "true" });
             _ = builder.Services.AddFoundationInfrastructure(builder.Configuration);
             _ = builder.Services.AddModuleDbContext<TestDbContext>(new ModuleThu());
             builder.Services.Replace(ServiceDescriptor.Scoped<IChuTheHienTai, ChuTheHttpThu>());

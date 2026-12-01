@@ -25,7 +25,7 @@ public sealed partial class CauTrucFoundationTests
     /// </summary>
     private static readonly Dictionary<string, string[]> ThuMucChoPhep = new(StringComparer.Ordinal)
     {
-        ["Domain"] = ["Entities", "Auditing", "Results"],
+        ["Domain"] = ["Entities", "Auditing", "Results", "Security"],
         ["Contracts"] = [],
         ["Application"] = ["Idempotency", "Pipeline", "Querying", "Authorization", "Messaging", "Security", "Concurrency", "Mapping"],
         ["Infrastructure"] = ["Outbox", "Inbox", "Idempotency", "Persistence", "Migrations", "Auditing", "Health", "Messaging", "Export", "Encryption", "Authorization"],

@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using BaseAuth.Foundation.Infrastructure.Encryption;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Shouldly;
 using Xunit;
 
@@ -9,62 +10,33 @@ namespace BaseAuth.Foundation.Infrastructure.UnitTests.Encryption;
 
 /// <summary>
 /// Nghiem thu rieng <c>GD2-BB-05</c> va kiem chung ADR-0023 (unit): ma hoa, xoay khoa, giai ma; test vector AES-256-GCM; sua ban ma/tag/kid/AAD thi that bai; kid thu hoi thi loi.
-/// Kho khoa trong bo nho va Data Protection tam chi trong test (ban that tren PostgreSQL o <c>BaseAuth.Api.IntegrationTests</c>).
+/// Kho khoa trong bo nho va Data Protection tam chi trong test (ban that tren PostgreSQL o <c>BaseAuth.Api.IntegrationTests</c>). Nhieu ban sao Api mo phong bang hai key ring
+/// dung chung kho va dong ho gia.
 /// </summary>
 public sealed class FieldEncryptionKeyRingTests
 {
     private const string NguCanh = "to_chuc.ho_so_nguoi_dung.email";
 
-    private sealed class KhoTrongBoNho : IFieldEncryptionKeyStore
+    private sealed class DongHoGia : TimeProvider
     {
-        public List<FieldEncryptionKey> DanhSach { get; } = [];
+        private DateTimeOffset _bayGio = new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
 
-        public IReadOnlyList<FieldEncryptionKey> LayDanhSach() => [.. DanhSach];
+        public override DateTimeOffset GetUtcNow() => _bayGio;
 
-        public Task<int> TaoAsync(byte[] keyDaBaoVe, DateTimeOffset thoiDiemTao, CancellationToken cancellationToken)
-        {
-            var phienBan = DanhSach.Count == 0 ? 1 : DanhSach.Max(k => k.PhienBan) + 1;
-            for (var i = 0; i < DanhSach.Count; i++)
-            {
-                if (DanhSach[i].TrangThai == TrangThaiFieldEncryptionKey.DangDung)
-                {
-                    DanhSach[i] = Doi(DanhSach[i], TrangThaiFieldEncryptionKey.NgungDung, DanhSach[i].KeyDaBaoVe, null);
-                }
-            }
-
-            DanhSach.Add(new FieldEncryptionKey(Guid.CreateVersion7(thoiDiemTao), phienBan, TrangThaiFieldEncryptionKey.DangDung, keyDaBaoVe, thoiDiemTao, null));
-            return Task.FromResult(phienBan);
-        }
-
-        public Task CapNhatKeyDaBaoVeAsync(int phienBan, byte[] keyDaBaoVe, CancellationToken cancellationToken)
-        {
-            var i = DanhSach.FindIndex(k => k.PhienBan == phienBan);
-            DanhSach[i] = Doi(DanhSach[i], DanhSach[i].TrangThai, keyDaBaoVe, null);
-            return Task.CompletedTask;
-        }
-
-        public Task<bool> ThuHoiAsync(int phienBan, DateTimeOffset thoiDiemThuHoi, CancellationToken cancellationToken)
-        {
-            var i = DanhSach.FindIndex(k => k.PhienBan == phienBan && k.TrangThai == TrangThaiFieldEncryptionKey.NgungDung);
-            if (i < 0)
-            {
-                return Task.FromResult(false);
-            }
-
-            DanhSach[i] = Doi(DanhSach[i], TrangThaiFieldEncryptionKey.DaThuHoi, [], thoiDiemThuHoi);
-            return Task.FromResult(true);
-        }
-
-        private static FieldEncryptionKey Doi(FieldEncryptionKey cu, TrangThaiFieldEncryptionKey trangThai, byte[] key, DateTimeOffset? thuHoi) =>
-            new(cu.Id, cu.PhienBan, trangThai, key, cu.ThoiDiemTao, thuHoi);
+        public void Tien(TimeSpan khoang) => _bayGio += khoang;
     }
 
     private static (FieldEncryptionKeyRing KeyRing, KhoTrongBoNho Kho, IDataProtectionProvider DataProtection) Tao()
     {
         var kho = new KhoTrongBoNho();
         var dataProtection = new EphemeralDataProtectionProvider();
-        return (new FieldEncryptionKeyRing(kho, dataProtection, TimeProvider.System), kho, dataProtection);
+        return (TaoKeyRing(kho, dataProtection, TimeProvider.System), kho, dataProtection);
     }
+
+    private static FieldEncryptionKeyRing TaoKeyRing(IFieldEncryptionKeyStore kho, IDataProtectionProvider dataProtection, TimeProvider thoiGian) =>
+        new(kho, dataProtection, thoiGian, NullLogger<FieldEncryptionKeyRing>.Instance);
+
+    private static int Kid(byte[] banMa) => System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(banMa.AsSpan(1, 4));
 
     private static CancellationToken Huy => TestContext.Current.CancellationToken;
 
@@ -177,12 +149,15 @@ public sealed class FieldEncryptionKeyRingTests
     [Fact]
     public async Task Decrypt_KhiKidDaThuHoi_BaoLoiVaKhongTraRong()
     {
-        var (keyRing, _, _) = Tao();
+        var kho = new KhoTrongBoNho();
+        var dongHo = new DongHoGia();
+        var keyRing = TaoKeyRing(kho, new EphemeralDataProtectionProvider(), dongHo);
         _ = await keyRing.KhoiTaoAsync(Huy).ConfigureAwait(true);
         var banMaCu = keyRing.Encrypt("du-lieu-cu", NguCanh);
         _ = await keyRing.TaoKeyAsync(Huy).ConfigureAwait(true);
 
         await Should.ThrowAsync<InvalidOperationException>(() => keyRing.ThuHoiKeyAsync(2, Huy)).ConfigureAwait(true);
+        dongHo.Tien(FieldEncryptionKeyRing.ThoiGianChoThuHoi);
         await keyRing.ThuHoiKeyAsync(1, Huy).ConfigureAwait(true);
 
         Should.Throw<CryptographicException>(() => keyRing.Decrypt(banMaCu, NguCanh)).Message.ShouldContain("thu hoi");
@@ -230,6 +205,55 @@ public sealed class FieldEncryptionKeyRingTests
         await keyRing.CapNhatKeyDaBaoVeAsync(Huy).ConfigureAwait(true);
 
         kho.DanhSach.Single().KeyDaBaoVe.ShouldNotBe(truoc);
-        new FieldEncryptionKeyRing(kho, dataProtection, TimeProvider.System).Decrypt(banMa, NguCanh).ShouldBe("du-lieu");
+        TaoKeyRing(kho, dataProtection, TimeProvider.System).Decrypt(banMa, NguCanh).ShouldBe("du-lieu");
+    }
+
+    [Fact]
+    public async Task ThuHoiKey_KhiKhoaKeTiepTaoChuaDuThoiGianCho_TuChoiVaKhongXoaVatLieuKhoa()
+    {
+        var kho = new KhoTrongBoNho();
+        var dongHo = new DongHoGia();
+        var keyRing = TaoKeyRing(kho, new EphemeralDataProtectionProvider(), dongHo);
+        _ = await keyRing.KhoiTaoAsync(Huy).ConfigureAwait(true);
+        _ = await keyRing.TaoKeyAsync(Huy).ConfigureAwait(true);
+
+        dongHo.Tien(FieldEncryptionKeyRing.ThoiGianChoThuHoi - TimeSpan.FromSeconds(1));
+        (await Should.ThrowAsync<InvalidOperationException>(() => keyRing.ThuHoiKeyAsync(1, Huy)).ConfigureAwait(true)).Message.ShouldContain("cho du");
+        kho.DanhSach.Single(k => k.PhienBan == 1).TrangThai.ShouldBe(TrangThaiFieldEncryptionKey.NgungDung);
+
+        dongHo.Tien(TimeSpan.FromSeconds(1));
+        await keyRing.ThuHoiKeyAsync(1, Huy).ConfigureAwait(true);
+        kho.DanhSach.Single(k => k.PhienBan == 1).TrangThai.ShouldBe(TrangThaiFieldEncryptionKey.DaThuHoi);
+    }
+
+    [Fact]
+    public async Task HaiBanSao_KhiBanSaoAXoayVaThuHoi_BanSaoBMaHoaBangKhoaMoiVaBaoLoiKhoaDaThuHoi()
+    {
+        var kho = new KhoTrongBoNho();
+        var dataProtection = new EphemeralDataProtectionProvider();
+        var dongHo = new DongHoGia();
+        var banSaoA = TaoKeyRing(kho, dataProtection, dongHo);
+        var banSaoB = TaoKeyRing(kho, dataProtection, dongHo);
+        _ = await banSaoA.KhoiTaoAsync(Huy).ConfigureAwait(true);
+        (await banSaoB.KhoiTaoAsync(Huy).ConfigureAwait(true)).ShouldBeFalse("Ban sao B khoi dong sau thay khoa DangDung, khong xoay them.");
+        var banMaV1 = banSaoB.Encrypt("ghi-truoc-xoay", NguCanh);
+
+        (await banSaoA.TaoKeyAsync(Huy).ConfigureAwait(true)).ShouldBe(2);
+
+        // Trong chu ky nap lai, B van dung anh cu (v1 da NgungDung, van giai ma duoc); khong thu hoi duoc v1 trong khoang nay.
+        Kid(banSaoB.Encrypt("trong-chu-ky", NguCanh)).ShouldBe(1);
+        await Should.ThrowAsync<InvalidOperationException>(() => banSaoA.ThuHoiKeyAsync(1, Huy)).ConfigureAwait(true);
+
+        // Het chu ky nap lai: B ma hoa bang khoa moi.
+        dongHo.Tien(FieldEncryptionKeyRing.ChuKyNapLai);
+        var banMaSauChuKy = banSaoB.Encrypt("sau-chu-ky", NguCanh);
+        Kid(banMaSauChuKy).ShouldBe(2);
+
+        dongHo.Tien(FieldEncryptionKeyRing.ThoiGianChoThuHoi);
+        await banSaoA.ThuHoiKeyAsync(1, Huy).ConfigureAwait(true);
+
+        Kid(banSaoB.Encrypt("sau-thu-hoi", NguCanh)).ShouldBe(2);
+        Should.Throw<CryptographicException>(() => banSaoB.Decrypt(banMaV1, NguCanh)).Message.ShouldContain("thu hoi");
+        banSaoB.Decrypt(banMaSauChuKy, NguCanh).ShouldBe("sau-chu-ky");
     }
 }

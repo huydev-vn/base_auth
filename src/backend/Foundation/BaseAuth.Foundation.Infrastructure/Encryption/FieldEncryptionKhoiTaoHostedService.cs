@@ -21,10 +21,7 @@ public sealed class FieldEncryptionKhoiTaoHostedService(
             return;
         }
 
-        if (await keyRing.KhoiTaoAsync(cancellationToken).ConfigureAwait(false))
-        {
-            FieldEncryptionLog.LogDaTaoKeyDauTien(logger);
-        }
+        _ = await keyRing.KhoiTaoAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

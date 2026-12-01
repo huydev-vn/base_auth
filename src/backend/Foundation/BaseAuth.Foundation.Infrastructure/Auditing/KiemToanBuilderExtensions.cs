@@ -1,11 +1,12 @@
-using BaseAuth.Foundation.Application.Security;
+using BaseAuth.Foundation.Domain.Security;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace BaseAuth.Foundation.Infrastructure.Auditing;
 
 /// <summary>
 /// Danh dau cach ghi nhat ky kiem toan trong <c>&lt;KhaiNiem&gt;Configuration</c> (NK-07, NK-08): che du lieu ca nhan, bo han thuoc tinh bi mat, loai tru ca bang.
-/// Day la cach danh dau trong phan model; attribute danh dau cua <c>GD2-BB-05</c> (CSDL-16) se dat cung annotation.
+/// Day la cach danh dau trong phan model; attribute <see cref="DuLieuCaNhanAttribute"/>, <see cref="BiMatAttribute"/> tren thuoc tinh entity dat cung annotation qua quy uoc
+/// <c>UseModuleConventions</c> (CSDL-16).
 /// </summary>
 public static class KiemToanBuilderExtensions
 {

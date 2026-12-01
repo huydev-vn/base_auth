@@ -1,7 +1,7 @@
 using System.Text.Json;
 using BaseAuth.Foundation.Application.Pipeline;
-using BaseAuth.Foundation.Application.Security;
 using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Domain.Security;
 using BaseAuth.Foundation.Infrastructure;
 using Shouldly;
 using Xunit;

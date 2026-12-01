@@ -3,6 +3,7 @@ using BaseAuth.Foundation.Application.Security;
 using BaseAuth.Foundation.Contracts;
 using BaseAuth.Foundation.Domain.Auditing;
 using BaseAuth.Foundation.Domain.Entities;
+using BaseAuth.Foundation.Domain.Security;
 using BaseAuth.Foundation.Infrastructure.Idempotency;
 using BaseAuth.Foundation.Infrastructure.Inbox;
 using BaseAuth.Foundation.Infrastructure.Outbox;

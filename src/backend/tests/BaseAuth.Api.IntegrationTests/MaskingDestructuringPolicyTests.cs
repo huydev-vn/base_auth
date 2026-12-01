@@ -1,5 +1,5 @@
 using BaseAuth.Foundation.Api.Logging;
-using BaseAuth.Foundation.Application.Security;
+using BaseAuth.Foundation.Domain.Security;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
@@ -25,6 +25,16 @@ public sealed class MaskingDestructuringPolicyTests
     public sealed record LongNhauDto([property: DuLieuCaNhan(QuyTacChe.SoDienThoai)] string SoDienThoai, string GhiChu);
 
     public sealed record KhongNhayCamDto(Guid Id, string Ten);
+
+    public sealed record BiMatDto(
+        Guid Id,
+        [property: BiMat] string KeyDaBaoVe,
+        [property: DuLieuCaNhan(QuyTacChe.SoDienThoai, nhayCam: true)] string SoCanCuoc,
+        string Hash,
+        string PrivateKey,
+        string ChuoiKetNoi,
+        string SecurityStamp,
+        string GhiChu);
 
     private sealed class SinkBoNho : ILogEventSink
     {
@@ -80,6 +90,29 @@ public sealed class MaskingDestructuringPolicyTests
         sink.DanhSach.ShouldHaveSingleItem().RenderMessage(System.Globalization.CultureInfo.InvariantCulture).ShouldContain("ten thuong");
     }
 
+    [Fact]
+    public void LogDto_KhiThuocTinhDanhDauBiMatNhayCamHoacTenBiMatMoRong_GhiBaSao()
+    {
+        var (logger, sink) = TaoLogger();
+        using var _ = logger;
+        var dto = new BiMatDto(Guid.Empty, "khoa-canh-gac", "001099012345", "hash-canh-gac", "private-canh-gac", "Host=db;Password=canh-gac", "stamp-canh-gac", "ghi chu thuong");
+
+        logger.Information("{@Dto}", dto);
+
+        var dong = sink.DanhSach.ShouldHaveSingleItem().RenderMessage(System.Globalization.CultureInfo.InvariantCulture);
+        foreach (var giaTri in new[] { "khoa-canh-gac", "001099012345", "345", "hash-canh-gac", "private-canh-gac", "canh-gac", "stamp-canh-gac" })
+        {
+            dong.ShouldNotContain(giaTri);
+        }
+
+        foreach (var ten in new[] { "KeyDaBaoVe", "SoCanCuoc", "Hash", "PrivateKey", "ChuoiKetNoi", "SecurityStamp" })
+        {
+            dong.ShouldContain($"{ten}: \"***\"");
+        }
+
+        dong.ShouldContain("ghi chu thuong");
+    }
+
     [Theory]
     [InlineData("MatKhauMoi", true)]
     [InlineData("ClientSecret", true)]
@@ -88,6 +121,11 @@ public sealed class MaskingDestructuringPolicyTests
     [InlineData("RecoveryCode", true)]
     [InlineData("MaTotp", true)]
     [InlineData("XCsrfToken", true)]
+    [InlineData("MatKhauHash", true)]
+    [InlineData("PrivateKey", true)]
+    [InlineData("ChuoiKetNoi", true)]
+    [InlineData("ConnectionString", true)]
+    [InlineData("SecurityStamp", true)]
     [InlineData("Email", false)]
     [InlineData("Ten", false)]
     public void LaTenBiMat_KhiTenThuocTinh_TheoDanhSachNk13(string ten, bool biMat)

@@ -51,18 +51,6 @@ public sealed class HinhDangPortTests
     }
 
     [Fact]
-    public void DuLieuCaNhanAttribute_KhiTao_GiuQuyTacCheMacDinhKhongNhayCamVaTuChoiGiaTriLa()
-    {
-        var danhDau = new DuLieuCaNhanAttribute(QuyTacChe.Email);
-
-        danhDau.QuyTacChe.ShouldBe(QuyTacChe.Email);
-        danhDau.NhayCam.ShouldBeFalse();
-        new DuLieuCaNhanAttribute(QuyTacChe.SoDienThoai) { NhayCam = true }.NhayCam.ShouldBeTrue();
-        Should.Throw<ArgumentOutOfRangeException>(() => new DuLieuCaNhanAttribute((QuyTacChe)99));
-        typeof(DuLieuCaNhanAttribute).GetCustomAttribute<AttributeUsageAttribute>()!.ValidOn.ShouldBe(AttributeTargets.Property);
-    }
-
-    [Fact]
     public void IOutboxService_KhiLietKe_ChiCoGuiDongBoRangBuocIntegrationEvent()
     {
         var phuongThuc = typeof(IOutboxService).GetMethods(ThanhVienCongKhai).ShouldHaveSingleItem();

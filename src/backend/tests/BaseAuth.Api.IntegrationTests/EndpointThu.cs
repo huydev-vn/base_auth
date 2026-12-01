@@ -8,6 +8,7 @@ using BaseAuth.Foundation.Application;
 using BaseAuth.Foundation.Application.Concurrency;
 using BaseAuth.Foundation.Application.Pipeline;
 using BaseAuth.Foundation.Domain.Results;
+using BaseAuth.Foundation.Domain.Security;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -48,6 +49,16 @@ public static class EndpointThu
 
     public sealed record ThongTinIpResponse(string? Ip, string CorrelationId);
 
+    /// <summary>DTO thu cho che du lieu ca nhan trong response (CSDL-16, BM-TQ-04): moi loai danh dau mot thuoc tinh.</summary>
+    public sealed record HoSoDto(
+        Guid Id,
+        [property: DuLieuCaNhan(QuyTacChe.Email)] string Email,
+        [property: DuLieuCaNhan(QuyTacChe.NgaySinh, nhayCam: true)] DateOnly? NgaySinh,
+        [property: DuLieuCaNhan(QuyTacChe.SoDienThoai)] string? SoDienThoai,
+        [property: DuLieuCaNhan(QuyTacChe.DiaChiIp)] string DiaChiIpCuoi,
+        [property: BiMat] string KeyDaBaoVe,
+        string Ten);
+
     /// <summary>Map moi endpoint thu vao nhom route cua module thu.</summary>
     /// <param name="nhom">Nhom route cua module thu.</param>
     /// <param name="coCsdl"><c>true</c> khi may chu da dang ky <see cref="TestDbContext"/>: chi khi do moi map endpoint ghi DB.</param>
@@ -74,6 +85,15 @@ public static class EndpointThu
         _ = nhom.MapGet("co-quyen", () => TypedResults.Ok("co-quyen")).WithName("CoQuyenThu").RequireAuthorization(QuyenThu);
         _ = nhom.MapGet("quyen-han", () => TypedResults.Ok("quyen-han")).WithName("QuyenHanThu").RequireAuthorization(MaQuyenHanThu);
         _ = nhom.MapGet("cham", ChamAsync).WithName("ChamThu");
+        _ = nhom.MapGet("ho-so", () => TypedResults.Ok(new HoSoDto(
+            Guid.Parse("0193abcd-0000-7000-8000-0000000000b1"),
+            "nguyen.van.canh.gac@example.com",
+            new DateOnly(1990, 5, 17),
+            null,
+            "203.113.45.67",
+            "khoa-bi-mat-canh-gac",
+            "ten thuong"))).WithName("LayHoSoThu");
+        _ = nhom.MapPost("ho-so", (HoSoDto yeuCau) => TypedResults.Ok(new LonResponse(string.Join('|', yeuCau.Email, yeuCau.NgaySinh?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), yeuCau.KeyDaBaoVe)))).WithName("GuiHoSoThu");
         _ = nhom.MapGet("thoi-diem", (ThamSoThoiDiem? tuThoiDiem, ThamSoThoiDiem? denThoiDiem) => TypedResults.Ok(new KhoangThoiDiemResponse(tuThoiDiem?.GiaTri, denThoiDiem?.GiaTri))).WithName("KhoangThoiDiemThu");
         _ = nhom.MapPost("echo", (EchoRequest yeuCau) => Result.ThanhCong(yeuCau).ToHttpResult()).WithName("EchoThu");
         _ = nhom.MapPost("dang-nhap", (DangNhapRequest yeuCau) => Result.ThanhCong(yeuCau.TenDangNhap).ToHttpResult())

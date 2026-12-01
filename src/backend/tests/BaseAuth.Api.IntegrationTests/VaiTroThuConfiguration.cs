@@ -1,4 +1,4 @@
-using BaseAuth.Foundation.Application.Security;
+using BaseAuth.Foundation.Domain.Security;
 using BaseAuth.Foundation.Infrastructure.Auditing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;

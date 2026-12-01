@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using BaseAuth.Foundation.Domain.Security;
 
 namespace BaseAuth.Foundation.Application.Security;
 

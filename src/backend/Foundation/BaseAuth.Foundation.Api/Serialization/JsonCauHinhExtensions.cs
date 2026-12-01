@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -10,7 +11,7 @@ public static class JsonCauHinhExtensions
 {
     /// <summary>
     /// camelCase; enum chuoi giu nguyen chu (khong nhan so); thuoc tinh la -> <c>400</c> (<c>Disallow</c>); <c>required</c> va nullable duoc ton trong; so khong doc tu chuoi;
-    /// khoa JSON trung ten -> <c>400</c> (<c>AllowDuplicateProperties = false</c>, chong lech giua noi dung bind va khoa rate limit theo dinh danh nhap); do sau toi da 32; khong bo qua gia tri rong; thoi diem theo API-19.
+    /// khoa JSON trung ten -> <c>400</c> (<c>AllowDuplicateProperties = false</c>, chong lech giua noi dung bind va khoa rate limit theo dinh danh nhap); do sau toi da 32; khong bo qua gia tri rong; thoi diem theo API-19; DTO tra ve che du lieu ca nhan va bo bi mat theo attribute (<see cref="CheDuLieuCaNhanJson"/>).
     /// </summary>
     public static IServiceCollection AddFoundationJson(this IServiceCollection services)
     {
@@ -34,5 +35,6 @@ public static class JsonCauHinhExtensions
         tuyChon.DefaultIgnoreCondition = JsonIgnoreCondition.Never;
         tuyChon.Converters.Add(new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: false));
         tuyChon.Converters.Add(new DateTimeOffsetJsonConverter());
+        tuyChon.TypeInfoResolver = (tuyChon.TypeInfoResolver ?? new DefaultJsonTypeInfoResolver()).WithAddedModifier(CheDuLieuCaNhanJson.ApDung);
     }
 }

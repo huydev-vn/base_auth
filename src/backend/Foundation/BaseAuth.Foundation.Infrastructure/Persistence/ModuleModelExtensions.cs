@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
-using BaseAuth.Foundation.Application.Security;
 using BaseAuth.Foundation.Domain.Auditing;
 using BaseAuth.Foundation.Domain.Entities;
+using BaseAuth.Foundation.Domain.Security;
 using BaseAuth.Foundation.Infrastructure.Auditing;
 using BaseAuth.Foundation.Infrastructure.Encryption;
 using Microsoft.EntityFrameworkCore;
@@ -26,7 +26,7 @@ public static class ModuleModelExtensions
     /// <summary>
     /// Ap dung: schema mac dinh; <c>DateTimeOffset</c> thanh <c>timestamptz</c> UTC lam tron micro giay; enum thanh <c>text</c> kem check <c>ck_&lt;bang&gt;_&lt;cot&gt;_hop_le</c>;
     /// <c>ConcurrencyToken</c> thanh <c>xmin</c>; cot kiem toan not null va check khac UUID toan so 0; loc toan cuc xoa mem kem check <c>ck_&lt;bang&gt;_da_xoa_hop_le</c>;
-    /// thuoc tinh mang <see cref="DuLieuCaNhanAttribute"/> duoc danh dau che trong nhat ky kiem toan (NK-08) va, khi <see cref="DuLieuCaNhanAttribute.NhayCam"/>, ma hoa truong (CSDL-17).
+    /// thuoc tinh mang <see cref="BiMatAttribute"/> bi bo khoi nhat ky kiem toan; thuoc tinh mang <see cref="DuLieuCaNhanAttribute"/> duoc danh dau che trong nhat ky kiem toan (NK-08) va, khi <see cref="DuLieuCaNhanAttribute.NhayCam"/>, ma hoa truong (CSDL-17).
     /// </summary>
     public static ModelBuilder UseModuleConventions(this ModelBuilder modelBuilder, string tenSchema)
     {
@@ -227,12 +227,17 @@ public static class ModuleModelExtensions
 
     /// <summary>
     /// <see cref="DuLieuCaNhanAttribute"/> la nguon duy nhat (CSDL-16, BM-DL-02): dat annotation che nhat ky kiem toan neu cau hinh chua dat tuong minh, va annotation
-    /// <c>FieldEncryption</c> cho du lieu ca nhan nhay cam.
+    /// <c>FieldEncryption</c> cho du lieu ca nhan nhay cam. <see cref="BiMatAttribute"/> dat annotation bi mat (nhat ky kiem toan bo han khoa, NK-08).
     /// </summary>
     private static void CapNhatDuLieuCaNhan(IMutableEntityType entityType)
     {
         foreach (var thuocTinh in entityType.GetDeclaredProperties())
         {
+            if (thuocTinh.PropertyInfo?.GetCustomAttribute<BiMatAttribute>(inherit: true) is not null)
+            {
+                thuocTinh.SetAnnotation(KiemToanAnnotations.BiMat, true);
+            }
+
             var danhDau = thuocTinh.PropertyInfo?.GetCustomAttribute<DuLieuCaNhanAttribute>(inherit: true);
             if (danhDau is null)
             {

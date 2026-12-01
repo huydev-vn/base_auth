@@ -1,11 +1,13 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
-using BaseAuth.Foundation.Application.Security;
+using BaseAuth.Foundation.Domain.Security;
 using BaseAuth.Foundation.Infrastructure.Encryption;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using Shouldly;
@@ -16,7 +18,8 @@ namespace BaseAuth.Api.IntegrationTests;
 /// <summary>
 /// Nghiem thu rieng <c>GD2-BB-05</c> va kiem chung ADR-0023 tren PostgreSQL that: cot <c>FieldEncryption</c> khong chua ban ro; bang khoa khong chua khoa ban ro; key ring
 /// Data Protection ma hoa bang chung thu; xoay khoa du lieu van doc duoc du lieu cu; boc lai roi thu hoi moi khoa Data Protection van doc duoc; xoay chung thu bao ve key ring;
-/// host ngoai Development thieu chung thu hoac RSA &lt; 3 072 bit thi khong khoi dong.
+/// host ngoai Development thieu chung thu hoac RSA &lt; 3 072 bit thi khong khoi dong; hai ban sao Api cung DB: xoay va thu hoi o ban sao nay thi ban sao kia ma hoa bang khoa
+/// moi sau chu ky nap lai va bao loi khoa da thu hoi; khoi tao dong thoi chi tao mot khoa.
 /// </summary>
 [Collection(NhomPostgreSql.Ten)]
 public sealed class FieldEncryptionTests(PostgreSqlFixture postgres)
@@ -25,13 +28,24 @@ public sealed class FieldEncryptionTests(PostgreSqlFixture postgres)
 
     private const string SoDienThoaiThu = "0987654321";
 
-    private static async Task<MayChuHttpThu> TaoMayAsync(string chuoi, IDictionary<string, string?> cauHinhKeyRing, string moiTruong = "Production")
+    private static async Task<MayChuHttpThu> TaoMayAsync(
+        string chuoi,
+        IDictionary<string, string?> cauHinhKeyRing,
+        string moiTruong = "Production",
+        TimeProvider? thoiGian = null)
     {
         var tuyChon = new TuyChonMayChuThu
         {
             ChuoiKetNoiCsdl = chuoi,
             MoiTruong = moiTruong,
-            TuyChinhDichVu = builder => builder.Services.AddFieldEncryption<TestDbContext>(builder.Configuration),
+            TuyChinhDichVu = builder =>
+            {
+                _ = builder.Services.AddFieldEncryption<TestDbContext>(builder.Configuration);
+                if (thoiGian is not null)
+                {
+                    _ = builder.Services.Replace(ServiceDescriptor.Singleton(thoiGian));
+                }
+            },
         };
         foreach (var cap in cauHinhKeyRing)
         {
@@ -99,6 +113,10 @@ public sealed class FieldEncryptionTests(PostgreSqlFixture postgres)
 
     private static bool Chua(byte[] nguon, byte[] canTim) => nguon.AsSpan().IndexOf(canTim) >= 0;
 
+    private static async Task<int> DocKidEmailAsync(string chuoi, Guid id) =>
+        System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(
+            (await DocCotAsync(chuoi, "SELECT email FROM kiem_thu.ho_so_thu WHERE id = $1", id).ConfigureAwait(false)).AsSpan(1, 4));
+
     [Fact]
     public async Task LuuHoSo_KhiDocTrucTiepCot_KhongThayBanRoVaDocQuaEfDung()
     {
@@ -161,7 +179,8 @@ public sealed class FieldEncryptionTests(PostgreSqlFixture postgres)
         using var chungThu = ChungThuThu.TaoThuMuc();
         var chuoi = await postgres.TaoCsdlTuMauAsync().ConfigureAwait(true);
         var cauHinh = ChungThuThu.CauHinh(chungThu.Tao("hien-hanh"));
-        await using var may = await TaoMayAsync(chuoi, cauHinh).ConfigureAwait(true);
+        var dongHo = new DongHoGia(TimeProvider.System.GetUtcNow());
+        await using var may = await TaoMayAsync(chuoi, cauHinh, thoiGian: dongHo).ConfigureAwait(true);
         var keyRing = may.UngDung.Services.GetRequiredService<FieldEncryptionKeyRing>();
         var ct = TestContext.Current.CancellationToken;
 
@@ -183,12 +202,81 @@ public sealed class FieldEncryptionTests(PostgreSqlFixture postgres)
         }
 
         await Should.ThrowAsync<InvalidOperationException>(() => keyRing.ThuHoiKeyAsync(2, ct)).ConfigureAwait(true);
+        await Should.ThrowAsync<InvalidOperationException>(() => keyRing.ThuHoiKeyAsync(1, ct)).ConfigureAwait(true);
+        dongHo.Tien(FieldEncryptionKeyRing.ThoiGianChoThuHoi);
         await keyRing.ThuHoiKeyAsync(1, ct).ConfigureAwait(true);
 
         (await PostgreSqlFixture.TruyVanDonAsync<int>(chuoi, "SELECT octet_length(key_da_bao_ve) FROM kiem_thu.field_encryption_key WHERE phien_ban = 1").ConfigureAwait(true)).ShouldBe(0);
         var loi = await Should.ThrowAsync<Exception>(() => DocHoSoAsync(may, idCu)).ConfigureAwait(true);
         CoTrongChuoi<CryptographicException>(loi).ShouldBeTrue();
         (await DocHoSoAsync(may, idMoi).ConfigureAwait(true)).Email.ShouldBe("moi@example.com");
+    }
+
+    [Fact]
+    public async Task HaiBanSaoApi_KhiBanSaoAXoayVaThuHoi_BanSaoBGhiBangKhoaMoiVaBaoLoiKhoaDaThuHoi()
+    {
+        using var chungThu = ChungThuThu.TaoThuMuc();
+        var chuoi = await postgres.TaoCsdlTuMauAsync().ConfigureAwait(true);
+        var cauHinh = ChungThuThu.CauHinh(chungThu.Tao("hien-hanh"));
+        var dongHo = new DongHoGia(TimeProvider.System.GetUtcNow());
+        var ct = TestContext.Current.CancellationToken;
+        await using var mayA = await TaoMayAsync(chuoi, cauHinh, thoiGian: dongHo).ConfigureAwait(true);
+        await using var mayB = await TaoMayAsync(chuoi, cauHinh, thoiGian: dongHo).ConfigureAwait(true);
+        var keyRingA = mayA.UngDung.Services.GetRequiredService<FieldEncryptionKeyRing>();
+
+        (await PostgreSqlFixture.TruyVanDonAsync<long>(chuoi, "SELECT count(*) FROM kiem_thu.field_encryption_key").ConfigureAwait(true)).ShouldBe(1);
+        var idTruocXoay = await LuuHoSoAsync(mayB, "truoc-xoay@example.com", null).ConfigureAwait(true);
+        (await keyRingA.TaoKeyAsync(ct).ConfigureAwait(true)).ShouldBe(2);
+
+        // Trong chu ky nap lai B van ghi bang v1 (NgungDung, giai ma duoc); A khong thu hoi duoc v1 trong khoang cho.
+        var idTrongChuKy = await LuuHoSoAsync(mayB, "trong-chu-ky@example.com", null).ConfigureAwait(true);
+        (await DocKidEmailAsync(chuoi, idTrongChuKy).ConfigureAwait(true)).ShouldBe(1);
+        await Should.ThrowAsync<InvalidOperationException>(() => keyRingA.ThuHoiKeyAsync(1, ct)).ConfigureAwait(true);
+
+        dongHo.Tien(FieldEncryptionKeyRing.ChuKyNapLai);
+        var idSauChuKy = await LuuHoSoAsync(mayB, "sau-chu-ky@example.com", null).ConfigureAwait(true);
+        (await DocKidEmailAsync(chuoi, idSauChuKy).ConfigureAwait(true)).ShouldBe(2);
+
+        dongHo.Tien(FieldEncryptionKeyRing.ThoiGianChoThuHoi);
+        await keyRingA.ThuHoiKeyAsync(1, ct).ConfigureAwait(true);
+
+        var idSauThuHoi = await LuuHoSoAsync(mayB, "sau-thu-hoi@example.com", null).ConfigureAwait(true);
+        (await DocKidEmailAsync(chuoi, idSauThuHoi).ConfigureAwait(true)).ShouldBe(2);
+        var loi = await Should.ThrowAsync<Exception>(() => DocHoSoAsync(mayB, idTruocXoay)).ConfigureAwait(true);
+        CoTrongChuoi<CryptographicException>(loi).ShouldBeTrue();
+        (await DocHoSoAsync(mayB, idSauChuKy).ConfigureAwait(true)).Email.ShouldBe("sau-chu-ky@example.com");
+    }
+
+    [Fact]
+    public async Task KhoiTaoKey_KhiHaiBanSaoGoiDongThoiTrenBangTrong_ChiTaoMotKhoa()
+    {
+        using var chungThu = ChungThuThu.TaoThuMuc();
+        var chuoi = await postgres.TaoCsdlTuMauAsync().ConfigureAwait(true);
+        var ct = TestContext.Current.CancellationToken;
+        await using var may = await TaoMayAsync(chuoi, ChungThuThu.CauHinh(chungThu.Tao("hien-hanh"))).ConfigureAwait(true);
+        var dichVu = may.UngDung.Services;
+
+        // Dua bang khoa ve trang thai trong nhu luc nhieu ban sao khoi dong lan dau.
+        using (var ketNoi = new NpgsqlConnection(chuoi))
+        {
+            await ketNoi.OpenAsync(ct).ConfigureAwait(true);
+            using var lenh = new NpgsqlCommand("DELETE FROM kiem_thu.field_encryption_key", ketNoi);
+            _ = await lenh.ExecuteNonQueryAsync(ct).ConfigureAwait(true);
+        }
+
+        var danhSach = Enumerable.Range(0, 4)
+            .Select(_ => new FieldEncryptionKeyRing(
+                dichVu.GetRequiredService<IFieldEncryptionKeyStore>(),
+                dichVu.GetRequiredService<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>(),
+                TimeProvider.System,
+                NullLogger<FieldEncryptionKeyRing>.Instance))
+            .ToList();
+
+        var ketQua = await Task.WhenAll(danhSach.Select(k => Task.Run(() => k.KhoiTaoAsync(ct), ct))).ConfigureAwait(true);
+
+        ketQua.Count(daTao => daTao).ShouldBe(1);
+        (await PostgreSqlFixture.TruyVanDonAsync<long>(chuoi, "SELECT count(*) FROM kiem_thu.field_encryption_key").ConfigureAwait(true)).ShouldBe(1);
+        danhSach.ShouldAllBe(k => k.PhienBanDangDung == 1);
     }
 
     [Fact]

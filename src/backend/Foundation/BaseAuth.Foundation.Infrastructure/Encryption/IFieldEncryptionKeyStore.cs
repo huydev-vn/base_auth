@@ -7,10 +7,16 @@ public interface IFieldEncryptionKeyStore
     IReadOnlyList<FieldEncryptionKey> LayDanhSach();
 
     /// <summary>
-    /// Trong mot giao dich: khoa <c>DangDung</c> hien tai (neu co) chuyen <c>NgungDung</c>, them khoa moi <c>DangDung</c> voi phien ban lon nhat + 1. Tra phien ban moi.
-    /// Hai lan goi dong thoi thi mot lan that bai (chi muc duy nhat), khong co hai khoa dang dung.
+    /// Trong mot giao dich giu khoa tuan tu hoa (moi ban sao dung chung): khoa <c>DangDung</c> hien tai (neu co) chuyen <c>NgungDung</c>, them khoa moi <c>DangDung</c> voi phien ban
+    /// lon nhat + 1. Tra phien ban moi. Hai lan goi dong thoi chay lan luot, khong bao gio co hai khoa dang dung.
     /// </summary>
     Task<int> TaoAsync(byte[] keyDaBaoVe, DateTimeOffset thoiDiemTao, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Nhu <see cref="TaoAsync"/> nhung chi tao khi chua co khoa <c>DangDung</c> nao (kiem trong cung giao dich, sau khi giu khoa tuan tu hoa); da co thi tra <see langword="null"/>
+    /// va khong doi gi. Dung cho khoi tao luc khoi dong khi nhieu ban sao Api khoi dong cung luc.
+    /// </summary>
+    Task<int?> TaoKeyDauTienAsync(byte[] keyDaBaoVe, DateTimeOffset thoiDiemTao, CancellationToken cancellationToken);
 
     /// <summary>Ghi lai vat lieu khoa da boc (sau khi boc lai bang khoa Data Protection moi). Khoa da thu hoi thi khong doi.</summary>
     Task CapNhatKeyDaBaoVeAsync(int phienBan, byte[] keyDaBaoVe, CancellationToken cancellationToken);

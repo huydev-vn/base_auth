@@ -3,6 +3,7 @@ using System.Collections.Frozen;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.Logging;
 
 namespace BaseAuth.Foundation.Infrastructure.Encryption;
 
@@ -11,6 +12,12 @@ namespace BaseAuth.Foundation.Infrastructure.Encryption;
 /// Data Protection (muc dich rieng <see cref="MucDichDataProtection"/>), ban ro cua khoa chi o bo nho tien trinh. Dinh dang ban ma: 1 byte phien ban dinh dang, 4 byte <c>kid</c>
 /// (big-endian), 12 byte nonce moi lan, ban ma, 16 byte tag; AAD = phien ban dinh dang + <c>kid</c> + <c>schema.bang.cot</c> (UTF-8). Giai ma chon khoa theo <c>kid</c>;
 /// <c>kid</c> khong ton tai, da thu hoi, ban ma/tag/AAD bi sua thi nem <see cref="CryptographicException"/> (khong tra rong, BM-CHUNG-03). Singleton; an toan da luong.
+/// <para>
+/// Nhieu ban sao Api dung chung bang khoa (ADR-0023 QD 2): anh key ring trong bo nho het han sau <see cref="ChuKyNapLai"/> va duoc nap lai o lan dung ke tiep, nen sau
+/// <see cref="ChuKyNapLai"/> ke tu khi mot ban sao xoay khoa thi moi ban sao ma hoa bang khoa moi va biet khoa da thu hoi. <see cref="ThuHoiKeyAsync"/> tu choi khi khoa ke tiep
+/// tao chua du <see cref="ThoiGianChoThuHoi"/> (lon hon <see cref="ChuKyNapLai"/>), nen khong ban sao nao con ma hoa bang khoa sap thu hoi. Quy trinh van hanh: xoay khoa, cho
+/// it nhat <see cref="ChuKyNapLai"/> roi moi ma hoa lai du lieu cu, sau do moi thu hoi.
+/// </para>
 /// </summary>
 public sealed class FieldEncryptionKeyRing
 {
@@ -30,25 +37,41 @@ public sealed class FieldEncryptionKeyRing
 
     private const int DoDaiDau = 1 + DoDaiKid + DoDaiNonce;
 
+    /// <summary>Thoi gian toi da mot ban sao dung anh key ring cu truoc khi doc lai bang khoa.</summary>
+    public static readonly TimeSpan ChuKyNapLai = TimeSpan.FromMinutes(1);
+
+    /// <summary>
+    /// Thoi gian toi thieu tu khi khoa ke tiep duoc tao (khoa can thu hoi chuyen <c>NgungDung</c>) den khi duoc thu hoi; lon hon <see cref="ChuKyNapLai"/> co du phong lech dong ho.
+    /// </summary>
+    public static readonly TimeSpan ThoiGianChoThuHoi = TimeSpan.FromMinutes(5);
+
     private readonly IFieldEncryptionKeyStore _store;
 
     private readonly IDataProtector _protector;
 
     private readonly TimeProvider _thoiGian;
 
+    private readonly ILogger<FieldEncryptionKeyRing> _logger;
+
     private readonly Lock _khoaNap = new();
 
     private volatile AnhKeyRing? _anh;
 
-    public FieldEncryptionKeyRing(IFieldEncryptionKeyStore store, IDataProtectionProvider dataProtectionProvider, TimeProvider thoiGian)
+    public FieldEncryptionKeyRing(
+        IFieldEncryptionKeyStore store,
+        IDataProtectionProvider dataProtectionProvider,
+        TimeProvider thoiGian,
+        ILogger<FieldEncryptionKeyRing> logger)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(dataProtectionProvider);
         ArgumentNullException.ThrowIfNull(thoiGian);
+        ArgumentNullException.ThrowIfNull(logger);
 
         _store = store;
         _protector = dataProtectionProvider.CreateProtector(MucDichDataProtection);
         _thoiGian = thoiGian;
+        _logger = logger;
     }
 
     /// <summary>Phien ban (<c>kid</c>) cua khoa dang dung; <see langword="null"/> khi chua co khoa nao.</summary>
@@ -142,7 +165,10 @@ public sealed class FieldEncryptionKeyRing
         }
     }
 
-    /// <summary>Tao khoa dau tien khi chua co khoa <c>DangDung</c> nao; da co thi khong lam gi. Tra <see langword="true"/> neu da tao.</summary>
+    /// <summary>
+    /// Tao khoa dau tien khi chua co khoa <c>DangDung</c> nao; da co thi khong lam gi. Tra <see langword="true"/> neu da tao. Nhieu ban sao khoi dong dong thoi tren DB trong thi
+    /// kho tuan tu hoa (advisory lock) va chi mot ban sao tao khoa, cac ban sao khac nap lai khoa do (khong xoay them).
+    /// </summary>
     public async Task<bool> KhoiTaoAsync(CancellationToken cancellationToken)
     {
         if (NapLai().PhienBanDangDung is not null)
@@ -150,8 +176,23 @@ public sealed class FieldEncryptionKeyRing
             return false;
         }
 
-        _ = await TaoKeyAsync(cancellationToken).ConfigureAwait(false);
-        return true;
+        var key = RandomNumberGenerator.GetBytes(DoDaiKey);
+        try
+        {
+            var phienBan = await _store.TaoKeyDauTienAsync(_protector.Protect(key), _thoiGian.GetUtcNow(), cancellationToken).ConfigureAwait(false);
+            _ = NapLai();
+            if (phienBan is null)
+            {
+                return false;
+            }
+
+            FieldEncryptionLog.LogDaTaoKey(_logger, phienBan.Value);
+            return true;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(key);
+        }
     }
 
     /// <summary>
@@ -164,6 +205,7 @@ public sealed class FieldEncryptionKeyRing
         {
             var phienBan = await _store.TaoAsync(_protector.Protect(key), _thoiGian.GetUtcNow(), cancellationToken).ConfigureAwait(false);
             _ = NapLai();
+            FieldEncryptionLog.LogDaXoayKey(_logger, phienBan);
             return phienBan;
         }
         finally
@@ -183,24 +225,38 @@ public sealed class FieldEncryptionKeyRing
         {
             await _store.CapNhatKeyDaBaoVeAsync(phienBan, _protector.Protect(key), cancellationToken).ConfigureAwait(false);
         }
+
+        FieldEncryptionLog.LogDaBocLaiKey(_logger, anh.DanhSachKey.Count);
     }
 
     /// <summary>
-    /// Thu hoi khoa <c>NgungDung</c> <paramref name="phienBan"/> (ADR-0023 QD 4, 7): xoa vat lieu khoa; ban ma con mang <c>kid</c> nay se giai ma bao loi. Khoa dang dung phai xoay truoc.
+    /// Thu hoi khoa <c>NgungDung</c> <paramref name="phienBan"/> (ADR-0023 QD 4, 7): xoa vat lieu khoa; ban ma con mang <c>kid</c> nay se giai ma bao loi. Khoa dang dung phai xoay
+    /// truoc, va khoa ke tiep phai da tao it nhat <see cref="ThoiGianChoThuHoi"/> (moi ban sao da nap lai, khong con ghi ban ma moi bang khoa nay).
     /// </summary>
     public async Task ThuHoiKeyAsync(int phienBan, CancellationToken cancellationToken)
     {
-        if (NapLai().PhienBanDangDung == phienBan)
+        var danhSach = _store.LayDanhSach();
+        var khoa = danhSach.SingleOrDefault(k => k.PhienBan == phienBan);
+        if (khoa?.TrangThai == TrangThaiFieldEncryptionKey.DangDung)
         {
             throw new InvalidOperationException($"Khoa phien ban {phienBan} dang dung; xoay khoa (TaoKeyAsync) truoc khi thu hoi.");
         }
 
-        if (!await _store.ThuHoiAsync(phienBan, _thoiGian.GetUtcNow(), cancellationToken).ConfigureAwait(false))
+        var khoaKeTiep = danhSach.Where(k => k.PhienBan > phienBan).MinBy(k => k.PhienBan);
+        var bayGio = _thoiGian.GetUtcNow();
+        if (khoa is not null && khoaKeTiep is not null && bayGio - khoaKeTiep.ThoiDiemTao < ThoiGianChoThuHoi)
+        {
+            throw new InvalidOperationException(
+                $"Khoa phien ban {phienBan} moi ngung dung; cho du {ThoiGianChoThuHoi} ke tu khi tao khoa phien ban {khoaKeTiep.PhienBan} de moi ban sao Api nap lai key ring roi moi thu hoi.");
+        }
+
+        if (!await _store.ThuHoiAsync(phienBan, bayGio, cancellationToken).ConfigureAwait(false))
         {
             throw new InvalidOperationException($"Khong co khoa NgungDung phien ban {phienBan} de thu hoi.");
         }
 
         _ = NapLai();
+        FieldEncryptionLog.LogDaThuHoiKey(_logger, phienBan);
     }
 
     /// <summary>Doc lai bang khoa va mo boc vat lieu khoa (vi du sau khi ban sao Api khac xoay khoa).</summary>
@@ -214,7 +270,11 @@ public sealed class FieldEncryptionKeyRing
         return aad;
     }
 
-    private AnhKeyRing LayAnh() => _anh ?? NapLai();
+    private AnhKeyRing LayAnh()
+    {
+        var anh = _anh;
+        return anh is not null && _thoiGian.GetUtcNow() - anh.ThoiDiemNap < ChuKyNapLai ? anh : NapLai();
+    }
 
     private AnhKeyRing NapLai()
     {
@@ -244,11 +304,11 @@ public sealed class FieldEncryptionKeyRing
                 }
             }
 
-            var anhMoi = new AnhKeyRing(danhSachKey.ToFrozenDictionary(), danhSachThuHoi.ToFrozenSet(), phienBanDangDung);
+            var anhMoi = new AnhKeyRing(danhSachKey.ToFrozenDictionary(), danhSachThuHoi.ToFrozenSet(), phienBanDangDung, _thoiGian.GetUtcNow());
             _anh = anhMoi;
             return anhMoi;
         }
     }
 
-    private sealed record AnhKeyRing(FrozenDictionary<int, byte[]> DanhSachKey, FrozenSet<int> DanhSachThuHoi, int? PhienBanDangDung);
+    private sealed record AnhKeyRing(FrozenDictionary<int, byte[]> DanhSachKey, FrozenSet<int> DanhSachThuHoi, int? PhienBanDangDung, DateTimeOffset ThoiDiemNap);
 }

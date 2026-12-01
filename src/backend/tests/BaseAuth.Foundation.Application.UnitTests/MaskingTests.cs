@@ -1,3 +1,4 @@
+using BaseAuth.Foundation.Domain.Security;
 using Shouldly;
 using Xunit;
 using BaseAuth.Foundation.Application.Security;

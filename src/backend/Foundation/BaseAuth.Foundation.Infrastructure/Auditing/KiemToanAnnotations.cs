@@ -1,8 +1,6 @@
-using BaseAuth.Foundation.Application.Security;
-
 namespace BaseAuth.Foundation.Infrastructure.Auditing;
 
-/// <summary>Ten annotation EF danh dau cach ghi nhat ky kiem toan (NK-08); attribute cua <c>GD2-BB-05</c> se dat cung annotation qua convention.</summary>
+/// <summary>Ten annotation EF danh dau cach ghi nhat ky kiem toan (NK-08); <c>DuLieuCaNhanAttribute</c>, <c>BiMatAttribute</c> dat cung annotation qua quy uoc model.</summary>
 internal static class KiemToanAnnotations
 {
     public const string Masking = "BaseAuth:KiemToan:Masking";

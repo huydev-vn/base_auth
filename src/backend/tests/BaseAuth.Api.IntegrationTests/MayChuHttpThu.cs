@@ -73,7 +73,7 @@ public sealed class MayChuHttpThu : IAsyncDisposable
         DatMiddlewareGiaLapDiaChi(app, tuyChon);
         _ = app.UseFoundation();
         var nhomModule = app.MapApiVersionGroup().MapModuleGroup(new ModuleThu());
-        _ = nhomModule.MapEndpointThu();
+        _ = nhomModule.MapEndpointThu(coCsdl: tuyChon.ChuoiKetNoiCsdl is not null);
         tuyChon.MapThem?.Invoke(nhomModule);
         app.MapDefaultEndpoints();
         if (tuyChon.MapTaiLieuOpenApi)

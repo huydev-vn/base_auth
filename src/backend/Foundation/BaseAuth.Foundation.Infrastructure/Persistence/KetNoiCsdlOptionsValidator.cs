@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -23,7 +24,9 @@ public sealed class KetNoiCsdlOptionsValidator(IConfiguration cauHinh, IServiceP
 
         var xayDung = new NpgsqlConnectionStringBuilder(chuoiKetNoi);
         // Npgsql 10 bo qua tu khoa nay (thuoc tinh da obsolete) nhung chuoi co no van bi cam (BM-MM-03, NTLV-CAM-10): kiem theo khoa chuoi, moi cach viet.
-        if (xayDung.ContainsKey("Trust Server Certificate") || xayDung.ContainsKey("TrustServerCertificate"))
+        // NpgsqlConnectionStringBuilder.ContainsKey tra true cho moi tu khoa hop le (ke ca khi chua dat): dung bo phan tich tong quat, chuan hoa khoa (bo khoang trang, gach duoi, khong phan biet hoa thuong).
+        var cacKhoaDaDat = new DbConnectionStringBuilder { ConnectionString = chuoiKetNoi };
+        if (cacKhoaDaDat.Keys.Cast<string>().Any(khoa => string.Equals(ChuanHoaKhoa(khoa), "trustservercertificate", StringComparison.Ordinal)))
         {
             return $"ConnectionStrings:{FoundationInfrastructureExtensions.TenChuoiKetNoiCsdl} khong duoc dat Trust Server Certificate ngoai Development (BM-MM-03).";
         }
@@ -33,6 +36,8 @@ public sealed class KetNoiCsdlOptionsValidator(IConfiguration cauHinh, IServiceP
             : $"ConnectionStrings:{FoundationInfrastructureExtensions.TenChuoiKetNoiCsdl} phai co SSL Mode=VerifyFull ngoai Development (BM-MM-03); "
                 + $"ngoai le mang Docker noi bo phai bat tuong minh {KetNoiCsdlOptions.TenSection}:{nameof(KetNoiCsdlOptions.ChoPhepHaYeuCauTls)} va ghi vao ma tran cap do 3 (DV-05).";
     }
+
+    private static string ChuanHoaKhoa(string khoa) => khoa.Replace(" ", string.Empty, StringComparison.Ordinal).Replace("_", string.Empty, StringComparison.Ordinal).ToLowerInvariant();
 
     public ValidateOptionsResult Validate(string? name, KetNoiCsdlOptions options)
     {

@@ -42,14 +42,20 @@ public static class EndpointThu
 
     public sealed record ThongTinIpResponse(string? Ip, string CorrelationId);
 
-    public static RouteGroupBuilder MapEndpointThu(this RouteGroupBuilder nhom)
+    /// <param name="nhom">Nhom route cua module thu.</param>
+    /// <param name="coCsdl"><c>true</c> khi may chu da dang ky <see cref="TestDbContext"/>: chi khi do moi map endpoint ghi DB.</param>
+    public static RouteGroupBuilder MapEndpointThu(this RouteGroupBuilder nhom, bool coCsdl = true)
     {
         ArgumentNullException.ThrowIfNull(nhom);
 
         MapHeThong(nhom);
         MapKetQuaMien(nhom);
         MapIdempotency(nhom);
-        MapVaiTro(nhom);
+        if (coCsdl)
+        {
+            MapVaiTro(nhom);
+        }
+
         return nhom;
     }
 
@@ -78,12 +84,12 @@ public static class EndpointThu
             .WithName("BiMatThu").WithIdempotencyKey().WithSecretResponse();
         _ = nhom.MapPost("lon", () => Result.ThanhCong(new LonResponse(new string('x', IdempotencyPhanHoiDoc.ThanToiDaByte))).ToHttpResult())
             .WithName("LonThu").WithIdempotencyKey();
-        _ = nhom.MapPost("loi-sau-luu", LoiSauLuuAsync).WithName("LoiSauLuuThu").WithIdempotencyKey();
         _ = nhom.MapPost("cham-co-key", ChamAsync).WithName("ChamCoKeyThu").WithIdempotencyKey();
     }
 
     private static void MapVaiTro(RouteGroupBuilder nhom)
     {
+        _ = nhom.MapPost("loi-sau-luu", LoiSauLuuAsync).WithName("LoiSauLuuThu").WithIdempotencyKey();
         _ = nhom.MapPost("vai-tro", TaoVaiTroAsync).WithName("TaoVaiTroThu").WithIdempotencyKey();
         _ = nhom.MapGet("vai-tro/{id:guid}", LayVaiTroAsync).WithName(TenLayVaiTro);
         _ = nhom.MapPut("vai-tro/{id:guid}", CapNhatVaiTroAsync).WithName("CapNhatVaiTroThu").WithIfMatch();

@@ -23,6 +23,7 @@
     <Project Path="tests/BaseAuth.Api.IntegrationTests/BaseAuth.Api.IntegrationTests.csproj" />
     <Project Path="tests/BaseAuth.AppHost.UnitTests/BaseAuth.AppHost.UnitTests.csproj" />
     <Project Path="tests/BaseAuth.ArchitectureTests/BaseAuth.ArchitectureTests.csproj" />
+    <Project Path="tests/BaseAuth.Bff.IntegrationTests/BaseAuth.Bff.IntegrationTests.csproj" />
     <Project Path="tests/BaseAuth.Foundation.Application.UnitTests/BaseAuth.Foundation.Application.UnitTests.csproj" />
     <Project Path="tests/BaseAuth.Foundation.Domain.UnitTests/BaseAuth.Foundation.Domain.UnitTests.csproj" />
     <Project Path="tests/BaseAuth.Foundation.Infrastructure.UnitTests/BaseAuth.Foundation.Infrastructure.UnitTests.csproj" />

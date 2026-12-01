@@ -19,6 +19,15 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
 
+  <!-- GD2-KT-02: doc tu dien (Doan URL cua khai niem, dong tu, module) bang chinh bo doc cua BaseAuth.ArchitectureTests, khong copy (NTLV-CAM-11). -->
+  <ItemGroup>
+    <Compile Include="..\BaseAuth.ArchitectureTests\ThuMucRepo.cs" Link="TuDien\ThuMucRepo.cs" />
+    <Compile Include="..\BaseAuth.ArchitectureTests\QuyTac.cs" Link="TuDien\QuyTac.cs" />
+    <Compile Include="..\BaseAuth.ArchitectureTests\TuDienThuatNgu\TuDienDaDoc.cs" Link="TuDien\TuDienDaDoc.cs" />
+    <Compile Include="..\BaseAuth.ArchitectureTests\TuDienThuatNgu\Dong*.cs" Link="TuDien\%(Filename)%(Extension)" />
+    <Compile Include="..\BaseAuth.ArchitectureTests\TuDienThuatNgu\GiaTriDb.cs" Link="TuDien\GiaTriDb.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\Hosts\BaseAuth.Api\BaseAuth.Api.csproj" />
     <ProjectReference Include="..\..\Hosts\BaseAuth.ServiceDefaults\BaseAuth.ServiceDefaults.csproj" />

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+
+  <!-- GD2-KT-02: luat cookie DT-KHAC-11 dung chung nguyen van voi BaseAuth.Api.IntegrationTests (NTLV-CAM-11, khong copy). -->
+  <ItemGroup>
+    <Compile Include="..\BaseAuth.Api.IntegrationTests\Security\LuatCookie.cs" Link="Security\LuatCookie.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Hosts\BaseAuth.Bff\BaseAuth.Bff.csproj" />
+  </ItemGroup>
+
+</Project>

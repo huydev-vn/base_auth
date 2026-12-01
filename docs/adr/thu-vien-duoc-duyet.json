@@ -17,6 +17,7 @@
   {"loai":"goi-nuget","ten":"Yarp.ReverseProxy","phienBan":"2.x","giayPhep":"MIT","canCu":"ADR-0006","ghiChu":"Chỉ host BaseAuth.Bff"},
   {"loai":"goi-nuget","ten":"AWSSDK.S3","phienBan":"4.x","giayPhep":"Apache-2.0","canCu":"ADR-0013 QĐ 1","ghiChu":"Chỉ TepTin.Infrastructure"},
   {"loai":"goi-nuget","ten":"Asp.Versioning.Http","phienBan":"8.x","giayPhep":"MIT","canCu":"thu-vien.md 2.1","ghiChu":"Foundation.Api"},
+  {"loai":"goi-nuget","ten":"Scalar.AspNetCore","phienBan":"3.x","giayPhep":"MIT","canCu":"thu-vien.md 2.1 (dòng giao diện tài liệu /scalar, chọn ở GD2); API-20","ghiChu":"Foundation.Api; chỉ map ở Development. Giấy phép MIT xác minh trên nuget.org (scalar.aspnetcore 3.3.0, tác giả Scalar, 2026-12-01)"},
   {"loai":"goi-nuget","ten":"Serilog","phienBan":"4.x","giayPhep":"Apache-2.0","canCu":"nhat-ky.md","ghiChu":"Provider log duy nhất của Api, Bff"},
   {"loai":"goi-nuget","ten":"Serilog.AspNetCore","phienBan":"10.x","giayPhep":"Apache-2.0","canCu":"nhat-ky.md","ghiChu":""},
   {"loai":"goi-nuget","ten":"Serilog.Formatting.Compact","phienBan":"3.x","giayPhep":"Apache-2.0","canCu":"nhat-ky.md","ghiChu":""},

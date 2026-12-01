@@ -66,6 +66,12 @@ public sealed class MayChuHttpThu : IAsyncDisposable
         {
             // Testcontainers khong co TLS: ha yeu cau TLS bang co tuong minh (BM-MM-03, DV-05), nhu HostSanSangTests.
             _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal) { ["ConnectionStrings:baseauth-db"] = chuoi, ["Foundation:KetNoiCsdl:ChoPhepHaYeuCauTls"] = "true" });
+            // HybridCache ngoai Development bat buoc ConnectionStrings:valkey (BM-CHUNG-03); test nay khong dung L2 nen dat dia chi khong ket noi (abortConnect=false).
+            if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("valkey")))
+            {
+                _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal) { ["ConnectionStrings:valkey"] = "127.0.0.1:1,abortConnect=false" });
+            }
+
             _ = builder.Services.AddFoundationInfrastructure(builder.Configuration);
             _ = builder.Services.AddModuleDbContext<TestDbContext>(new ModuleThu());
         }

@@ -10,6 +10,8 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Shouldly;
+using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Containers;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -26,7 +28,7 @@ public sealed class HostSanSangTests(PostgreSqlFixture postgres)
 
     private const string DuongDanLive = "/health/live";
 
-    private static WebApplicationFactory<ApiEntryPoint> TaoNhaMay(string chuoiKetNoi, string moiTruong, string? chuoiValkey = null, bool choPhepHaTls = true) =>
+    private static WebApplicationFactory<ApiEntryPoint> TaoNhaMay(string chuoiKetNoi, string moiTruong, string? chuoiValkey = null, bool choPhepHaTls = true, bool khongDatValkeyMacDinh = false) =>
         new WebApplicationFactory<ApiEntryPoint>().WithWebHostBuilder(builder =>
         {
             _ = builder.UseEnvironment(moiTruong);
@@ -36,6 +38,8 @@ public sealed class HostSanSangTests(PostgreSqlFixture postgres)
                 // Testcontainers khong co TLS: ha yeu cau TLS bang co tuong minh (BM-MM-03, DV-05).
                 _ = builder.UseSetting("Foundation:KetNoiCsdl:ChoPhepHaYeuCauTls", "true");
             }
+            // HybridCache ngoai Development bat buoc ConnectionStrings:valkey (BM-CHUNG-03): test khong ban ve Valkey dung dia chi khong ket noi (ready se 503 vi Valkey chet).
+            chuoiValkey ??= !khongDatValkeyMacDinh && !string.Equals(moiTruong, Environments.Development, StringComparison.Ordinal) ? "127.0.0.1:1,connectTimeout=500,abortConnect=false" : null;
             if (chuoiValkey is not null)
             {
                 _ = builder.UseSetting("ConnectionStrings:valkey", chuoiValkey);
@@ -97,14 +101,38 @@ public sealed class HostSanSangTests(PostgreSqlFixture postgres)
     }
 
     [Fact]
-    public async Task Production_KhiDaApDungMigrationBangBundle_ReadyTra200()
+    public async Task Production_KhiDaApDungMigrationBangBundleVaCoValkey_ReadyTra200()
     {
         var ct = TestContext.Current.CancellationToken;
         var chuoi = await postgres.TaoCsdlTuMauAsync().ConfigureAwait(true);
-        using var nhaMay = TaoNhaMay(chuoi, Environments.Production);
-        using var client = nhaMay.CreateClient();
+        var congValkey = LayCongTrong();
+        var container = new ContainerBuilder(BoNhoDemValkeyTests.AnhValkey)
+            .WithPortBinding(congValkey, BoNhoDemValkeyTests.CongTrongContainer)
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(BoNhoDemValkeyTests.CongTrongContainer))
+            .Build();
+        try
+        {
+            await container.StartAsync(ct).ConfigureAwait(true);
+            using var nhaMay = TaoNhaMay(chuoi, Environments.Production, chuoiValkey: $"127.0.0.1:{congValkey},connectTimeout=3000");
+            using var client = nhaMay.CreateClient();
 
-        (await LayMaAsync(client, DuongDanReady, ct).ConfigureAwait(true)).ShouldBe(HttpStatusCode.OK);
+            (await LayMaAsync(client, DuongDanReady, ct).ConfigureAwait(true)).ShouldBe(HttpStatusCode.OK);
+        }
+        finally
+        {
+            await container.DisposeAsync().ConfigureAwait(true);
+        }
+    }
+
+    [Fact]
+    public async Task Production_KhiThieuChuoiKetNoiValkey_HostKhongKhoiDongTheoBmChung03()
+    {
+        var chuoi = await postgres.TaoCsdlTuMauAsync().ConfigureAwait(true);
+        using var nhaMay = TaoNhaMay(chuoi, Environments.Production, khongDatValkeyMacDinh: true);
+
+        var loi = Should.Throw<Exception>(() => nhaMay.CreateClient());
+
+        loi.ToString().ShouldContain("ConnectionStrings:valkey");
     }
 
     [Fact]

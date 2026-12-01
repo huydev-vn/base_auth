@@ -118,6 +118,21 @@ public sealed partial class NhatKyUngDungHttpTests
     }
 
     [Fact]
+    public async Task LogRequest_KhiCoDiaChiKetNoiVaXForwardedForKhongTinCay_GhiDiaChiKetNoiVaKhongGhiNguyenVanHeader()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var tuyChon = new TuyChonMayChuThu { DiaChiKetNoi = IPAddress.Parse("203.0.113.7") };
+        var header = new Dictionary<string, string>(StringComparer.Ordinal) { ["X-Forwarded-For"] = "198.51.100.9" };
+
+        var (stdout, phanHoi) = await ChayAsync(client => GuiAsync(client, HttpMethod.Get, TienToApi + "ip-an-danh", header: header, cancellationToken: ct), tuyChon).ConfigureAwait(true);
+
+        phanHoi.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var dong = DocCacDongJson(stdout).Select(d => d.RootElement).Single(d => Chuoi(d, "Path")?.EndsWith("/ip-an-danh", StringComparison.Ordinal) == true);
+        Chuoi(dong, "DiaChiIp").ShouldBe("203.0.113.7", "Nhanh duong: IP ket noi duoc ghi (CD3-TC-25 'nguon').");
+        stdout.ShouldNotContain("198.51.100.9", Case.Sensitive, "X-Forwarded-For tu nguon khong tin cay bi bo qua, khong ghi nguyen van (BM-TQ-07).");
+    }
+
+    [Fact]
     public async Task LogRequest_KhiChuaXacThuc_KhongCoChuTheVaKhongNemLoi()
     {
         var ct = TestContext.Current.CancellationToken;

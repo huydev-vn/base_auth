@@ -4,6 +4,9 @@ using DotNet.Testcontainers.Builders;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using Shouldly;
 using StackExchange.Redis;
 using Xunit;
@@ -16,9 +19,9 @@ namespace BaseAuth.Api.IntegrationTests;
 /// </summary>
 public sealed class BoNhoDemValkeyTests
 {
-    private const string AnhValkey = "valkey/valkey:9.0.1";
+    internal const string AnhValkey = "valkey/valkey:9.0.1";
 
-    private const int CongTrongContainer = 6379;
+    internal const int CongTrongContainer = 6379;
 
     private static ServiceProvider TaoDichVu(string? chuoiKetNoi)
     {
@@ -27,6 +30,60 @@ public sealed class BoNhoDemValkeyTests
             .Build();
         var dichVu = new ServiceCollection();
         _ = dichVu.AddLogging();
+        _ = dichVu.AddFoundationCaching(cauHinh);
+        return dichVu.BuildServiceProvider();
+    }
+
+    private sealed class MoiTruongGia(string ten) : IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = ten;
+
+        public string ApplicationName { get; set; } = "BaoCaoThu";
+
+        public string ContentRootPath { get; set; } = AppContext.BaseDirectory;
+
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+    }
+
+    [Theory]
+    [InlineData("Production")]
+    [InlineData("Staging")]
+    [InlineData("test")]
+    public void KhoiDong_KhiThieuValkeyNgoaiDevelopment_NemLoiTheoBmChung03(string moiTruong)
+    {
+        using var dich = TaoDichVuCoMoiTruong(moiTruong, null);
+
+        var loi = Should.Throw<OptionsValidationException>(() => _ = dich.GetRequiredService<IOptions<BoNhoDemOptions>>().Value);
+        loi.Message.ShouldContain("ConnectionStrings:valkey");
+    }
+
+    [Fact]
+    public void KhoiDong_KhiThieuValkeyOMoiTruongDevelopment_ChoPhepChiL1()
+    {
+        using var dich = TaoDichVuCoMoiTruong("Development", null);
+
+        dich.GetRequiredService<IOptions<BoNhoDemOptions>>().Value.ChuoiKetNoiValkey.ShouldBeNull();
+        _ = dich.GetRequiredService<HybridCache>().ShouldNotBeNull();
+    }
+
+    [Theory]
+    [InlineData("Production")]
+    [InlineData("Development")]
+    public void KhoiDong_KhiCoChuoiKetNoiValkey_ChoPhepOMoiMoiTruong(string moiTruong)
+    {
+        using var dich = TaoDichVuCoMoiTruong(moiTruong, "127.0.0.1:1,abortConnect=false");
+
+        dich.GetRequiredService<IOptions<BoNhoDemOptions>>().Value.ChuoiKetNoiValkey.ShouldBe("127.0.0.1:1,abortConnect=false");
+    }
+
+    private static ServiceProvider TaoDichVuCoMoiTruong(string moiTruong, string? chuoiKetNoi)
+    {
+        var cauHinh = new ConfigurationBuilder()
+            .AddInMemoryCollection(chuoiKetNoi is null ? [] : new Dictionary<string, string?>(StringComparer.Ordinal) { ["ConnectionStrings:valkey"] = chuoiKetNoi })
+            .Build();
+        var dichVu = new ServiceCollection();
+        _ = dichVu.AddLogging();
+        _ = dichVu.AddSingleton<IHostEnvironment>(new MoiTruongGia(moiTruong));
         _ = dichVu.AddFoundationCaching(cauHinh);
         return dichVu.BuildServiceProvider();
     }

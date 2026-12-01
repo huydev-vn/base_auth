@@ -132,4 +132,47 @@ public sealed class MaskingDestructuringPolicyTests
     {
         MaskingDestructuringPolicy.LaTenBiMat(ten).ShouldBe(biMat);
     }
+
+    [Theory]
+    [InlineData("Id")]
+    [InlineData("Path")]
+    [InlineData("StatusCode")]
+    [InlineData("CorrelationId")]
+    [InlineData("DiaChiIp")]
+    [InlineData("ThoiGianXuLyMs")]
+    public void LaTenBiMat_KhiTenThuocTinhThongThuong_KhongChe(string ten)
+    {
+        MaskingDestructuringPolicy.LaTenBiMat(ten).ShouldBeFalse();
+    }
+
+    // Dac tinh hien hanh (NK-13 co che 2 khop chuoi con, khong phan biet hoa thuong): ten hop le chua tu khoa bi che thua. Quy tac khop theo token PascalCase can CH-64, khong tu doi.
+    [Theory]
+    [InlineData("CancellationToken")]
+    [InlineData("Hashtag")]
+    [InlineData("FootPrint")]
+    public void LaTenBiMat_KhiTenHopLeChuaTuKhoaBiMat_CheThuaTheoKhopChuoiCon(string ten)
+    {
+        MaskingDestructuringPolicy.LaTenBiMat(ten).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ThuocTinhBiMatEnricher_KhiThuocTinhDoLogContextDayVao_CheTenBiMatVaGiuTenThuong()
+    {
+        var sink = new SinkBoNho();
+        using var logger = new LoggerConfiguration()
+            .Enrich.FromLogContext()
+            .Enrich.With<ThuocTinhBiMatEnricher>()
+            .WriteTo.Sink(sink)
+            .CreateLogger();
+
+        using (Serilog.Context.LogContext.PushProperty("Authorization", "Bearer gia-tri-canh-gac"))
+        using (Serilog.Context.LogContext.PushProperty("Path", "/api/x"))
+        {
+            logger.Information("thu");
+        }
+
+        var ban = sink.DanhSach.ShouldHaveSingleItem();
+        ((ScalarValue)ban.Properties["Authorization"]).Value.ShouldBe(MaskingDestructuringPolicy.GiaTriBiMat);
+        ((ScalarValue)ban.Properties["Path"]).Value.ShouldBe("/api/x");
+    }
 }

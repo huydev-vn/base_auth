@@ -28,6 +28,11 @@ public sealed class TaiLieuMoiTruongHostTests(PostgreSqlFixture postgres)
             _ = builder.UseEnvironment(moiTruong);
             _ = builder.UseSetting("ConnectionStrings:baseauth-db", chuoiKetNoi);
             _ = builder.UseSetting("Foundation:KetNoiCsdl:ChoPhepHaYeuCauTls", "true");
+            if (!string.Equals(moiTruong, Environments.Development, StringComparison.Ordinal))
+            {
+                // HybridCache ngoai Development bat buoc ConnectionStrings:valkey (BM-CHUNG-03); test nay khong dung L2 nen dat dia chi khong ket noi.
+                _ = builder.UseSetting("ConnectionStrings:valkey", "127.0.0.1:1,connectTimeout=500,abortConnect=false");
+            }
             _ = builder.ConfigureTestServices(dichVu => dichVu.AddModuleDbContext<TestDbContext>(new ModuleThu()));
         });
 

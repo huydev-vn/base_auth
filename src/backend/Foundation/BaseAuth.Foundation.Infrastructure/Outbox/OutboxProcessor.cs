@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using BaseAuth.Foundation.Application.Messaging;
@@ -25,6 +26,7 @@ public sealed class OutboxProcessor(
     IEnumerable<ModuleDbContextRegistration> danhSachModule,
     IOptions<OutboxOptions> tuyChon,
     TimeProvider thoiGian,
+    OutboxTelemetry telemetry,
     ILogger<OutboxProcessor> logger)
 {
     private static readonly JsonSerializerOptions TuyChonJson = new(JsonSerializerDefaults.Web);
@@ -114,6 +116,7 @@ public sealed class OutboxProcessor(
 
     private async Task XuLyBanGhiAsync(ModuleDbContextRegistration module, OutboxEntry banGhi, Guid maLanThue, CancellationToken cancellationToken)
     {
+        using var hoatDong = OutboxTelemetry.BatDauXuLy(module.Module.Ten, banGhi.TenKieu, banGhi.Id);
         var kieuEvent = registry.TimKieu(banGhi.TenKieu);
         string? loi;
         if (kieuEvent is null)
@@ -127,7 +130,16 @@ public sealed class OutboxProcessor(
             loi = await GoiMoiHandlerAsync(module, banGhi, kieuEvent, cancellationToken).ConfigureAwait(false);
         }
 
-        await GhiKetQuaAsync(module, banGhi, maLanThue, loi, cancellationToken).ConfigureAwait(false);
+        var daGhi = await GhiKetQuaAsync(module, banGhi, maLanThue, loi, cancellationToken).ConfigureAwait(false);
+        if (loi is not null)
+        {
+            _ = hoatDong?.SetStatus(ActivityStatusCode.Error, loi);
+            telemetry.GhiThatBai(module.Module.Ten, banGhi.TenKieu);
+        }
+        else if (daGhi)
+        {
+            telemetry.GhiDaPhat(module.Module.Ten, banGhi.TenKieu);
+        }
     }
 
     private async Task<string?> GoiMoiHandlerAsync(ModuleDbContextRegistration module, OutboxEntry banGhi, Type kieuEvent, CancellationToken cancellationToken)
@@ -211,7 +223,7 @@ public sealed class OutboxProcessor(
         }
     }
 
-    private async Task GhiKetQuaAsync(ModuleDbContextRegistration module, OutboxEntry banGhi, Guid maLanThue, string? loi, CancellationToken cancellationToken)
+    private async Task<bool> GhiKetQuaAsync(ModuleDbContextRegistration module, OutboxEntry banGhi, Guid maLanThue, string? loi, CancellationToken cancellationToken)
     {
         var cauHinh = tuyChon.Value;
         using var scope = scopeFactory.CreateScope();
@@ -254,5 +266,7 @@ public sealed class OutboxProcessor(
         {
             OutboxLog.MatLanThue(logger, module.Module.Ten, banGhi.Id);
         }
+
+        return soDong > 0;
     }
 }

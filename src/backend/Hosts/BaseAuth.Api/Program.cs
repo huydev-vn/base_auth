@@ -1,5 +1,6 @@
 using BaseAuth.Api;
 using BaseAuth.Foundation.Api;
+using BaseAuth.Foundation.Api.Logging;
 using BaseAuth.Foundation.Api.OpenApi;
 using BaseAuth.Foundation.Api.Versioning;
 using BaseAuth.Foundation.Application.Pipeline;
@@ -16,6 +17,9 @@ if (args.Length == 2 && string.Equals(args[0], MaLoiQuyenHanGiaTriExporter.LenhX
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+
+// NK-11: Serilog la provider log duy nhat (JSON ra console, enricher ma tuong quan/chu the, che gia tri bi mat); muc log theo section Serilog cua appsettings.
+builder.AddFoundationSerilog();
 
 // KTB-HOST-01: pipeline HTTP dung chung (Foundation.Api): Options, JSON, ProblemDetails, exception handler, phien ban API, OpenAPI, rate limiting, timeout, ngu canh request HTTP.
 builder.AddFoundation();

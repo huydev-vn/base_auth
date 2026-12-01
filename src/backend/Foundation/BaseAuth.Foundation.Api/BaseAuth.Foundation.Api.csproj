@@ -4,7 +4,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!-- KTB-BB-01: Foundation.Api = thanh phan HTTP dung chung. Goi: Microsoft.AspNetCore.App, Asp.Versioning.Http, Microsoft.AspNetCore.OpenApi; Scalar.AspNetCore la giao dien /scalar (API-20, thu-vien.md 2.1); Serilog (loi) cho destructuring che du lieu ca nhan/bi mat (NK-13, GD2-BB-05). Khong EF Core: goi nay di vao image bff (KTB-BFF-01, KTB-AT-27). -->
+  <!-- KTB-BB-01: Foundation.Api = thanh phan HTTP dung chung. Goi: Microsoft.AspNetCore.App, Asp.Versioning.Http, Microsoft.AspNetCore.OpenApi; Scalar.AspNetCore la giao dien /scalar (API-20, thu-vien.md 2.1); Serilog, Serilog.AspNetCore, Serilog.Formatting.Compact, Serilog.Sinks.OpenTelemetry cho cau hinh log JSON, enricher va destructuring che du lieu ca nhan/bi mat (NK-11, NK-13, GD2-BB-05, GD2-BB-06). Khong EF Core: goi nay di vao image bff (KTB-BFF-01, KTB-AT-27). -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
@@ -14,6 +14,9 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Scalar.AspNetCore" />
     <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Formatting.Compact" />
+    <PackageReference Include="Serilog.Sinks.OpenTelemetry" />
   </ItemGroup>
 
   <ItemGroup>

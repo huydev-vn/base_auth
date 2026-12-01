@@ -6,6 +6,7 @@ using BaseAuth.Foundation.Application.Messaging;
 using BaseAuth.Foundation.Contracts;
 using BaseAuth.Foundation.Domain.Entities;
 using BaseAuth.Foundation.Infrastructure.Auditing;
+using BaseAuth.Foundation.Infrastructure.Caching;
 using BaseAuth.Foundation.Infrastructure.Authorization;
 using BaseAuth.Foundation.Infrastructure.Encryption;
 using BaseAuth.Foundation.Infrastructure.Health;
@@ -74,7 +75,10 @@ public static class FoundationInfrastructureExtensions
         services.TryAddSingleton<IntegrationEventRegistry>();
         _ = services.AddIntegrationEvent<BanGhiKiemToanDaTaoIntegrationEvent>();
         _ = services.AddIntegrationEvent<SuKienAnNinhDaTaoIntegrationEvent>();
+        _ = services.AddMetrics();
+        services.TryAddSingleton<OutboxTelemetry>();
         services.TryAddSingleton<OutboxProcessor>();
+        _ = services.AddFoundationCaching(cauHinh);
 
         services.TryAddScoped<ChuTheHienTaiScope>();
         _ = services.AddHttpContextAccessor();

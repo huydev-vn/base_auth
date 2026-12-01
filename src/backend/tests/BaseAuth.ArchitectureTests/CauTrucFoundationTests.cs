@@ -28,7 +28,7 @@ public sealed partial class CauTrucFoundationTests
         ["Domain"] = ["Entities", "Auditing", "Results", "Security"],
         ["Contracts"] = [],
         ["Application"] = ["Idempotency", "Pipeline", "Querying", "Authorization", "Messaging", "Security", "Concurrency", "Mapping"],
-        ["Infrastructure"] = ["Outbox", "Inbox", "Idempotency", "Persistence", "Migrations", "Auditing", "Health", "Messaging", "Export", "Encryption", "Authorization"],
+        ["Infrastructure"] = ["Outbox", "Inbox", "Idempotency", "Persistence", "Migrations", "Auditing", "Health", "Messaging", "Export", "Encryption", "Authorization", "Caching"],
         ["Api"] = ["Idempotency", "Concurrency", "Errors", "RateLimiting", "Security", "Versioning", "OpenApi", "Http", "Serialization", "Authorization", "Logging"],
     };
 

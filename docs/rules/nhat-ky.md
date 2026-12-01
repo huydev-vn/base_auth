@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã tài liệu | RULE-NHAT-KY |
-| Phiên bản | 1.3 |
+| Phiên bản | 1.4 |
 | Trạng thái | Dự thảo — chờ chủ dự án duyệt |
 | Áp dụng cho | Nhật ký an ninh, kiểm toán, ứng dụng (log, trace, metric) của host `Api`, `Bff`, mọi module và dự án tạo từ template base_auth |
 | Dẫn chiếu | [`tu-dien-thuat-ngu.md`](./tu-dien-thuat-ngu.md) 3.5; [`dat-ten.md`](./dat-ten.md) DT-DB-05, DT-KHAC-09, bảng 6.3 "Logging"; [`csdl.md`](./csdl.md) CSDL-03, 06, 09, 11, 16..19, 26, 27; [`api.md`](./api.md) API-12, 17, 18, 19; [`kien-truc-backend.md`](./kien-truc-backend.md) KTB-GT-02, KTB-GT-08, KTB-OB-01..04, KTB-HOST-02, KTB-BFF-03; ADR-0010, ADR-0020; [`../tuan-thu/ma-tran-cap-do-3.md`](../tuan-thu/ma-tran-cap-do-3.md) 5.1, 5.5, 5.7, `CD3-UD-12/13/14`, `CD3-QL-21/23`, `CD3-TK-11`, `CD3-DL-01`, `CD3-TC-25` |
@@ -199,7 +199,7 @@ Cột bỏ qua (thay đổi chỉ gồm các cột này không sinh bản ghi; k
 - **Khóa JSON** = tên thuộc tính C# camelCase (`ten`, `laVaiTroHeThong`, `daXoa`); Id kiểu mạnh ghi `Guid`.
 - **JSON chuẩn hóa** (cũng cho chi tiết sự kiện an ninh): một đối tượng; khóa sắp xếp ordinal theo byte tăng dần; không khoảng trắng thừa; UTF-8; `JavaScriptEncoder.UnsafeRelaxedJsonEscaping`; nội dung không bao giờ chèn vào HTML ngoài escape của Angular. Giá trị: chuỗi; số `CultureInfo.InvariantCulture`; `true`/`false`; `null`; `DateTimeOffset` `yyyy-MM-ddTHH:mm:ss.ffffffZ` (API-19); `DateOnly` `yyyy-MM-dd`; enum bằng tên; `Guid` chữ thường có gạch nối. Chuỗi JSON tạo **một lần ở module phát**, lưu nguyên byte (CSDL-19); không ai phân tích rồi tuần tự hóa lại.
 - **Che dữ liệu cá nhân:** thuộc tính dữ liệu cá nhân (CSDL-16) ghi dạng đã che theo quy tắc `Masking`; quy tắc "không che" ghi đầy đủ. Thuộc tính `FieldEncryption` (CSDL-17) ghi bản rõ **đã che**, không bao giờ bản mã hay bản rõ đầy đủ. Che ở module phát **trước** khi vào outbox: outbox, inbox, hai bảng, log không chứa dữ liệu chưa che (KTB-GT-06).
-- **Loại bí mật:** thuộc tính bí mật (CSDL-18: mật khẩu, băm mật khẩu, `Hash` API key, client secret, khóa TOTP, recovery code, token, khóa) **không xuất hiện** (bỏ hẳn khóa, không ghi ký tự che), kể cả là thuộc tính command. Nhận diện bằng thuộc tính đánh dấu bí mật của Foundation (tên chờ cùng `GD2-BB-05`) và danh sách tên NK-13.
+- **Loại bí mật:** thuộc tính bí mật (CSDL-18: mật khẩu, băm mật khẩu, `Hash` API key, client secret, khóa TOTP, recovery code, token, khóa) **không xuất hiện** (bỏ hẳn khóa, không ghi ký tự che), kể cả là thuộc tính command. Nhận diện bằng attribute đánh dấu bí mật `BiMatAttribute` của `Foundation.Domain` (hoặc `UseBiMat` ở cấu hình model; `GD2-BB-05`, CH-55) và danh sách tên NK-13.
 - Không cắt bớt giá trị (độ dài đã giới hạn bởi CSDL-11, API-18).
 - ❌ `{"email":"an.nguyen@vidu.vn"}` (chưa che); ❌ `{"matKhau":"***"}` (phải bỏ khóa); ❌ ghi toàn entity khi chỉ một thuộc tính đổi.
 
@@ -257,7 +257,7 @@ Cột bỏ qua (thay đổi chỉ gồm các cột này không sinh bản ghi; k
 
 Cơ chế bắt buộc (đủ cả ba):
 1. **Không đưa vào từ đầu:** log request không thân/query/header (NK-11); kiểm toán bỏ khóa bí mật (NK-08); chi tiết sự kiện là tập khóa đóng (NK-04).
-2. **Destructuring Serilog** (Foundation, `GD2-BB-05`, `GD2-BB-06`): đối tượng ghi bằng `{@…}` có thuộc tính đánh dấu dữ liệu cá nhân → che; đánh dấu bí mật hoặc tên (không phân biệt hoa thường) chứa `password`, `matkhau`, `secret`, `token`, `apikey`, `authorization`, `cookie`, `recoverycode`, `otp`, `totp`, `csrf` → giá trị `***`. Chỉ là lưới an toàn; quy tắc vẫn là chỉ ghi Id, không ghi cả DTO.
+2. **Destructuring Serilog** (Foundation, `GD2-BB-05`, `GD2-BB-06`): đối tượng ghi bằng `{@…}` có thuộc tính đánh dấu dữ liệu cá nhân → che; đánh dấu bí mật (`BiMatAttribute`) hoặc thuộc tính `DuLieuCaNhanNhayCam` hoặc tên (không phân biệt hoa thường) chứa `password`, `matkhau`, `secret`, `token`, `apikey`, `authorization`, `cookie`, `recoverycode`, `otp`, `totp`, `csrf` → giá trị `***`. Chỉ là lưới an toàn; quy tắc vẫn là chỉ ghi Id, không ghi cả DTO.
 3. **Chống chèn log:** giá trị người dùng chỉ vào log dạng thuộc tính của template hằng (CA2254), không nối vào thông điệp; formatter JSON thoát xuống dòng và ký tự điều khiển. `X-Correlation-Id` không hợp lệ không ghi (API-17 m.2).
 
 *Kiểm chứng:* integration test "giá trị canh gác" (chung CSDL-18): chạy đăng nhập (đúng, sai mật khẩu, tài khoản không tồn tại với tên canh gác), đăng ký TOTP, tạo lại recovery code, tạo API key, quên/đặt lại mật khẩu, đổi email, gọi API với `Authorization`, cookie, `X-CSRF-TOKEN` mang giá trị canh gác; tìm trong stdout Api và Bff, span/log exporter trong bộ nhớ, mọi dòng hai bảng, mọi dòng outbox/inbox → không có; unit test destructuring với `MatKhauMoi`, `ClientSecret`, `Email` → hai giá trị đầu `***`, email đã che.
@@ -494,3 +494,4 @@ Tài liệu không tự đặt các tên dưới đây; agent quản lý chuyể
 | 1.1 | 2026-11-29 | Sửa theo review đối kháng, đồng bộ ADR-0020: chuỗi dưới khóa tư vấn, trigger chỉ kiểm; cột phiên bản; vector; ba trigger; điểm neo; NK-04b; giới hạn `TuChoiTruyCap`; thông lượng | Chờ chủ dự án duyệt |
 | 1.2 | 2026-11-29 | Rút gọn: bỏ văn xuôi lý do, bảng đánh giá phương án (dẫn ADR-0020) | Chờ chủ dự án duyệt |
 | 1.3 | 2026-11-29 | Rút gọn lần 2: bỏ ví dụ trùng, diễn đạt gọn; giữ nguyên mã luật, ngưỡng, tiêu chí kiểm chứng | Chờ chủ dự án duyệt |
+| 1.4 | 2026-12-01 | NK-08, NK-13 cơ chế 2: tên attribute đánh dấu bí mật `BiMatAttribute` (`Foundation.Domain`); destructuring ghi `***` cho thuộc tính `DuLieuCaNhanNhayCam` (khớp dòng "Dữ liệu cá nhân" bảng NK-13) (`GD2-BB-05`, CH-55) | Chờ agent quản lý duyệt |

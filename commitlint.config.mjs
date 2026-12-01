@@ -11,7 +11,7 @@ const SCOPE_MODULE = [
   'tac-vu-nen',
 ];
 const SCOPE_KY_THUAT = [
-  'building-blocks',
+  'foundation',
   'api',
   'bff',
   'frontend',

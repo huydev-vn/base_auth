@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Routing;
 
-namespace BaseAuth.Api.IntegrationTests.Versioning;
+namespace BaseAuth.Api.IntegrationTests.Routing;
 
 /// <summary>
 /// Mot route (mot phuong thuc HTTP) cua <see cref="EndpointDataSource"/>, tach cac metadata can cho luat DT-API-01, DT-API-07, DT-API-09, DT-QH-04: mau route, ten endpoint (<c>WithName</c>),

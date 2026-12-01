@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace BaseAuth.Api.IntegrationTests.Configuration;
 
 /// <summary>
-/// Luat ten khoa cau hinh <c>appsettings*.json</c> (DT-KHAC-06, DT-KHAC-07): khoa cap 1 chi <c>Modules</c>, <c>Foundation</c> va tap giu Anh (host Bff them <c>Bff</c>); <c>Modules:&lt;TenModule&gt;</c> thuoc M;
+/// Luat ten khoa cau hinh <c>appsettings*.json</c> (DT-KHAC-06, DT-KHAC-07): khoa cap 1 chi <c>Modules</c>, <c>Foundation</c> va tap giu Anh (khong co khoa cap 1 rieng cho host Bff: DT-KHAC-06 chua quy dinh section Bff, CH-70); <c>Modules:&lt;TenModule&gt;</c> thuoc M;
 /// <c>Foundation:&lt;TenOptions bo Options&gt;</c> co kieu <c>&lt;Ten&gt;Options</c>; khoa <c>ConnectionStrings</c> thuoc ten tai nguyen kebab; khoa <c>FeatureManagement</c> la <c>&lt;Module&gt;.&lt;TenTinhNang&gt;</c>.
 /// </summary>
 internal static partial class LuatCauHinh
@@ -15,7 +15,7 @@ internal static partial class LuatCauHinh
     };
 
     /// <summary>Ten tai nguyen Aspire/chuoi ket noi (DT-KHAC-06): <c>postgres</c>, <c>&lt;maduan&gt;-db</c>, <c>valkey</c>, <c>mailpit</c>, <c>clamav</c>, <c>kho-doi-tuong</c>.</summary>
-    private static readonly HashSet<string> TenTaiNguyen = new(StringComparer.Ordinal) { "postgres", "baseauth-db", "valkey", "mailpit", "clamav", "kho-doi-tuong" };
+    private static readonly HashSet<string> TenTaiNguyen = new(StringComparer.Ordinal) { "postgres", $"{Security.LuatCookie.MaDuAn}-db", "valkey", "mailpit", "clamav", "kho-doi-tuong" };
 
     [GeneratedRegex(@"^[A-Z][A-Za-z0-9]*$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex Pascal();
@@ -24,7 +24,7 @@ internal static partial class LuatCauHinh
     private static partial Regex HaiDoanPascal();
 
     /// <summary>Kiem noi dung mot tep <c>appsettings*.json</c>; <paramref name="tapTenOptionsFoundation"/> la tap ten Options trong Foundation (<c>SecurityHeaders</c> khi co <c>SecurityHeadersOptions</c>).</summary>
-    public static IReadOnlyList<string> KiemTra(string noiDungJson, string tenTep, bool laHostBff, IReadOnlySet<string> tapModule, IReadOnlySet<string> tapTenOptionsFoundation)
+    public static IReadOnlyList<string> KiemTra(string noiDungJson, string tenTep, IReadOnlySet<string> tapModule, IReadOnlySet<string> tapTenOptionsFoundation)
     {
         ArgumentNullException.ThrowIfNull(noiDungJson);
 
@@ -45,8 +45,6 @@ internal static partial class LuatCauHinh
                 case "Foundation":
                     loi.AddRange(KiemTraFoundation(tenTep, cap1.Value, tapTenOptionsFoundation));
                     break;
-                case "Bff" when laHostBff:
-                    break;
                 case "ConnectionStrings":
                     loi.AddRange(KiemTraTenCon(tenTep, cap1));
                     break;
@@ -59,7 +57,7 @@ internal static partial class LuatCauHinh
                 default:
                     if (!KhoaCap1GiuAnh.Contains(cap1.Name))
                     {
-                        loi.Add($"DT-KHAC-06: {tenTep}: khoa cap 1 {cap1.Name} khong thuoc Modules, Foundation{(laHostBff ? ", Bff" : string.Empty)} hoac tap giu Anh ({string.Join(", ", KhoaCap1GiuAnh.Order(StringComparer.Ordinal))}).");
+                        loi.Add($"DT-KHAC-06: {tenTep}: khoa cap 1 {cap1.Name} khong thuoc Modules, Foundation hoac tap giu Anh ({string.Join(", ", KhoaCap1GiuAnh.Order(StringComparer.Ordinal))}).");
                     }
 
                     break;
@@ -128,7 +126,7 @@ internal static partial class LuatCauHinh
 
         foreach (var con in cha.Value.EnumerateObject().Where(c => !TenTaiNguyen.Contains(c.Name)))
         {
-            yield return $"DT-KHAC-06: {tenTep}: ConnectionStrings:{con.Name} phai la ten tai nguyen kebab Anh (postgres, baseauth-db, valkey, mailpit, clamav, kho-doi-tuong).";
+            yield return $"DT-KHAC-06: {tenTep}: ConnectionStrings:{con.Name} phai la ten tai nguyen kebab Anh (postgres, {Security.LuatCookie.MaDuAn}-db, valkey, mailpit, clamav, kho-doi-tuong).";
         }
     }
 

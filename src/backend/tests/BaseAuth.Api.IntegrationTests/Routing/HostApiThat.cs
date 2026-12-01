@@ -1,12 +1,13 @@
 using System.Net;
 using System.Text.Json;
-using BaseAuth.Api.IntegrationTests.Versioning;
+using BaseAuth.Api.IntegrationTests.Routing;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 
-namespace BaseAuth.Api.IntegrationTests;
+namespace BaseAuth.Api.IntegrationTests.Routing;
 
 /// <summary>
 /// Lay <see cref="EndpointDataSource"/> va <c>/openapi/v1.json</c> tu host Api that (<c>Program.cs</c>, moi truong Development cua <c>WebApplicationFactory</c>; khong can PostgreSQL: giong <c>Ready_KhiChuaCauHinh...</c>)
@@ -14,10 +15,33 @@ namespace BaseAuth.Api.IntegrationTests;
 /// </summary>
 internal static class HostApiThat
 {
-    /// <summary>Moi route cua host Api that.</summary>
+    /// <summary>Moi route cua host Api that o moi truong Development (mac dinh cua <c>WebApplicationFactory</c>).</summary>
     public static IReadOnlyList<RouteThu> LietKeRoute()
     {
         using var nhaMay = new WebApplicationFactory<ApiEntryPoint>();
+        return RouteThu.LietKe(nhaMay.Services.GetRequiredService<EndpointDataSource>());
+    }
+
+    /// <summary>
+    /// Host Api that (<c>Program.cs</c>) o moi truong <paramref name="moiTruong"/> voi cau hinh toi thieu cho Production (chuoi ket noi PostgreSQL verify-full va Valkey gia, khong ket noi thuc: /health/ready khong duoc goi,
+    /// migration khong chay o Production nen khong can CSDL). Dung de chung minh <c>/scalar</c> va <c>/openapi/*</c> khong duoc map ngoai Development (DT-API-07, API-20, BM-HDR-02).
+    /// </summary>
+    public static WebApplicationFactory<ApiEntryPoint> TaoNhaMayMoiTruong(string moiTruong)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(moiTruong);
+
+        return new WebApplicationFactory<ApiEntryPoint>().WithWebHostBuilder(builder =>
+        {
+            _ = builder.UseEnvironment(moiTruong);
+            _ = builder.UseSetting("ConnectionStrings:baseauth-db", "Host=127.0.0.1;Port=1;Database=khong_ket_noi;Username=khong;Password=khong;SSL Mode=VerifyFull");
+            _ = builder.UseSetting("ConnectionStrings:valkey", "127.0.0.1:1,connectTimeout=500,abortConnect=false");
+        });
+    }
+
+    /// <summary>Moi route cua host Api that o moi truong <paramref name="moiTruong"/> (xem <see cref="TaoNhaMayMoiTruong"/>).</summary>
+    public static IReadOnlyList<RouteThu> LietKeRoute(string moiTruong)
+    {
+        using var nhaMay = TaoNhaMayMoiTruong(moiTruong);
         return RouteThu.LietKe(nhaMay.Services.GetRequiredService<EndpointDataSource>());
     }
 

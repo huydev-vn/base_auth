@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using BaseAuth.Api.IntegrationTests.Versioning;
+using BaseAuth.Api.IntegrationTests.Routing;
 
 namespace BaseAuth.Api.IntegrationTests.Authorization;
 

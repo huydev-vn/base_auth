@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace BaseAuth.Api.IntegrationTests.Versioning;
+namespace BaseAuth.Api.IntegrationTests.Routing;
 
 /// <summary>
 /// Luat dat ten endpoint tren <see cref="RouteThu"/> (DT-API-09 phia ma: <c>WithName</c> = ten slice, dung mot tag la ten module Pascal, metadata module khop duong dan; KTB-AT-26: moi <c>&lt;S&gt;Endpoint</c>

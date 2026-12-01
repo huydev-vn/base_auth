@@ -1,4 +1,4 @@
-using BaseAuth.Api.IntegrationTests.Versioning;
+using BaseAuth.Api.IntegrationTests.Routing;
 using Shouldly;
 using Xunit;
 

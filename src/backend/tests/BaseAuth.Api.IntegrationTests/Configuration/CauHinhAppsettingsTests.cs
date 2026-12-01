@@ -1,4 +1,5 @@
 using BaseAuth.ArchitectureTests;
+using BaseAuth.Api.IntegrationTests.Routing;
 using Shouldly;
 using Xunit;
 
@@ -14,7 +15,7 @@ public sealed class CauHinhAppsettingsTests
 
     private static readonly IReadOnlySet<string> TapSection = SectionFoundation.TapTenSectionFoundation();
 
-    private static List<string> Kiem(string json, bool laBff = false) => [.. LuatCauHinh.KiemTra(json, "mau.json", laBff, TapModule, TapSection)];
+    private static List<string> Kiem(string json) => [.. LuatCauHinh.KiemTra(json, "mau.json", TapModule, TapSection)];
 
     [Fact]
     public void Appsettings_KhiDungKhoaCap1VaSectionDaKhaiBao_KhongViPham()
@@ -24,28 +25,20 @@ public sealed class CauHinhAppsettingsTests
               "Serilog": { "MinimumLevel": { "Default": "Information" } },
               "AllowedHosts": "*",
               "Kestrel": { "Limits": { "MaxRequestBodySize": 1048576 } },
-              "ConnectionStrings": { "baseauth-db": "x", "valkey": "y", "kho-doi-tuong": "z" },
+              "ConnectionStrings": { "{maduan}-db": "x", "valkey": "y", "kho-doi-tuong": "z" },
               "FeatureManagement": { "DinhDanh.Passkey": true, "DinhDanh.DangNhapLdap": false },
               "Modules": { "ThongBao": { "Smtp": { "Host": "mailpit" } } },
               "Foundation": { "SecurityHeaders": { "BatHsts": false }, "Outbox": { } }
             }
             """;
 
-        Kiem(json).ShouldBeEmpty();
-    }
-
-    [Fact]
-    public void Appsettings_KhiHostBffCoKhoaBff_KhongViPhamNhungHostApiThiBat()
-    {
-        const string json = """{ "Bff": { "Oidc": { } } }""";
-
-        Kiem(json, laBff: true).ShouldBeEmpty();
-        Kiem(json).ShouldHaveSingleItem().ShouldContain("khoa cap 1 Bff");
+        Kiem(json.Replace("{maduan}", Security.LuatCookie.MaDuAn, StringComparison.Ordinal)).ShouldBeEmpty();
     }
 
     [Theory]
     [InlineData("""{ "ReverseProxy": { } }""", "khong dung section ReverseProxy")]
     [InlineData("""{ "OidcClient": { } }""", "khoa cap 1 OidcClient")]
+    [InlineData("""{ "Bff": { "Oidc": { } } }""", "khoa cap 1 Bff")]
     [InlineData("""{ "foundation": { } }""", "khoa cap 1 foundation")]
     [InlineData("""{ "Modules": { "KiemThu": { "Smtp": { } } } }""", "Modules:KiemThu: ten module khong thuoc tap M")]
     [InlineData("""{ "Modules": { "thongBao": { } } }""", "Modules:thongBao: ten module khong thuoc tap M")]
@@ -77,8 +70,7 @@ public sealed class CauHinhAppsettingsTests
         var loi = new List<string>();
         foreach (var t in tep)
         {
-            var laBff = t.Contains($"{Path.DirectorySeparatorChar}BaseAuth.Bff{Path.DirectorySeparatorChar}", StringComparison.Ordinal);
-            loi.AddRange(LuatCauHinh.KiemTra(File.ReadAllText(t), Path.GetRelativePath(ThuMucRepo.Goc, t), laBff, TapModule, TapSection));
+            loi.AddRange(LuatCauHinh.KiemTra(File.ReadAllText(t), Path.GetRelativePath(ThuMucRepo.Goc, t), TapModule, TapSection));
         }
 
         loi.ShouldBeEmpty();

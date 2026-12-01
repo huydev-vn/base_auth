@@ -1,4 +1,4 @@
-namespace BaseAuth.Api.IntegrationTests.Versioning;
+namespace BaseAuth.Api.IntegrationTests.Routing;
 
 /// <summary>Dang cua phan con lai sau <c>/api/v{major}/{module}[/cua-toi]</c> (DT-API-01 dang 1 -> 7).</summary>
 internal enum DangRoute

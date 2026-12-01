@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using BaseAuth.Api.IntegrationTests.Versioning;
+using BaseAuth.Api.IntegrationTests.Routing;
 using BaseAuth.Foundation.Api.Http;
 
 namespace BaseAuth.Api.IntegrationTests.OpenApi;
@@ -22,11 +22,15 @@ internal static partial class LuatOpenApi
 
     private static readonly string[] ThuocTinhCamTrenCuaToi = ["taiKhoanId", "nguoiDungId", "chuTheId"];
 
-    /// <summary>Ten tham so query ky thuat sai (DT-API-04: chi <c>page</c>, <c>pageSize</c>, <c>sort</c>, <c>q</c>); danh sach dong, them khi gap bien the moi.</summary>
+    /// <summary>Ten query ky thuat co dinh va khoang thoi gian/ngay (DT-API-04); moi ten khac phai ket thuc <c>Id</c> hoac la ten thuoc tinh Viet theo tu dien (<see cref="TuDienUrl.TuVung"/>).</summary>
+    private static readonly HashSet<string> TenQueryChoPhep = new(StringComparer.Ordinal) { "page", "pageSize", "sort", "q", "tuThoiDiem", "denThoiDiem", "tuNgay", "denNgay" };
+
+    /// <summary>Ten tham so query sai da biet (cam ro ca khi tu cua no nam trong tu dien, vi du <c>to</c> = <c>To</c>Chuc, <c>trang</c> = <c>trang</c>Thai); bo sung cho danh sach cho phep.</summary>
     private static readonly HashSet<string> TenQuerySai = new(StringComparer.Ordinal)
     {
         "trang", "soTrang", "kichThuoc", "kichThuocTrang", "soBanGhi", "sapXep", "tuKhoa", "timKiem",
         "pageNumber", "pageIndex", "pageNo", "limit", "offset", "size", "skip", "take", "orderBy", "sortBy", "search", "query", "keyword",
+        "pageNum", "perPage", "sortOrder", "filter", "from", "to", "searchText",
     };
 
     /// <summary>Tap <c>HttpHeaderNames</c> cua Foundation (hang so la nguon duy nhat cua ten header, DT-API-06) cung header chuan cua HTTP.</summary>
@@ -102,6 +106,15 @@ internal static partial class LuatOpenApi
         return loi;
     }
 
+    [GeneratedRegex(@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex ThoiDiemUtcHauToZ();
+
+    /// <summary>DT-API-08: gia tri thoi diem trong than JSON phai khop <c>^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$</c> (ISO 8601 UTC, hau to <c>Z</c>; <c>+07:00</c> hay thieu <c>Z</c> la sai).</summary>
+    public static IReadOnlyList<string> KiemTraThoiDiem(string tenTruong, string? giaTri) =>
+        giaTri is not null && ThoiDiemUtcHauToZ().IsMatch(giaTri)
+            ? []
+            : [$"DT-API-08: truong '{tenTruong}': thoi diem '{giaTri}' khong phai ISO 8601 UTC hau to Z."];
+
     /// <summary>DT-API-05 (thuoc tinh camelCase) va DT-API-08 (enum la chuoi ten thanh vien) tren <c>components.schemas</c>.</summary>
     public static IReadOnlyList<string> KiemTraThanhPhan(JsonElement taiLieu)
     {
@@ -151,6 +164,11 @@ internal static partial class LuatOpenApi
                 if (!TenCamelCase().IsMatch(p.Name))
                 {
                     loi.Add($"DT-API-05: schema {vet}: thuoc tinh '{p.Name}' khong phai camelCase khong dau (JsonNamingPolicy.CamelCase).");
+                }
+
+                if (string.Equals(p.Name, "concurrencyToken", StringComparison.Ordinal))
+                {
+                    loi.Add($"API-14: schema {vet}: thuoc tinh 'concurrencyToken' khong duoc dung, token di qua ETag/If-Match.");
                 }
 
                 DuyetLuocDo($"{vet}.{p.Name}", p.Value, loi);
@@ -330,6 +348,12 @@ internal static partial class LuatOpenApi
         }
     }
 
+    /// <summary>Ten query hop le: nam trong tap co dinh, ket thuc <c>Id</c> (sau mot tu), hoac moi tu (tach camelCase) co trong tu dien (ten thuoc tinh Viet).</summary>
+    private static bool LaTenQueryHopLe(string ten) =>
+        TenQueryChoPhep.Contains(ten)
+        || (ten.Length > 2 && ten.EndsWith("Id", StringComparison.Ordinal))
+        || TuDienUrl.TachTu(ten) is { Count: > 0 } tu && tu.All(TuDienUrl.DaDoc.TuVung.Contains);
+
     private static IEnumerable<string> KiemTraThamSoQuery(string ten, JsonElement thaoTac)
     {
         if (!thaoTac.TryGetProperty("parameters", out var thamSo) || thamSo.ValueKind != JsonValueKind.Array)
@@ -344,9 +368,9 @@ internal static partial class LuatOpenApi
             {
                 yield return $"DT-API-04: {ten}: tham so query '{tenThamSo}' khong phai camelCase khong dau.";
             }
-            else if (TenQuerySai.Contains(tenThamSo))
+            else if (TenQuerySai.Contains(tenThamSo) || !LaTenQueryHopLe(tenThamSo))
             {
-                yield return $"DT-API-04: {ten}: tham so query '{tenThamSo}' sai ten ky thuat co dinh (page, pageSize, sort, q).";
+                yield return $"DT-API-04: {ten}: tham so query '{tenThamSo}' sai ten ky thuat co dinh (page, pageSize, sort, q), khong ket thuc Id va khong phai ten thuoc tinh Viet trong tu dien.";
             }
 
             var dinhDang = p.TryGetProperty("schema", out var luocDo) ? LayChuoi(luocDo, "format") : null;

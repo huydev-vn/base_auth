@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using BaseAuth.Api.IntegrationTests.Routing;
 using Shouldly;
 using Xunit;
 using static BaseAuth.Api.IntegrationTests.HttpThuTienIch;
@@ -14,9 +15,6 @@ namespace BaseAuth.Api.IntegrationTests.OpenApi;
 public sealed partial class OpenApiTests
 {
     private static readonly TuDienUrl TuDien = TuDienUrl.DaDoc;
-
-    [GeneratedRegex(@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
-    private static partial Regex ThoiDiemUtc();
 
     private static JsonElement TaiLieu(string duongDan, string phuongThuc, string? operationId, string tags = "[\"PhanQuyen\"]", string thamSo = "[]", string thanRequest = "null", string phanHoi = "{}", string thanhPhan = "{}")
     {
@@ -153,7 +151,7 @@ public sealed partial class OpenApiTests
         var thamSo = """
             [{"name":"page","in":"query","schema":{"type":"integer"}},{"name":"pageSize","in":"query","schema":{"type":"integer"}},
              {"name":"sort","in":"query","schema":{"type":"string"}},{"name":"q","in":"query","schema":{"type":"string"}},
-             {"name":"donViId","in":"query","schema":{"type":"string","format":"uuid"}},
+             {"name":"donViId","in":"query","schema":{"type":"string","format":"uuid"}},{"name":"trangThai","in":"query","schema":{"type":"string"}},
              {"name":"tuThoiDiem","in":"query","schema":{"type":"string","format":"date-time"}},{"name":"denThoiDiem","in":"query","schema":{"type":["null","string"],"format":"date-time"}},
              {"name":"tuNgay","in":"query","schema":{"type":"string","format":"date"}},{"name":"denNgay","in":"query","schema":{"type":"string","format":"date"}}]
             """;
@@ -166,6 +164,13 @@ public sealed partial class OpenApiTests
     [InlineData("DonViId", "string", "khong phai camelCase")]
     [InlineData("trang", "string", "sai ten ky thuat")]
     [InlineData("pageNumber", "string", "sai ten ky thuat")]
+    [InlineData("pageNum", "string", "sai ten ky thuat")]
+    [InlineData("perPage", "string", "sai ten ky thuat")]
+    [InlineData("sortOrder", "string", "sai ten ky thuat")]
+    [InlineData("filter", "string", "sai ten ky thuat")]
+    [InlineData("from", "string", "sai ten ky thuat")]
+    [InlineData("to", "string", "sai ten ky thuat")]
+    [InlineData("searchText", "string", "sai ten ky thuat")]
     [InlineData("kichThuocTrang", "string", "sai ten ky thuat")]
     [InlineData("tuThoiDiem", "none", "phai co dinh dang date-time")]
     [InlineData("denThoiDiem", "date", "phai co dinh dang date-time")]
@@ -209,8 +214,7 @@ public sealed partial class OpenApiTests
     public void ThanhPhan_KhiThuocTinhCamelCaseVaEnumLaChuoiTenThanhVien_KhongViPham()
     {
         var thanhPhan = """
-            {"schemas":{"VaiTroDto":{"type":"object","properties":{"id":{"type":"string"},"loaiChuThe":{"$ref":"#/components/schemas/LoaiChuThe"},"concurrencyToken":{"type":"string"},
-              "thoiDiemTao":{"type":"string","format":"date-time"},"phamVi":{"type":["null","string"],"enum":["ToanHeThong","DonVi",null]}}},
+            {"schemas":{"VaiTroDto":{"type":"object","properties":{"id":{"type":"string"},"loaiChuThe":{"$ref":"#/components/schemas/LoaiChuThe"},"thoiDiemTao":{"type":"string","format":"date-time"},"phamVi":{"type":["null","string"],"enum":["ToanHeThong","DonVi",null]}}},
               "LoaiChuThe":{"type":"string","enum":["NguoiDung","TaiKhoanDichVu","HeThong"]}}}
             """;
         var taiLieu = JsonDocument.Parse("{\"components\":" + thanhPhan + "}").RootElement;
@@ -223,6 +227,7 @@ public sealed partial class OpenApiTests
     [InlineData("""{"schemas":{"A":{"type":"object","properties":{"ma_vai_tro":{"type":"string"}}}}}""", "DT-API-05", "ma_vai_tro")]
     [InlineData("""{"schemas":{"A":{"type":"object","properties":{"con":{"type":"object","properties":{"Ten":{"type":"string"}}}}}}}""", "DT-API-05", "A.con")]
     [InlineData("""{"schemas":{"A":{"type":"object","properties":{"danhSach":{"type":"array","items":{"type":"object","properties":{"Ten":{"type":"string"}}}}}}}}""", "DT-API-05", "A.danhSach.items")]
+    [InlineData("""{"schemas":{"A":{"type":"object","properties":{"concurrencyToken":{"type":"string"}}}}}""", "API-14", "concurrencyToken")]
     [InlineData("""{"schemas":{"LoaiChuThe":{"type":"integer","enum":[1,2]}}}""", "DT-API-08", "phai la chuoi ten thanh vien")]
     [InlineData("""{"schemas":{"LoaiChuThe":{"type":"string","enum":["nguoi_dung","NguoiDung"]}}}""", "DT-API-08", "nguoi_dung")]
     public void ThanhPhan_KhiThuocTinhHoacEnumSai_BatDungQuyTac(string thanhPhan, string maLuat, string dauHieuTrongLoi)
@@ -233,6 +238,29 @@ public sealed partial class OpenApiTests
 
         string.Join('\n', loi).ShouldContain(maLuat);
         string.Join('\n', loi).ShouldContain(dauHieuTrongLoi);
+    }
+
+    [Theory]
+    [InlineData("2026-11-28T03:00:00Z")]
+    [InlineData("2026-11-28T03:00:00.123Z")]
+    [InlineData("2026-11-28T03:00:00.1234567Z")]
+    public void ThoiDiem_KhiIso8601UtcHauToZ_KhongViPham(string giaTri)
+    {
+        LuatOpenApi.KiemTraThoiDiem("thoiDiem", giaTri).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("2026-11-28T10:00:00+07:00")]
+    [InlineData("2026-11-28T03:00:00")]
+    [InlineData("2026-11-28T03:00:00z")]
+    [InlineData("2026-11-28 03:00:00Z")]
+    [InlineData("2026-11-28Z")]
+    [InlineData("28/11/2026")]
+    [InlineData("")]
+    [InlineData(null)]
+    public void ThoiDiem_KhiKhongPhaiIso8601UtcHauToZ_BatDtApi08(string? giaTri)
+    {
+        LuatOpenApi.KiemTraThoiDiem("thoiDiem", giaTri).ShouldHaveSingleItem().ShouldContain("DT-API-08");
     }
 
     [Fact]
@@ -276,7 +304,7 @@ public sealed partial class OpenApiTests
         using var json = await DocJsonAsync(phanHoi, ct).ConfigureAwait(true);
         json.RootElement.EnumerateObject().Select(p => p.Name).ShouldBe(["ten", "thoiDiem", "loai"], ignoreOrder: true);
         json.RootElement.GetProperty("loai").GetString().ShouldBe("Hai", "DT-API-08: enum la chuoi ten thanh vien, khong phai so.");
-        ThoiDiemUtc().IsMatch(json.RootElement.GetProperty("thoiDiem").GetString()!).ShouldBeTrue("DT-API-08: ISO 8601 UTC hau to Z.");
+        LuatOpenApi.KiemTraThoiDiem("thoiDiem", json.RootElement.GetProperty("thoiDiem").GetString()).ShouldBeEmpty("DT-API-08: ISO 8601 UTC hau to Z.");
         json.RootElement.GetProperty("thoiDiem").GetString().ShouldStartWith("2026-11-28T03:00:00");
     }
 }

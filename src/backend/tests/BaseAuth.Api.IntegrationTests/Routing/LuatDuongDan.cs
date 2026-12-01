@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using BaseAuth.Foundation.Api.Versioning;
 
-namespace BaseAuth.Api.IntegrationTests.Versioning;
+namespace BaseAuth.Api.IntegrationTests.Routing;
 
 /// <summary>
 /// Luat duong dan HTTP (DT-API-01, DT-API-03, DT-API-07) tren mau route (<c>RoutePattern.RawText</c>) hoac duong dan OpenAPI: khong phu thuoc host nen kiem duoc bang mau dung va mau vi pham.

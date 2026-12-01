@@ -4,7 +4,7 @@ using BaseAuth.ArchitectureTests;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.Api.IntegrationTests;
+namespace BaseAuth.Api.IntegrationTests.Routing;
 
 /// <summary>
 /// Bang nghiem thu <c>GD2-KT-02</c> (nhu <c>GD2-KT-01</c> cho quy tac HTTP): tung ma DT-API-01 -> 10, DT-QH-04, DT-KHAC-06, DT-KHAC-11, KTB-AT-26 -> ten test. Doi chieu bang reflection tren phuong thuc test that;

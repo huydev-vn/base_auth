@@ -1,7 +1,10 @@
+using System.Net;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.Api.IntegrationTests.Versioning;
+namespace BaseAuth.Api.IntegrationTests.Routing;
 
 /// <summary>
 /// Nghiem thu <c>GD2-KT-02</c> cho DT-API-01, DT-API-03, DT-API-07, DT-API-09 (phia ma), KTB-AT-26: duyet <see cref="Microsoft.AspNetCore.Routing.EndpointDataSource"/> cua host Api that va cua may chu thu;
@@ -114,6 +117,31 @@ public sealed class DuongDanEndpointTests
 
         loi.AddRange(LuatRouteHost.KiemTraTenDuyNhat(route.Where(r => r.LaApi)));
         loi.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task HostApiProduction_KhiDuyetEndpointDataSourceVaGoiScalarOpenApi_KhongMapVaTra404()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        // Doi chung Development: /scalar va /openapi co that, de test Production khong "xanh" vi duyet nham nguon.
+        var routeDev = HostApiThat.LietKeRoute("Development");
+        routeDev.ShouldContain(r => r.Mau.StartsWith("/scalar", StringComparison.Ordinal));
+        routeDev.ShouldContain(r => r.Mau.StartsWith("/openapi", StringComparison.Ordinal));
+
+        using var nhaMay = HostApiThat.TaoNhaMayMoiTruong("Production");
+        var route = RouteThu.LietKe(nhaMay.Services.GetRequiredService<EndpointDataSource>());
+        route.ShouldContain(r => string.Equals(r.Mau, "/health/live", StringComparison.Ordinal), "Phai duyet duoc host that (co /health/live).");
+        route.ShouldNotContain(r => r.Mau.StartsWith("/scalar", StringComparison.Ordinal) || r.Mau.StartsWith("/openapi", StringComparison.Ordinal));
+        route.Where(r => !r.LaApi).SelectMany(r => LuatDuongDan.KiemTraRouteNgoaiApi(r.Mau, TuDien, laDevelopment: false, coBff: false)).ShouldBeEmpty();
+        route.Where(r => r.LaApi).SelectMany(r => LuatDuongDan.KiemTraRouteApi(r.Mau, TuDien, out _)).ShouldBeEmpty();
+
+        using var client = nhaMay.CreateClient();
+        foreach (var duongDan in new[] { "/scalar", "/scalar/v1", "/openapi/v1.json" })
+        {
+            using var phanHoi = await client.GetAsync(new Uri(duongDan, UriKind.Relative), ct).ConfigureAwait(true);
+            phanHoi.StatusCode.ShouldBe(HttpStatusCode.NotFound, duongDan);
+        }
     }
 
     [Fact]

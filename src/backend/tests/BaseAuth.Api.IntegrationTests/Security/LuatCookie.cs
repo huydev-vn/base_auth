@@ -10,8 +10,11 @@ namespace BaseAuth.Api.IntegrationTests.Security;
 /// </summary>
 internal static partial class LuatCookie
 {
-    /// <summary>Tien to cua du an (<c>&lt;maduan&gt;</c> = <c>baseauth</c> cho base nay).</summary>
-    public const string MaDuAn = "baseauth";
+    /// <summary>
+    /// <c>&lt;maduan&gt;</c> (DT-NET-10): <c>&lt;TenDuAn&gt;</c> viet thuong, lay tu doan dau cua ten assembly test (<c>BaseAuth.Api.IntegrationTests</c> -> <c>baseauth</c>); du an sinh tu template
+    /// (<c>DuAnThu.Api.IntegrationTests</c>) tu duoc <c>duanthu</c>, khong phai sua tay. Tep nay cung duoc <c>BaseAuth.Bff.IntegrationTests</c> lien ket nen khong dua vao kieu cua host.
+    /// </summary>
+    public static string MaDuAn { get; } = LayMaDuAn();
 
     private const int KichThuocToiDaByte = 4096;
 
@@ -22,6 +25,13 @@ internal static partial class LuatCookie
     };
 
     private static readonly string[] TenCoHauTo = ["oidc-tuong-quan", "oidc-nonce"];
+
+    private static string LayMaDuAn()
+    {
+        var tenAssembly = typeof(LuatCookie).Assembly.GetName().Name ?? throw new InvalidOperationException("Assembly test khong co ten.");
+        var dauChamDau = tenAssembly.IndexOf('.', StringComparison.Ordinal);
+        return (dauChamDau > 0 ? tenAssembly[..dauChamDau] : tenAssembly).ToLowerInvariant();
+    }
 
     [GeneratedRegex(@"^__Host-[a-z0-9]+-[a-z0-9.-]+$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex MauTenCookie();

@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using BaseAuth.ArchitectureTests;
 
-namespace BaseAuth.Api.IntegrationTests.Versioning;
+namespace BaseAuth.Api.IntegrationTests.Routing;
 
 /// <summary>
 /// Du lieu cua module that trong ma ma luat HTTP can (KTB-AT-26, DT-QH-04): ten slice (<c>&lt;S&gt;Endpoint</c> trong <c>BaseAuth.Modules.*.Application</c>) va moi permission code (hang <c>*QuyenHan</c>).
@@ -46,6 +46,25 @@ internal static partial class SliceTrongMa
             .Where(ten => !DaNap(ten)),
     ];
 
+    /// <summary>
+    /// Ten project module (<c>Application</c>, <c>Contracts</c>) va <c>Foundation.*</c> trong <c>.slnx</c>; dung de nap tuong minh truoc khi quet (hang <c>const</c> bi inline nen assembly co the khong bao gio duoc CLR nap).
+    /// </summary>
+    private static IEnumerable<string> TenProjectCanQuet() =>
+        XDocument.Load(Path.Combine(ThuMucRepo.Backend, "BaseAuth.slnx")).Descendants("Project")
+            .Select(p => Path.GetFileNameWithoutExtension(p.Attribute("Path")!.Value))
+            .Where(ten => TenAssemblyApplication().IsMatch(ten) || TenAssemblyCoQuyenHan().IsMatch(ten));
+
+    /// <summary>Nap tuong minh moi assembly can quet, khong phu thuoc thu tu chay test hay viec CLR da nap hay chua; assembly khong nap duoc de <see cref="LayModuleChuaNap"/> bao.</summary>
+    private static readonly Lazy<bool> DaNapTuSlnx = new(() =>
+    {
+        foreach (var ten in TenProjectCanQuet())
+        {
+            _ = DaNap(ten);
+        }
+
+        return true;
+    });
+
     private static bool DaNap(string ten)
     {
         try
@@ -60,7 +79,7 @@ internal static partial class SliceTrongMa
     }
 
     private static IEnumerable<Assembly> NapAssembly(Regex mau) =>
-        AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name is { } ten && mau.IsMatch(ten));
+        DaNapTuSlnx.Value ? AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name is { } ten && mau.IsMatch(ten)) : [];
 
     private static IEnumerable<Type> LayKieu(Assembly assembly)
     {

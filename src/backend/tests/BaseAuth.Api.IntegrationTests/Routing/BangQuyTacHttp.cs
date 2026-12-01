@@ -1,6 +1,6 @@
 using BaseAuth.ArchitectureTests;
 
-namespace BaseAuth.Api.IntegrationTests;
+namespace BaseAuth.Api.IntegrationTests.Routing;
 
 /// <summary>
 /// Bang anh xa tuong minh ma quy tac HTTP -> test (nghiem thu GD2-KT-02, nhu GD2-KT-01): DT-API-01 -> 10, DT-QH-04, DT-KHAC-06, DT-KHAC-11, KTB-AT-26. Doi chieu o <c>BangQuyTacHttpTests</c> bang reflection;
@@ -24,7 +24,7 @@ internal static class BangQuyTacHttp
         ["DT-API-02"] = new([
             $"{TestOpenApi}.ThaoTac_KhiDongTuMethodVaDangKhopDtApi02_KhongViPham",
             $"{TestOpenApi}.ThaoTac_KhiDongTuMethodHoacDangSai_BatDtApi02",
-        ], "slice that cua module (GD3-*): dong tu `Lay` o dang 1 duoi cua-toi (tai nguyen don le) chua co trong DT-API-02 nen luat dang doc nghiem (CH moi se ghi khi gap)"),
+        ], "slice that cua module (GD3-*): dong tu `Lay` o dang 1 duoi cua-toi (tai nguyen don le) chua co trong DT-API-02 nen luat dang doc nghiem (CH-71)"),
         ["DT-API-03"] = new([$"{TestDuongDan}.RouteApi_KhiSaiHinhDangHoacTenTrongTuDien_BatDungQuyTac"], "ngu nghia 'khai niem khong co Id thi dung {ma}' chi kiem duoc tren khai niem that (GD3-TACVUNEN-01)"),
         ["DT-API-04"] = new([$"{TestOpenApi}.ThamSoQuery_KhiDungTenKyThuatVaDinhDang_KhongViPham", $"{TestOpenApi}.ThamSoQuery_KhiSaiTenHoacDinhDang_BatDtApi04"], "ten loc bang thuoc tinh Viet (donViId) la ngu nghia, kiem tren query that cua module (GD3-TOCHUC-01)"),
         ["DT-API-05"] = new([$"{TestOpenApi}.ThanhPhan_KhiThuocTinhCamelCaseVaEnumLaChuoiTenThanhVien_KhongViPham", $"{TestOpenApi}.ThanhPhan_KhiThuocTinhHoacEnumSai_BatDungQuyTac", $"{TestOpenApi}.ThanJson_KhiGoiEndpointThu_EnumLaChuoiTenThanhVienVaThoiDiemIso8601UtcHauToZ"], "tham chieu mang ten khai niem (vaiTroId, khong maVaiTro) la ngu nghia, kiem tren DTO that (GD3-PHANQUYEN-01)"),
@@ -60,11 +60,10 @@ internal static class BangQuyTacHttp
         ], "goi 403 tung route bang chu the khong quyen (KTH-BM-02) va tap permission code bang tap 'Permission code (dong)' cua goi: GD3-PHANQUYEN-01"),
         ["DT-KHAC-06"] = new([
             "CauHinhAppsettingsTests.Appsettings_KhiDungKhoaCap1VaSectionDaKhaiBao_KhongViPham",
-            "CauHinhAppsettingsTests.Appsettings_KhiHostBffCoKhoaBff_KhongViPhamNhungHostApiThiBat",
             "CauHinhAppsettingsTests.Appsettings_KhiSaiTenKhoa_BatDungQuyTac",
             "CauHinhAppsettingsTests.Appsettings_KhiDocTepThatCuaHostApiVaBff_KhongViPhamDtKhac06",
             "CauHinhAppsettingsTests.SectionFoundation_KhiDocHangSoTenSectionCuaKieuOptions_DungDtKhac06VaKhongRong",
-        ], "bien moi truong Modules__X__Y va ten tai nguyen trong deploy/compose*.yaml (GD2-TK-01); ten tai nguyen AppHost do BaseAuth.AppHost.UnitTests"),
+        ], "bien moi truong Modules__X__Y, ten tai nguyen trong deploy/compose*.yaml, test TLS appsettings/compose (NTLV-CAM-10) va kieu Options cua Modules:<M>:<X> (CH-73); section cau hinh cua host Bff (CH-70); ten tai nguyen AppHost do BaseAuth.AppHost.UnitTests"),
         ["DT-KHAC-11"] = new([
             "CookieTests.SetCookie_KhiDungTenVaThuocTinh_KhongViPham",
             "CookieTests.SetCookie_KhiSaiTenHoacThuocTinh_BatDungQuyTac",
@@ -72,7 +71,7 @@ internal static class BangQuyTacHttp
             "CookieTests.SetCookie_KhiKhongCoCapTenGiaTri_BatViPham",
             "CookieTests.HostApi_KhiGoiRouteCongKhai_MoiSetCookieThuocTapDongDtKhac11",
             "CookieTests.MayChuThu_KhiGoiEndpointThu_KhongDatCookie",
-        ], "cookie cua luong dang nhap that do Bff dat (test trong BaseAuth.Bff.IntegrationTests dung cung LuatCookie, khung da co o CookieBffTests): GD4-BFF-01; cookie Identity cua Api: GD3-DINHDANH-01"),
+        ], "cookie cua luong dang nhap that do Bff dat (test trong BaseAuth.Bff.IntegrationTests dung cung LuatCookie, khung da co o CookieBffTests): GD4-BFF-01; cookie Identity cua Api: GD3-DINHDANH-01; hau to chu hoa cua cookie OIDC that (CH-72)"),
     };
 
     public static IReadOnlyDictionary<string, QuyTac> KtbAt { get; } = new Dictionary<string, QuyTac>(StringComparer.Ordinal)

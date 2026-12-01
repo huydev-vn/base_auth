@@ -1,11 +1,12 @@
 using System.Globalization;
 using System.Linq.Expressions;
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Domain.Auditing;
+using BaseAuth.Foundation.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Persistence;
 
 /// <summary>
 /// Quy uoc mo hinh EF dung chung cho moi <c>DbContext</c> module (KTB-DL-01, KTB-DL-02, CSDL-03, 06..09). Goi o <b>cuoi</b> <c>OnModelCreating</c>

@@ -1,9 +1,11 @@
-using BaseAuth.BuildingBlocks.Application;
+using BaseAuth.Foundation.Application.Idempotency;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Idempotency;
 
 /// <summary>
 /// Cai dat <see cref="IIdempotencyKeyStore"/> generic theo <typeparamref name="TContext"/> (KTB-IDEM-01). Dang ky keyed theo <c>IModule.Ten</c>, scoped.

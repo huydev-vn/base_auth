@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Domain;
+namespace BaseAuth.Foundation.Domain.Entities;
 
 /// <summary>
 /// Danh dau aggregate root va lo danh sach domain event cho ha tang (KTB-DOM-04, KTB-DE-02).

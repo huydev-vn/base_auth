@@ -225,20 +225,20 @@
           "xunit.v3.runner.common": "[3.2.2]"
         }
       },
-      "baseauth.buildingblocks.application": {
+      "baseauth.foundation.application": {
         "type": "Project",
         "dependencies": {
-          "BaseAuth.BuildingBlocks.Contracts": "[1.0.0, )",
-          "BaseAuth.BuildingBlocks.Domain": "[1.0.0, )",
+          "BaseAuth.Foundation.Contracts": "[1.0.0, )",
+          "BaseAuth.Foundation.Domain": "[1.0.0, )",
           "FluentValidation": "[12.1.1, )",
           "Mediator.Abstractions": "[3.0.2, )",
           "Microsoft.Extensions.Caching.Hybrid": "[10.11.1, )"
         }
       },
-      "baseauth.buildingblocks.contracts": {
+      "baseauth.foundation.contracts": {
         "type": "Project"
       },
-      "baseauth.buildingblocks.domain": {
+      "baseauth.foundation.domain": {
         "type": "Project"
       },
       "FluentValidation": {

@@ -1,7 +1,8 @@
 using System.Collections.Concurrent;
-using BaseAuth.BuildingBlocks.Application;
-using BaseAuth.BuildingBlocks.Contracts;
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Application.Messaging;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Domain.Auditing;
+using BaseAuth.Foundation.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace BaseAuth.Api.IntegrationTests;

@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Domain;
+namespace BaseAuth.Foundation.Domain.Auditing;
 
 /// <summary>
 /// Hang UUID co dinh cua chu the <c>LoaiChuThe.HeThong</c> (CSDL-06): ghi vao cot <c>*_boi_id</c> khi hanh dong do he thong thuc hien (tac vu nen, seed, xu ly

@@ -635,8 +635,8 @@
       "baseauth.api": {
         "type": "Project",
         "dependencies": {
-          "BaseAuth.BuildingBlocks.Application": "[1.0.0, )",
-          "BaseAuth.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "BaseAuth.Foundation.Application": "[1.0.0, )",
+          "BaseAuth.Foundation.Infrastructure": "[1.0.0, )",
           "BaseAuth.ServiceDefaults": "[1.0.0, )"
         }
       },
@@ -656,28 +656,28 @@
           "BaseAuth.ServiceDefaults": "[1.0.0, )"
         }
       },
-      "baseauth.buildingblocks.application": {
+      "baseauth.foundation.application": {
         "type": "Project",
         "dependencies": {
-          "BaseAuth.BuildingBlocks.Contracts": "[1.0.0, )",
-          "BaseAuth.BuildingBlocks.Domain": "[1.0.0, )",
+          "BaseAuth.Foundation.Contracts": "[1.0.0, )",
+          "BaseAuth.Foundation.Domain": "[1.0.0, )",
           "FluentValidation": "[12.1.1, )",
           "Mediator.Abstractions": "[3.0.2, )",
           "Microsoft.Extensions.Caching.Hybrid": "[10.11.1, )"
         }
       },
-      "baseauth.buildingblocks.contracts": {
+      "baseauth.foundation.contracts": {
         "type": "Project"
       },
-      "baseauth.buildingblocks.domain": {
+      "baseauth.foundation.domain": {
         "type": "Project"
       },
-      "baseauth.buildingblocks.infrastructure": {
+      "baseauth.foundation.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "BaseAuth.BuildingBlocks.Application": "[1.0.0, )",
-          "BaseAuth.BuildingBlocks.Contracts": "[1.0.0, )",
-          "BaseAuth.BuildingBlocks.Domain": "[1.0.0, )",
+          "BaseAuth.Foundation.Application": "[1.0.0, )",
+          "BaseAuth.Foundation.Contracts": "[1.0.0, )",
+          "BaseAuth.Foundation.Domain": "[1.0.0, )",
           "EFCore.NamingConventions": "[10.0.1, )",
           "Microsoft.EntityFrameworkCore": "[10.0.13, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.3, )",

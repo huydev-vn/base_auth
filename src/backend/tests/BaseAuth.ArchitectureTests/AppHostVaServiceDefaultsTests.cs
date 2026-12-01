@@ -99,7 +99,7 @@ public sealed class AppHostVaServiceDefaultsTests
         if (string.Equals(tenHost, "BaseAuth.Bff", StringComparison.Ordinal))
         {
             thamChieu.ShouldNotContain(ten => ten.StartsWith("BaseAuth.Modules.", StringComparison.Ordinal)
-                || string.Equals(ten, "BaseAuth.BuildingBlocks.Infrastructure", StringComparison.Ordinal));
+                || string.Equals(ten, "BaseAuth.Foundation.Infrastructure", StringComparison.Ordinal));
         }
     }
 

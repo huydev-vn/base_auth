@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Security;
 
 /// <summary>Quy tac che (<c>Masking</c>) theo loai du lieu ca nhan (CSDL-16). <see cref="KhongChe"/> ghi day du.</summary>
 public enum QuyTacChe

@@ -1,5 +1,7 @@
-using BaseAuth.BuildingBlocks.Application;
-using BaseAuth.BuildingBlocks.Infrastructure;
+using BaseAuth.Foundation.Application;
+using BaseAuth.Foundation.Application.Authorization;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -7,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace BaseAuth.Api.IntegrationTests;
 
 /// <summary>
-/// Moi truong DI cua mot test: ha tang dung chung that (<c>AddBuildingBlocksInfrastructure</c>, <c>AddModuleDbContext</c>) tren PostgreSQL that; chi dong ho, chu the,
+/// Moi truong DI cua mot test: ha tang dung chung that (<c>AddFoundationInfrastructure</c>, <c>AddModuleDbContext</c>) tren PostgreSQL that; chi dong ho, chu the,
 /// ngu canh request va handler thu la gia. Hai moi truong tro cung mot co so du lieu mo phong hai ban sao Api.
 /// </summary>
 public sealed class MoiTruongThu : IDisposable
@@ -42,7 +44,7 @@ public sealed class MoiTruongThu : IDisposable
         _ = dichVu.AddSingleton(dieuKhien);
         _ = dichVu.AddSingleton<Microsoft.Extensions.Hosting.IHostEnvironment>(new MoiTruongHostGia());
 
-        _ = dichVu.AddBuildingBlocksInfrastructure(cauHinh);
+        _ = dichVu.AddFoundationInfrastructure(cauHinh);
         _ = dichVu.AddModuleDbContext<TestDbContext>(new ModuleThu());
         _ = dichVu.AddScoped<ChuTheGia>();
         dichVu.Replace(ServiceDescriptor.Scoped<IChuTheHienTai>(sp => sp.GetRequiredService<ChuTheGia>()));
@@ -64,7 +66,7 @@ public sealed class MoiTruongThu : IDisposable
     public AsyncServiceScope TaoScopeNguoiDung(Guid nguoiDungId)
     {
         var scope = Dich.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<ChuTheGia>().Dat(nguoiDungId, BuildingBlocks.Contracts.LoaiChuThe.NguoiDung);
+        scope.ServiceProvider.GetRequiredService<ChuTheGia>().Dat(nguoiDungId, Foundation.Contracts.LoaiChuThe.NguoiDung);
         return scope;
     }
 

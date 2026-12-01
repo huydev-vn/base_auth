@@ -1,5 +1,5 @@
-using BaseAuth.BuildingBlocks.Application;
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Application.Authorization;
+using BaseAuth.Foundation.Contracts;
 
 namespace BaseAuth.Api.IntegrationTests;
 

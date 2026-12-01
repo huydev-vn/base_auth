@@ -1,12 +1,12 @@
-using BaseAuth.BuildingBlocks.Application;
-using BaseAuth.BuildingBlocks.Contracts;
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Application.Authorization;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Domain.Auditing;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Auditing;
 
 /// <summary>
 /// Cai dat mac dinh <see cref="IChuTheHienTai"/> cua scope DI (KTB-GT-04): scope xu ly he thong (dich vu phat outbox, lop boc inbox, seeder, tac vu nen)
-/// do BB tao va goi <see cref="DatXuLyHeThong"/>; scope chua dat chu the nem loi khi doc (dong khi loi, khong ngam dinh la he thong). Ban HTTP lay chu the tu claim
+/// do Foundation tao va goi <see cref="DatXuLyHeThong"/>; scope chua dat chu the nem loi khi doc (dong khi loi, khong ngam dinh la he thong). Ban HTTP lay chu the tu claim
 /// la viec cua <c>GD2-BB-05</c> va thay dang ky nay.
 /// </summary>
 public sealed class ChuTheHienTaiScope : IChuTheHienTai

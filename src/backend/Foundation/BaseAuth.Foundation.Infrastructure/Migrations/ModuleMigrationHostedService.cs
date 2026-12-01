@@ -2,8 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using BaseAuth.Foundation.Infrastructure.Persistence;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Migrations;
 
 /// <summary>
 /// Xu ly migration luc host khoi dong (KTB-DL-05, CSDL-22). Chi o <c>Development</c> (gom test: <c>WebApplicationFactory</c> mac dinh la Development) moi tu ap dung

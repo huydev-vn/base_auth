@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Persistence;
 
 /// <summary>
 /// Chuyen ten PascalCase sang snake_case ASCII theo cung quy tac cua <c>UseSnakeCaseNamingConvention()</c> (DT-DB-01) cho ten ta sinh tay

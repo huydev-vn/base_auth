@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Contracts;
+namespace BaseAuth.Foundation.Contracts;
 
 /// <summary>
 /// Loai su kien an ninh (NK-04), enum dong dung chung cho port, integration event va NhatKy (CH-49 (A)). Luu <c>text</c> theo ten thanh vien

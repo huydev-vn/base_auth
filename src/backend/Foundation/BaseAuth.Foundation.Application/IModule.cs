@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application;
 
 /// <summary>
 /// Mo ta mot module (KTB-HOST-01): dang ky singleton trong <c>Add&lt;TenModule&gt;Module</c>. Co dung ba thanh vien; PhanQuyen dong bo quyen han bang

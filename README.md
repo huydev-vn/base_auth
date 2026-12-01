@@ -14,7 +14,7 @@ Bộ khung dùng lại cho hệ thống xác thực và quản trị người d�
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `src/backend/` | Solution `BaseAuth.slnx`; `BuildingBlocks/`, `Modules/`, `Hosts/`, `tests/` (KTB-CAU-01) |
+| `src/backend/` | Solution `BaseAuth.slnx`; `Foundation/`, `Modules/`, `Hosts/`, `tests/` (KTB-CAU-01) |
 | `src/frontend/` | Angular (chuyển từ `client/` ở `GD2-FE-01`) |
 | `global.json`, `nuget.config` | SDK .NET 10.0.401; nguồn gói + `packageSourceMapping` |
 
@@ -37,4 +37,4 @@ dotnet test --solution BaseAuth.slnx -c Release
 
 ## Trạng thái
 
-Giai đoạn 1: tài liệu rules, ADR, kế hoạch — đã chốt 2026-11-29. Giai đoạn 2 dựng khung, Building Blocks, CI.
+Giai đoạn 1: tài liệu rules, ADR, kế hoạch — đã chốt 2026-11-29. Giai đoạn 2 dựng khung, Foundation, CI.

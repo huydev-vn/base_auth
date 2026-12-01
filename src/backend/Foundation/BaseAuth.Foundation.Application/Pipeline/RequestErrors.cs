@@ -1,6 +1,6 @@
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Domain.Results;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Pipeline;
 
 /// <summary>Loi mien xuyen suot cua request (DT-KHAC-01, API-07): tieu de co dinh theo ma, tieng Viet co dau, khong du lieu dong.</summary>
 public static class RequestErrors

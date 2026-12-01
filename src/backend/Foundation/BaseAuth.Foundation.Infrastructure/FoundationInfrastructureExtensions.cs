@@ -1,6 +1,16 @@
-using BaseAuth.BuildingBlocks.Application;
-using BaseAuth.BuildingBlocks.Contracts;
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Application;
+using BaseAuth.Foundation.Application.Authorization;
+using BaseAuth.Foundation.Application.Idempotency;
+using BaseAuth.Foundation.Application.Messaging;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Domain.Entities;
+using BaseAuth.Foundation.Infrastructure.Auditing;
+using BaseAuth.Foundation.Infrastructure.Health;
+using BaseAuth.Foundation.Infrastructure.Idempotency;
+using BaseAuth.Foundation.Infrastructure.Messaging;
+using BaseAuth.Foundation.Infrastructure.Migrations;
+using BaseAuth.Foundation.Infrastructure.Outbox;
+using BaseAuth.Foundation.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,14 +19,14 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure;
 
 /// <summary>
 /// Dang ky ha tang dung chung cua host Api (KTB-HOST-01): luu tru (<c>NpgsqlDataSource</c>, quy uoc <c>DbContext</c>, interceptor), outbox/inbox (dich vu phat,
-/// Options <c>BuildingBlocks:Outbox</c>), kho idempotency, migration luc khoi dong va health check PostgreSQL/Valkey cho <c>/health/ready</c>.
+/// Options <c>Foundation:Outbox</c>), kho idempotency, migration luc khoi dong va health check PostgreSQL/Valkey cho <c>/health/ready</c>.
 /// Moi <c>Add&lt;TenModule&gt;Module</c> goi <see cref="AddModuleDbContext{TContext}"/> va <c>AddIntegrationEventConsumer</c>/<c>AddDomainEventConsumer</c>.
 /// </summary>
-public static class BuildingBlocksInfrastructureExtensions
+public static class FoundationInfrastructureExtensions
 {
     /// <summary>Ten chuoi ket noi PostgreSQL duy nhat (<c>ConnectionStrings:&lt;maduan&gt;-db</c>, DT-KHAC-06, KTB-DL-03).</summary>
     public const string TenChuoiKetNoiCsdl = "baseauth-db";
@@ -32,17 +42,17 @@ public static class BuildingBlocksInfrastructureExtensions
     public const string TenHealthMigration = "migration";
 
     /// <summary>Dang ky ha tang dung chung cua host (goi sau <c>AddServiceDefaults()</c>, KTB-HOST-01).</summary>
-    public static TBuilder AddBuildingBlocksInfrastructure<TBuilder>(this TBuilder builder)
+    public static TBuilder AddFoundationInfrastructure<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        _ = builder.Services.AddBuildingBlocksInfrastructure(builder.Configuration);
+        _ = builder.Services.AddFoundationInfrastructure(builder.Configuration);
         return builder;
     }
 
     /// <summary>Dang ky ha tang dung chung vao <paramref name="services"/> (dung cho host va test).</summary>
-    public static IServiceCollection AddBuildingBlocksInfrastructure(this IServiceCollection services, IConfiguration cauHinh)
+    public static IServiceCollection AddFoundationInfrastructure(this IServiceCollection services, IConfiguration cauHinh)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(cauHinh);

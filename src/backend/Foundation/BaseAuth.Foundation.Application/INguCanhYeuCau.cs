@@ -1,8 +1,8 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application;
 
 /// <summary>
 /// Ngu canh cua request/tac vu hien tai can cho nhat ky (NK-02): ma tuong quan, dia chi IP da xu ly, user agent. Chi la abstraction de ma nghiep vu va ha tang
-/// khong doc <c>HttpContext</c> (KTB-AT-29); ban HTTP do <c>GD2-BB-04</c> cai, tac vu nen dung ban mac dinh cua <c>BB.Infrastructure</c> (sinh ma moi moi scope).
+/// khong doc <c>HttpContext</c> (KTB-AT-29); ban HTTP do <c>GD2-BB-04</c> cai, tac vu nen dung ban mac dinh cua <c>Foundation.Infrastructure</c> (sinh ma moi moi scope).
 /// </summary>
 public interface INguCanhYeuCau
 {

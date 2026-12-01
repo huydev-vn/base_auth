@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Domain;
+namespace BaseAuth.Foundation.Domain.Entities;
 
 /// <summary>
 /// Entity dinh danh bang Id kieu manh do ung dung sinh (ADR-0021); bang nhau khi cung kieu va cung Id.

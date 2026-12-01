@@ -22,7 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Hosts\BaseAuth.Api\BaseAuth.Api.csproj" />
     <ProjectReference Include="..\..\Hosts\BaseAuth.ServiceDefaults\BaseAuth.ServiceDefaults.csproj" />
-    <ProjectReference Include="..\..\BuildingBlocks\BaseAuth.BuildingBlocks.Infrastructure\BaseAuth.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Foundation\BaseAuth.Foundation.Infrastructure\BaseAuth.Foundation.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application.UnitTests;
+namespace BaseAuth.Foundation.Application.UnitTests;
 
 /// <summary>Dong ho gia dieu khien duoc (1 tick = 1 ms) de test thoi gian xu ly khong phu thuoc dong ho he thong (KTB-AT-30).</summary>
 internal sealed class DongHoGia : TimeProvider

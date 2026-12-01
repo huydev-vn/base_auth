@@ -1,7 +1,7 @@
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Application.UnitTests;
+namespace BaseAuth.Foundation.Application.UnitTests;
 
 public sealed class CacheKeyTests
 {

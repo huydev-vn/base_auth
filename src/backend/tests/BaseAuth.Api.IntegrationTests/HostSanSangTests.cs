@@ -1,7 +1,8 @@
 using System.Net;
 using System.Net.Sockets;
 using BaseAuth.Api;
-using BaseAuth.BuildingBlocks.Infrastructure;
+using BaseAuth.Foundation.Infrastructure;
+using BaseAuth.Foundation.Infrastructure.Health;
 using BaseAuth.ServiceDefaults;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;

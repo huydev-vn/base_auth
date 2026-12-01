@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Idempotency;
 
 /// <summary>Ban ghi <c>Idempotency-Key</c> da luu (KTB-IDEM-01, CSDL-20). Khi dang xu ly cac cot phan hoi la rong.</summary>
 /// <param name="Id">Id ban ghi (UUID v7).</param>

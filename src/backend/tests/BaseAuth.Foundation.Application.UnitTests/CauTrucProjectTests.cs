@@ -1,18 +1,18 @@
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Xml.Linq;
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Contracts;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Application.UnitTests;
+namespace BaseAuth.Foundation.Application.UnitTests;
 
 /// <summary>Nghiem thu KTB-BB-01/02, KTB-AT-08, KTB-AT-29: Application chi co goi duoc phep, khong phu thuoc HTTP/EF Core/provider DB.</summary>
 public sealed class CauTrucProjectTests
 {
     private static readonly string[] GoiDuocPhep = ["Mediator.Abstractions", "FluentValidation", "Microsoft.Extensions.Caching.Hybrid"];
 
-    private static readonly string[] ProjectDuocThamChieu = ["BaseAuth.BuildingBlocks.Domain", "BaseAuth.BuildingBlocks.Contracts"];
+    private static readonly string[] ProjectDuocThamChieu = ["BaseAuth.Foundation.Domain", "BaseAuth.Foundation.Contracts"];
 
     private static readonly string[] TienToKieuCam =
     [
@@ -79,10 +79,14 @@ public sealed class CauTrucProjectTests
     }
 
     [Fact]
-    public void KieuCongKhai_KhiLietKe_MoiKieuNamTrongNamespaceGocCuaProject()
+    public void KieuCongKhai_KhiLietKe_MoiKieuNamTrongNamespaceGocHoacMotThuMucTinhNangCuaProject()
     {
+        const string goc = "BaseAuth.Foundation.Application";
+        string[] thuMuc = ["Idempotency", "Pipeline", "Querying", "Authorization", "Messaging", "Security", "Concurrency", "Mapping"];
+
         typeof(IModule).Assembly.GetExportedTypes()
-            .ShouldAllBe(k => string.Equals(k.Namespace, "BaseAuth.BuildingBlocks.Application", StringComparison.Ordinal));
+            .ShouldAllBe(k => string.Equals(k.Namespace, goc, StringComparison.Ordinal)
+                || thuMuc.Any(t => string.Equals(k.Namespace, goc + "." + t, StringComparison.Ordinal)));
     }
 
     private static XElement DocCsproj()
@@ -94,8 +98,8 @@ public sealed class CauTrucProjectTests
         }
 
         thuMuc.ShouldNotBeNull("Khong tim thay BaseAuth.slnx tu thu muc chay test.");
-        const string ten = "BaseAuth.BuildingBlocks.Application";
-        var duongDan = Path.Combine(thuMuc.FullName, "BuildingBlocks", ten, ten + ".csproj");
+        const string ten = "BaseAuth.Foundation.Application";
+        var duongDan = Path.Combine(thuMuc.FullName, "Foundation", ten, ten + ".csproj");
         File.Exists(duongDan).ShouldBeTrue(duongDan);
         return XDocument.Load(duongDan).Root!;
     }

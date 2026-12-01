@@ -1,7 +1,7 @@
-using BaseAuth.BuildingBlocks.Application;
+using BaseAuth.Foundation.Application.Security;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Auditing;
 
 /// <summary>
 /// Danh dau cach ghi nhat ky kiem toan trong <c>&lt;KhaiNiem&gt;Configuration</c> (NK-07, NK-08): che du lieu ca nhan, bo han thuoc tinh bi mat, loai tru ca bang.

@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text;
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Domain.Results;
 using FluentValidation.Results;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Pipeline;
 
 /// <summary>
 /// Chuyen danh sach <see cref="ValidationFailure"/> sang <see cref="LoiMien"/> <c>HeThong.Request.KhongHopLe</c> theo API-08: moi vi pham mot phan tu, ma loi

@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Messaging;
 
 /// <summary>Dang ky mot handler integration event o module nhan (KTB-OB-04, KTB-OB-05): kieu event, kieu handler cai dat va ten module nhan (chon <c>DbContext</c> cua inbox).</summary>
 /// <param name="KieuEvent">Kieu integration event.</param>

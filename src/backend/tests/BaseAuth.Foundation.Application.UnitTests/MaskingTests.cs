@@ -1,7 +1,8 @@
 using Shouldly;
 using Xunit;
+using BaseAuth.Foundation.Application.Security;
 
-namespace BaseAuth.BuildingBlocks.Application.UnitTests;
+namespace BaseAuth.Foundation.Application.UnitTests;
 
 /// <summary>NK-08, NK-13: che du lieu ca nhan khi ghi nhat ky; gia tri la thi che toan bo, khong tra nguyen ban.</summary>
 public sealed class MaskingTests

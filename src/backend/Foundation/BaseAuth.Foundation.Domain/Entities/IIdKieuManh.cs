@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Domain;
+namespace BaseAuth.Foundation.Domain.Entities;
 
 /// <summary>
 /// Danh dau Id kieu manh <c>&lt;KhaiNiem&gt;Id</c>: <c>readonly record struct</c> boc dung mot <see cref="Guid"/> UUID v7 (ADR-0021 QD 3).

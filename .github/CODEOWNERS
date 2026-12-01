@@ -3,7 +3,7 @@
 /deploy/ @huydev-vn
 /docs/rules/ @huydev-vn
 /docs/adr/ @huydev-vn
-/src/backend/BuildingBlocks/ @huydev-vn
+/src/backend/Foundation/ @huydev-vn
 /src/backend/Modules/DinhDanh/ @huydev-vn
 /src/backend/Modules/PhanQuyen/ @huydev-vn
 /src/backend/Hosts/BaseAuth.Bff/ @huydev-vn

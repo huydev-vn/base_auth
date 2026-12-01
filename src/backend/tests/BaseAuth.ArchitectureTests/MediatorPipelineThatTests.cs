@@ -19,7 +19,7 @@ public sealed partial class MediatorPipelineThatTests
     {
         var khoiCauHinh = LayKhoiAddMediator().Replace("builder.Services", "services", StringComparison.Ordinal);
         var chuongTrinh = ChuongTrinhMau.Replace("// KHOI_ADD_MEDIATOR", khoiCauHinh, StringComparison.Ordinal);
-        var duongDanBb = Path.Combine(ThuMucRepo.Backend, "BuildingBlocks", "BaseAuth.BuildingBlocks.Application", "BaseAuth.BuildingBlocks.Application.csproj");
+        var duongDanBb = Path.Combine(ThuMucRepo.Backend, "Foundation", "BaseAuth.Foundation.Application", "BaseAuth.Foundation.Application.csproj");
         var csproj = CsprojMau.Replace("DUONG_DAN_BB", duongDanBb, StringComparison.Ordinal);
 
         var ketQua = await DuAnMau.ChayUngDungAsync(
@@ -56,7 +56,7 @@ public sealed partial class MediatorPipelineThatTests
         """;
 
     private const string ChuongTrinhMau = """
-        using BaseAuth.BuildingBlocks.Application;
+        using BaseAuth.Foundation.Application.Pipeline;
         using Fixture;
         using FluentValidation;
         using Mediator;
@@ -102,7 +102,7 @@ public sealed partial class MediatorPipelineThatTests
         """;
 
     private const string MauCommand = """
-        using BaseAuth.BuildingBlocks.Domain;
+        using BaseAuth.Foundation.Domain.Results;
         using FluentValidation;
         using Mediator;
 
@@ -158,7 +158,7 @@ public sealed partial class MediatorPipelineThatTests
         """;
 
     private const string MauHandler = """
-        using BaseAuth.BuildingBlocks.Domain;
+        using BaseAuth.Foundation.Domain.Results;
         using Mediator;
 
         namespace Fixture;

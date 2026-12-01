@@ -1,6 +1,8 @@
-using BaseAuth.BuildingBlocks.Application;
-using BaseAuth.BuildingBlocks.Contracts;
-using BaseAuth.BuildingBlocks.Infrastructure;
+using BaseAuth.Foundation.Application.Messaging;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Infrastructure.Migrations;
+using BaseAuth.Foundation.Infrastructure.Outbox;
+using BaseAuth.Foundation.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;

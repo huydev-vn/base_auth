@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Contracts;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Security;
 
 /// <summary>
 /// Su kien an ninh ghi qua <see cref="ISuKienAnNinhService"/> khi khong co thay doi du lieu nao duoc luu (NK-06 muc 2). Chu the, <c>CorrelationId</c>,
@@ -35,7 +35,7 @@ public sealed record SuKienAnNinh
             : new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(chiTiet, StringComparer.Ordinal));
     }
 
-    /// <summary>Loai su kien (NK-04); enum o <c>BB.Contracts</c> (CH-49 (A)).</summary>
+    /// <summary>Loai su kien (NK-04); enum o <c>Foundation.Contracts</c> (CH-49 (A)).</summary>
     public LoaiSuKien LoaiSuKien { get; }
 
     public string? LoaiDoiTuong { get; }

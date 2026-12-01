@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application;
 
 /// <summary>
 /// Tao khoa va tag cache theo DT-KHAC-08: khoa <c>&lt;module-kebab&gt;:&lt;khai-niem-kebab&gt;:&lt;gia-tri&gt;</c>, tag <c>&lt;module-kebab&gt;:&lt;khai-niem-kebab&gt;</c>.

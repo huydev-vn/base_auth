@@ -1,6 +1,6 @@
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Contracts;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Messaging;
 
 /// <summary>
 /// Abstraction dua integration event vao outbox cua module phat (KTB-OB-01). Chi dua vao change tracker cua <c>&lt;M&gt;DbContext</c>;

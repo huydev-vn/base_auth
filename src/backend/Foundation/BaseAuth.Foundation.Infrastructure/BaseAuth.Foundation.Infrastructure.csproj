@@ -4,7 +4,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!-- KTB-BB-01: BB.Infrastructure co framework reference Microsoft.AspNetCore.App (health check, hosted service, Options). -->
+  <!-- KTB-BB-01: Foundation.Infrastructure co framework reference Microsoft.AspNetCore.App (health check, hosted service, Options). -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
@@ -18,9 +18,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\BaseAuth.BuildingBlocks.Domain\BaseAuth.BuildingBlocks.Domain.csproj" />
-    <ProjectReference Include="..\BaseAuth.BuildingBlocks.Contracts\BaseAuth.BuildingBlocks.Contracts.csproj" />
-    <ProjectReference Include="..\BaseAuth.BuildingBlocks.Application\BaseAuth.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\BaseAuth.Foundation.Domain\BaseAuth.Foundation.Domain.csproj" />
+    <ProjectReference Include="..\BaseAuth.Foundation.Contracts\BaseAuth.Foundation.Contracts.csproj" />
+    <ProjectReference Include="..\BaseAuth.Foundation.Application\BaseAuth.Foundation.Application.csproj" />
   </ItemGroup>
 
 </Project>

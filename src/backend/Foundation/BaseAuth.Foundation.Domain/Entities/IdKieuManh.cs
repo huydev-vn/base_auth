@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Domain;
+namespace BaseAuth.Foundation.Domain.Entities;
 
 /// <summary>Tien ich sinh Id kieu manh moi bang UUID v7 (ADR-0021 QD 2).</summary>
 public static class IdKieuManh

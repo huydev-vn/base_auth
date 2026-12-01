@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Idempotency;
 
 /// <summary>
 /// Co "dang trong idempotency" cua scope DI (KTB-IDEM-01): filter endpoint dat <see cref="DangTrongIdempotency"/> truoc khi goi endpoint; khi co nay bat va

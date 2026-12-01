@@ -1,6 +1,6 @@
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Contracts;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Authorization;
 
 /// <summary>
 /// Chu the dang thuc hien request/tac vu cua scope DI hien tai (DT-TRON-07). Ma nghiep vu khong doc <c>ClaimsPrincipal</c>/<c>HttpContext</c>
@@ -18,7 +18,7 @@ public interface IChuTheHienTai
     Guid? NguoiDungId { get; }
 
     /// <summary>
-    /// Scope xu ly he thong (tac vu nen, dich vu phat outbox, seeder) do BuildingBlocks tao va danh dau; ma nghiep vu khong tu dat co nay (KTB-GT-04).
+    /// Scope xu ly he thong (tac vu nen, dich vu phat outbox, seeder) do Foundation tao va danh dau; ma nghiep vu khong tu dat co nay (KTB-GT-04).
     /// </summary>
     bool LaXuLyHeThong { get; }
 

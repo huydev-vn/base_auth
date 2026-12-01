@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Querying;
 
 /// <summary>
 /// Tham so chuan cua query <c>LayDanhSach</c> (API-09, DT-API-04): <c>page</c> tu 1, <c>pageSize</c> mac dinh 20 (1..100), <c>sort</c>, <c>q</c>. Rang buoc do

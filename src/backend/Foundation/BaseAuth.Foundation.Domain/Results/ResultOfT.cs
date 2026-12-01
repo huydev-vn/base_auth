@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Domain;
+namespace BaseAuth.Foundation.Domain.Results;
 
 /// <summary>Ket qua co gia tri (KTB-LOI-01): thanh cong kem gia tri, hoac that bai kem <see cref="LoiMien"/>. Bat bien; bang nhau khi cung thanh cong voi gia tri bang nhau (<see cref="EqualityComparer{T}.Default"/>) hoac cung that bai voi loi bang nhau. Gia tri thanh cong duoc phep null neu <typeparamref name="T"/> cho phep.</summary>
 /// <typeparam name="T">Kieu gia tri cua ket qua thanh cong.</typeparam>

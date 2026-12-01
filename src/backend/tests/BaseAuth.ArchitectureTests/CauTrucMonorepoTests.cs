@@ -9,7 +9,7 @@ public sealed class CauTrucMonorepoTests
 {
     private static readonly string[] CapMotThuMuc = [".github", ".husky", "deploy", "docs", "src"];
     private static readonly string[] CapSrc = ["backend", "frontend"];
-    private static readonly string[] CapBackend = ["BuildingBlocks", "Modules", "Hosts", "tests"];
+    private static readonly string[] CapBackend = ["Foundation", "Modules", "Hosts", "tests"];
     private static readonly string[] CapDocs = ["adr", "ke-hoach", "rules", "tuan-thu"];
     private static readonly string[] CapDeploy = ["postgres", "sao-luu"];
 
@@ -20,7 +20,7 @@ public sealed class CauTrucMonorepoTests
         string[] thuMucBatBuoc =
         [
             ".github/workflows", "deploy", "src/frontend",
-            "src/backend/BuildingBlocks", "src/backend/Modules", "src/backend/Hosts", "src/backend/tests",
+            "src/backend/Foundation", "src/backend/Modules", "src/backend/Hosts", "src/backend/tests",
         ];
         string[] tepBatBuoc =
         [
@@ -64,7 +64,7 @@ public sealed class CauTrucMonorepoTests
     {
         var csproj = LietKeTepGit().Where(t => t.EndsWith(".csproj", StringComparison.Ordinal)).ToList();
 
-        csproj.ShouldAllBe(t => t.StartsWith("src/backend/BuildingBlocks/", StringComparison.Ordinal)
+        csproj.ShouldAllBe(t => t.StartsWith("src/backend/Foundation/", StringComparison.Ordinal)
             || t.StartsWith("src/backend/Modules/", StringComparison.Ordinal)
             || t.StartsWith("src/backend/Hosts/", StringComparison.Ordinal)
             || t.StartsWith("src/backend/tests/", StringComparison.Ordinal));

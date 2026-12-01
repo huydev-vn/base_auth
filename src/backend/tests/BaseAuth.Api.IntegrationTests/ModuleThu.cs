@@ -1,4 +1,4 @@
-using BaseAuth.BuildingBlocks.Application;
+using BaseAuth.Foundation.Application;
 
 namespace BaseAuth.Api.IntegrationTests;
 

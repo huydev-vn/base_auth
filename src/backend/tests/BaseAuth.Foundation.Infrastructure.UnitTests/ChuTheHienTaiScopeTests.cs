@@ -1,12 +1,12 @@
-using BaseAuth.BuildingBlocks.Contracts;
-using BaseAuth.BuildingBlocks.Domain;
-using BaseAuth.BuildingBlocks.Infrastructure;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Domain.Auditing;
+using BaseAuth.Foundation.Infrastructure.Auditing;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure.UnitTests;
+namespace BaseAuth.Foundation.Infrastructure.UnitTests;
 
-/// <summary>KTB-GT-04: scope chua dat chu the thi dong khi loi; scope xu ly he thong do BB dat.</summary>
+/// <summary>KTB-GT-04: scope chua dat chu the thi dong khi loi; scope xu ly he thong do Foundation dat.</summary>
 public sealed class ChuTheHienTaiScopeTests
 {
     [Fact]

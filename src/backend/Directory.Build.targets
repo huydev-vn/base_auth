@@ -2,7 +2,7 @@
 
   <!-- ADR-0009 QD 2: moi assembly Application cua module (BaseAuth.Modules.<M>.Application, <TenDuAn>.Modules.<M>.Application) nhan khai bao mac dinh Mapperly "bat buoc hai chieu". -->
   <ItemGroup Condition="$(MSBuildProjectName.Contains('.Modules.')) And $(MSBuildProjectName.EndsWith('.Application'))">
-    <Compile Include="$(MSBuildThisFileDirectory)BuildingBlocks/Mapperly/MapperlyMacDinh.cs" Link="MapperlyMacDinh.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Foundation/BaseAuth.Foundation.Application/Mapping/MapperlyMacDinh.cs" Link="MapperlyMacDinh.cs" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,6 @@
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Contracts;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Messaging;
 
 /// <summary>
 /// Handler integration event o module nhan (KTB-OB-05): dat trong <c>Features/&lt;Slice&gt;/</c> cua slice command ma no thuc hien, ten lop

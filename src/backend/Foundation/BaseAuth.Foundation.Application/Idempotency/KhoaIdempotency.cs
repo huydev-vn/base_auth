@@ -1,6 +1,6 @@
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Contracts;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Idempotency;
 
 /// <summary>Khoa duy nhat cua <c>Idempotency-Key</c> theo chu the (API-13): (<see cref="ChuTheId"/>, <see cref="LoaiChuThe"/>, <see cref="Key"/>).</summary>
 /// <param name="ChuTheId">Id chu the goi.</param>

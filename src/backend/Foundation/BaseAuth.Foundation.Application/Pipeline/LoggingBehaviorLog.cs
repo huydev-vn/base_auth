@@ -1,7 +1,7 @@
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Domain.Results;
 using Microsoft.Extensions.Logging;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Pipeline;
 
 internal static partial class LoggingBehaviorLog
 {

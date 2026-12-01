@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Contracts;
+namespace BaseAuth.Foundation.Contracts;
 
 /// <summary>
 /// Goc cua integration event di qua outbox giua cac module (KTB-GT-06). Id, thoi diem va correlation do nguoi phat truyen vao

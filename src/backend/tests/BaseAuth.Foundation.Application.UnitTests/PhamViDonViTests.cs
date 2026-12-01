@@ -1,7 +1,8 @@
 using Shouldly;
 using Xunit;
+using BaseAuth.Foundation.Application.Authorization;
 
-namespace BaseAuth.BuildingBlocks.Application.UnitTests;
+namespace BaseAuth.Foundation.Application.UnitTests;
 
 public sealed class PhamViDonViTests
 {

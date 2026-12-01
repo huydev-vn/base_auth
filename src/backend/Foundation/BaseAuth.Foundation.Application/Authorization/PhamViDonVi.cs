@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Authorization;
 
 /// <summary>
 /// Tap don vi ma chu the duoc thao tac cho mot ma quyen han (ket qua cua <see cref="IPhamViDuLieuProvider"/>): toan he thong, hoac mot tap Id don vi

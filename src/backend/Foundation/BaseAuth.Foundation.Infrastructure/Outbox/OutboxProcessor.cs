@@ -1,14 +1,18 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using BaseAuth.BuildingBlocks.Application;
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Application.Messaging;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Infrastructure.Auditing;
+using BaseAuth.Foundation.Infrastructure.Inbox;
+using BaseAuth.Foundation.Infrastructure.Messaging;
+using BaseAuth.Foundation.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Outbox;
 
 /// <summary>
 /// Mot vong quet outbox cua mot module (KTB-OB-03): (1) thue lo bang <c>UPDATE</c> co dieu kien (LINQ, khong SQL tho): moi dong chi mot ban sao thue duoc, commit ngay; (2) xu ly ngoai giao dich,

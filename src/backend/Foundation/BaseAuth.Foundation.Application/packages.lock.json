@@ -94,10 +94,10 @@
         "resolved": "10.0.13",
         "contentHash": "ZjTwxzhiw2TMEzIbUDkMF0dfDB2I4NQgIfKD0ELu9/5Mk+SRGdKZcD0/lvBrRCAPo6KN2r0BW86MRancoyJkoA=="
       },
-      "baseauth.buildingblocks.contracts": {
+      "baseauth.foundation.contracts": {
         "type": "Project"
       },
-      "baseauth.buildingblocks.domain": {
+      "baseauth.foundation.domain": {
         "type": "Project"
       }
     }

@@ -1,7 +1,7 @@
-using BaseAuth.BuildingBlocks.Application;
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Application.Idempotency;
+using BaseAuth.Foundation.Contracts;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Idempotency;
 
 /// <summary>Dong <c>idempotency_key</c> trong schema module so huu endpoint (CSDL-20, KTB-IDEM-01). Khong thuoc pham vi nhat ky kiem toan (NK-07).</summary>
 public sealed class IdempotencyEntry

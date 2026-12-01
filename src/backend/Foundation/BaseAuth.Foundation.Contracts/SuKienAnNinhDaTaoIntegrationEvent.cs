@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Contracts;
+namespace BaseAuth.Foundation.Contracts;
 
 /// <summary>
 /// Integration event dung chung thu hai (KTB-GT-06, NK-06 muc 1): su kien an ninh trong luong co luu thay doi du lieu, dua vao outbox module phat cung

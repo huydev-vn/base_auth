@@ -1,8 +1,9 @@
 using FluentValidation;
 using FluentValidation.Results;
 using Mediator;
+using BaseAuth.Foundation.Application.Authorization;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Pipeline;
 
 /// <summary>
 /// Pipeline behavior validation (API-08): chay moi <see cref="IValidator{T}"/> cua request <b>truoc</b> handler, gom MOI vi pham mot lan. Co vi pham thi handler

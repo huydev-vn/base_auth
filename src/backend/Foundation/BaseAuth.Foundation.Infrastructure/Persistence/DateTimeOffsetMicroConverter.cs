@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Persistence;
 
 /// <summary>
 /// Ghi <c>DateTimeOffset</c> xuong <c>timestamptz</c> o UTC (offset 0) va lam tron xuong micro giay (CSDL-09): Npgsql tu choi offset khac 0, con so sanh bang va

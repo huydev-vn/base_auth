@@ -1,5 +1,5 @@
-using BaseAuth.BuildingBlocks.Application;
-using BaseAuth.BuildingBlocks.Infrastructure;
+using BaseAuth.Foundation.Application.Security;
+using BaseAuth.Foundation.Infrastructure.Auditing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

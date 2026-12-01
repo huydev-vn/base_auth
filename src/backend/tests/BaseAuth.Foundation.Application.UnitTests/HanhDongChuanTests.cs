@@ -1,7 +1,7 @@
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Application.UnitTests;
+namespace BaseAuth.Foundation.Application.UnitTests;
 
 /// <summary>NK-08: tach dong tu chuan theo tien to dai nhat.</summary>
 public sealed class HanhDongChuanTests

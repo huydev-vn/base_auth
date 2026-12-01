@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application;
 
 /// <summary>
 /// Tach dong tu chuan cua command (NK-08): tu ten kieu <c>&lt;DongTu&gt;&lt;KhaiNiem&gt;Command</c> khop <b>tien to dai nhat</b> voi danh sach dong tu chuan

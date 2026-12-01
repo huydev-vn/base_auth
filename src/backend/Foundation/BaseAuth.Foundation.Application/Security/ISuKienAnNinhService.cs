@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Security;
 
 /// <summary>
 /// Port ghi su kien an ninh khong gan giao dich nghiep vu, vi du <c>TuChoiTruyCap</c> (KTB-GT-08, NK-06 muc 2). Dung mot module cai dat: NhatKy

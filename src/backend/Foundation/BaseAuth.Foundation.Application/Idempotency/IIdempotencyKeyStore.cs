@@ -1,7 +1,7 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Idempotency;
 
 /// <summary>
-/// Port kho <c>Idempotency-Key</c> (KTB-IDEM-01, bon thao tac). Cai dat o <c>BB.Infrastructure</c>, mot the hien keyed theo <c>IModule.Ten</c> gan
+/// Port kho <c>Idempotency-Key</c> (KTB-IDEM-01, bon thao tac). Cai dat o <c>Foundation.Infrastructure</c>, mot the hien keyed theo <c>IModule.Ten</c> gan
 /// <c>&lt;TenModule&gt;DbContext</c>. <see cref="GiuChoAsync"/>, <see cref="ThayGiuChoBoDoAsync"/>, <see cref="XoaGiuChoAsync"/> dung <c>DbContext</c> rieng trong
 /// giao dich rieng (commit ngay); <see cref="HoanTatAsync"/> dung <c>DbContext</c> cua scope request, trong giao dich dang mo roi commit.
 /// </summary>

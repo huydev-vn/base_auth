@@ -1,4 +1,6 @@
-using BaseAuth.BuildingBlocks.Infrastructure;
+using BaseAuth.Foundation.Infrastructure.Idempotency;
+using BaseAuth.Foundation.Infrastructure.Inbox;
+using BaseAuth.Foundation.Infrastructure.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;

@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 
-namespace BaseAuth.BuildingBlocks.Domain;
+namespace BaseAuth.Foundation.Domain.Results;
 
 /// <summary>Mot loi validation theo truong (API-08): vi tri, ma loi va cac gioi han di kem (<c>doDaiToiDa</c>, <c>giaTriToiThieu</c>...).</summary>
 public sealed class LoiTruong : IEquatable<LoiTruong>

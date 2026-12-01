@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Authorization;
 
 /// <summary>
 /// Port tra tap Id don vi chu the duoc thao tac cho mot ma quyen han (pham vi du lieu; KTB-GT-08). Dung mot module cai dat: PhanQuyen

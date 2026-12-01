@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Querying;
 
 /// <summary>Khoang loc theo <c>date</c> (API-09): <c>tuNgay</c> va <c>denNgay</c> deu gom; moi dau co the de trong.</summary>
 /// <param name="TuNgay">Can duoi (gom).</param>

@@ -1,4 +1,4 @@
-using BaseAuth.BuildingBlocks.Infrastructure;
+using BaseAuth.Foundation.Infrastructure.Health;
 using DotNet.Testcontainers.Builders;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Diagnostics.HealthChecks;

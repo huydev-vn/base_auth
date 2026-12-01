@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const MAU_ANH_CUA_MINH = /^ghcr\.io\/[a-z0-9-]+\/[a-z0-9]+-(api|bff):([0-9]+\.[0-9]+\.[0-9]+|sha-[0-9a-f]{7})$/;
-const MAU_BIEN = /^(Modules|BuildingBlocks|ConnectionStrings|Serilog|OpenTelemetry|RateLimiting|FeatureManagement|Kestrel)__[A-Za-z0-9_.-]+$/;
+const MAU_BIEN = /^(Modules|Foundation|ConnectionStrings|Serilog|OpenTelemetry|RateLimiting|FeatureManagement|Kestrel)__[A-Za-z0-9_.-]+$/;
 const BIEN_CHO_PHEP = new Set(['ASPNETCORE_ENVIRONMENT', 'ASPNETCORE_URLS', 'ASPNETCORE_HTTP_PORTS']);
 const MAU_TEN_DICH_VU = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const TEN_CAM = /minio|seaweedfs|redis/i;

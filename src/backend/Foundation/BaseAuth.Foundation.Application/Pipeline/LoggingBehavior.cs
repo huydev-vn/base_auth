@@ -1,12 +1,13 @@
 using Mediator;
 using Microsoft.Extensions.Logging;
+using BaseAuth.Foundation.Application.Authorization;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Pipeline;
 
 /// <summary>
 /// Pipeline behavior ghi log moi request (ngoai cung, boc <see cref="ValidationBehavior{TMessage, TResponse}"/>): ten kieu request, ket qua, thoi gian. KHONG ghi
 /// noi dung request/phan hoi (co the chua du lieu ca nhan, bi mat; BM-F), chi ten kieu, ma loi co dinh va ten kieu exception. Exception duoc de di tiep
-/// (khong nuot; NTLV-CAM-07), <c>IExceptionHandler</c> cua BB.Api ghi log chi tiet.
+/// (khong nuot; NTLV-CAM-07), <c>IExceptionHandler</c> cua Foundation.Api ghi log chi tiet.
 /// </summary>
 /// <typeparam name="TMessage">Kieu command/query.</typeparam>
 /// <typeparam name="TResponse">Kieu phan hoi cua handler.</typeparam>

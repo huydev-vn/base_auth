@@ -1,9 +1,15 @@
 using System.Collections.Concurrent;
 using System.Reflection;
 using System.Text.Json;
-using BaseAuth.BuildingBlocks.Application;
-using BaseAuth.BuildingBlocks.Contracts;
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Application;
+using BaseAuth.Foundation.Application.Authorization;
+using BaseAuth.Foundation.Application.Idempotency;
+using BaseAuth.Foundation.Application.Messaging;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Domain.Auditing;
+using BaseAuth.Foundation.Domain.Entities;
+using BaseAuth.Foundation.Infrastructure.Auditing;
+using BaseAuth.Foundation.Infrastructure.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -11,7 +17,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Persistence;
 
 /// <summary>
 /// Interceptor <c>SaveChanges</c> cua moi <c>&lt;TenModule&gt;DbContext</c> (KTB-BB-01, KTB-DE-02, KTB-IDEM-01). Thu tu: (0) mo giao dich muon khi scope dang trong

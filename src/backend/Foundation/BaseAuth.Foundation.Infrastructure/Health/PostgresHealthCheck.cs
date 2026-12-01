@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Npgsql;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Health;
 
 /// <summary>
 /// Health check PostgreSQL cho <c>/health/ready</c> (KTB-BFF-03): mo ket noi tu <see cref="NpgsqlDataSource"/> va chay <c>SELECT 1</c> trong han <see cref="HanKiemTraGiay"/>.
@@ -18,7 +18,7 @@ public sealed class PostgresHealthCheck(IServiceProvider dichVu, IConfiguration 
 
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(cauHinh.GetConnectionString(BuildingBlocksInfrastructureExtensions.TenChuoiKetNoiCsdl)))
+        if (string.IsNullOrWhiteSpace(cauHinh.GetConnectionString(FoundationInfrastructureExtensions.TenChuoiKetNoiCsdl)))
         {
             return HealthCheckResult.Unhealthy("Chưa cấu hình chuỗi kết nối PostgreSQL.");
         }

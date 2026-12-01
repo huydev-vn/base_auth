@@ -1,8 +1,9 @@
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Application.Pipeline;
+using BaseAuth.Foundation.Domain.Results;
 using FluentValidation;
 using FluentValidation.Results;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Querying;
 
 /// <summary>Quy tac FluentValidation cho tham so <c>sort</c> (API-09) dung trong validator cua slice <c>LayDanhSach</c>.</summary>
 public static class SapXepRuleBuilderExtensions

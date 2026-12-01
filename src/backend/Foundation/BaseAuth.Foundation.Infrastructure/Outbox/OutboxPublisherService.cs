@@ -1,8 +1,10 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using BaseAuth.Foundation.Infrastructure.Migrations;
+using BaseAuth.Foundation.Infrastructure.Persistence;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Outbox;
 
 /// <summary>
 /// Dich vu nen phat outbox trong host Api (KTB-OB-03): voi moi module da dang ky, lap theo chu ky goi <see cref="OutboxProcessor"/>. Con viec thi quet tiep ngay;

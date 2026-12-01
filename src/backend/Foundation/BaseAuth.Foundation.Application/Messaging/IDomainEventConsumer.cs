@@ -1,6 +1,6 @@
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Domain.Entities;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Messaging;
 
 /// <summary>
 /// Handler domain event trong module (KTB-DE-01..03): interceptor <c>SaveChanges</c> goi dong bo, cung scope DI, cung <c>DbContext</c> va cung giao dich voi

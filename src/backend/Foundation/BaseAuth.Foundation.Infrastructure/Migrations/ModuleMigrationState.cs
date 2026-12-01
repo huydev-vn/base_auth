@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Migrations;
 
 /// <summary>
 /// Trang thai migration cua cac module sau khi host khoi dong (KTB-DL-05, CSDL-22): <see cref="SanSang"/> khi da ap dung xong (Development) hoac khong con

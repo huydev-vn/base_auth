@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Domain.UnitTests;
+namespace BaseAuth.Foundation.Domain.UnitTests;
 
 internal static class GioiHanMau
 {

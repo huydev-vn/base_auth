@@ -178,10 +178,10 @@
           "xunit.v3.runner.common": "[3.2.2]"
         }
       },
-      "baseauth.buildingblocks.contracts": {
+      "baseauth.foundation.contracts": {
         "type": "Project"
       },
-      "baseauth.buildingblocks.domain": {
+      "baseauth.foundation.domain": {
         "type": "Project"
       }
     }

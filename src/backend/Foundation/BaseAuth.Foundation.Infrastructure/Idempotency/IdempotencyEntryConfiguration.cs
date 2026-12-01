@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using BaseAuth.Foundation.Contracts;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Idempotency;
 
 /// <summary>Anh xa bang <c>&lt;schema&gt;.idempotency_key</c> (CSDL-20, KTB-IDEM-01): khoa duy nhat theo chu the; enum luu text kem check do <c>UseModuleConventions</c> them.</summary>
 internal sealed class IdempotencyEntryConfiguration : IEntityTypeConfiguration<IdempotencyEntry>

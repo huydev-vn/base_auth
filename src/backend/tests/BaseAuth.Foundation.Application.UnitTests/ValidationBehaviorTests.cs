@@ -1,10 +1,12 @@
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Application.Idempotency;
+using BaseAuth.Foundation.Application.Pipeline;
+using BaseAuth.Foundation.Domain.Results;
 using FluentValidation;
 using Mediator;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Application.UnitTests;
+namespace BaseAuth.Foundation.Application.UnitTests;
 
 /// <summary>Nghiem thu GD2-BB-02: request khong hop le khong toi handler; moi vi pham tra mot lan theo API-08.</summary>
 public sealed class ValidationBehaviorTests

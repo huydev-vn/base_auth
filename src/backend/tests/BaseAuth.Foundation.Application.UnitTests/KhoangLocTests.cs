@@ -1,7 +1,8 @@
 using Shouldly;
 using Xunit;
+using BaseAuth.Foundation.Application.Querying;
 
-namespace BaseAuth.BuildingBlocks.Application.UnitTests;
+namespace BaseAuth.Foundation.Application.UnitTests;
 
 public sealed class KhoangLocTests
 {

@@ -1,5 +1,5 @@
-using BaseAuth.BuildingBlocks.Application;
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Application.Idempotency;
+using BaseAuth.Foundation.Contracts;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 using Xunit;

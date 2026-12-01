@@ -1,6 +1,6 @@
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Contracts;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Auditing;
 
 /// <summary>Thong tin chup tai module phat luc su viec xay ra, dung chung cho moi ban ghi kiem toan cua mot lan luu (NK-02, NK-10 muc 1).</summary>
 /// <param name="ThoiDiem">Thoi diem su viec (<c>TimeProvider</c>), da lam tron micro giay.</param>

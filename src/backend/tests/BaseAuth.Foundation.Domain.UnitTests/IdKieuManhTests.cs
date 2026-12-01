@@ -1,8 +1,8 @@
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Domain.Entities;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Domain.UnitTests;
+namespace BaseAuth.Foundation.Domain.UnitTests;
 
 /// <summary>Kiem chung ADR-0021: Id kieu manh la UUID v7, nibble phien ban 7, bien the RFC 9562, 48 bit dau la mili giay Unix.</summary>
 public sealed class IdKieuManhTests

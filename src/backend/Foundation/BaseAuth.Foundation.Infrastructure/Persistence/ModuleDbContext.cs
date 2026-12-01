@@ -1,6 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using BaseAuth.Foundation.Infrastructure.Idempotency;
+using BaseAuth.Foundation.Infrastructure.Inbox;
+using BaseAuth.Foundation.Infrastructure.Outbox;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Persistence;
 
 /// <summary>
 /// Lop nen <c>DbContext</c> cua moi module (KTB-DL-01): dung mot schema, them ba bang ky thuat <c>outbox</c>, <c>inbox</c>, <c>idempotency_key</c> vao schema do

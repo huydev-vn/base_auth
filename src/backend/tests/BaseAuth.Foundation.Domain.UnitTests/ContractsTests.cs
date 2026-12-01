@@ -1,8 +1,8 @@
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Contracts;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Domain.UnitTests;
+namespace BaseAuth.Foundation.Domain.UnitTests;
 
 public sealed class ContractsTests
 {

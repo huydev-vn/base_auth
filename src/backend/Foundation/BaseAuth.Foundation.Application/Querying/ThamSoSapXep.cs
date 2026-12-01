@@ -1,6 +1,7 @@
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Application.Pipeline;
+using BaseAuth.Foundation.Domain.Results;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Querying;
 
 /// <summary>
 /// Doc tham so <c>sort</c> (API-09): camelCase, phan cach <c>,</c>, <c>-</c> la giam dan (<c>-thoiDiemTao,ten</c>), toi da 3 truong, thuoc danh sach cho phep cua

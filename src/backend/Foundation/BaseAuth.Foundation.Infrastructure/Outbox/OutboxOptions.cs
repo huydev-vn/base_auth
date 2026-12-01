@@ -1,12 +1,12 @@
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Outbox;
 
 /// <summary>
-/// Cau hinh dich vu phat outbox (KTB-OB-03 muc 5, DT-KHAC-06): section <c>BuildingBlocks:Outbox</c>. Mac dinh chot o <c>GD2-BB-03</c>.
+/// Cau hinh dich vu phat outbox (KTB-OB-03 muc 5, DT-KHAC-06): section <c>Foundation:Outbox</c>. Mac dinh chot o <c>GD2-BB-03</c>.
 /// </summary>
 public sealed class OutboxOptions
 {
     /// <summary>Duong dan section trong cau hinh.</summary>
-    public const string TenSection = "BuildingBlocks:Outbox";
+    public const string TenSection = "Foundation:Outbox";
 
     /// <summary>Thoi gian thue toi thieu (giay) bat buoc luc khoi dong (KTB-OB-03 muc 5).</summary>
     public const int ThoiGianThueToiThieuGiay = 60;

@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Outbox;
 
 /// <summary>
 /// Dong outbox trong schema tung module (KTB-OB-02, CSDL-20): mot dong mot integration event, ghi cung <c>SaveChangesAsync</c> voi thay doi nghiep vu.

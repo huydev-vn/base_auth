@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace BaseAuth.BuildingBlocks.Application.UnitTests;
+namespace BaseAuth.Foundation.Application.UnitTests;
 
 /// <summary>Logger gia ghi lai moi dong log de test kiem tra muc, EventId va noi dung.</summary>
 internal sealed class LoggerGia<T> : ILogger<T>

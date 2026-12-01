@@ -1,11 +1,12 @@
 using System.Text.Json;
-using BaseAuth.BuildingBlocks.Application;
-using BaseAuth.BuildingBlocks.Contracts;
-using BaseAuth.BuildingBlocks.Infrastructure;
+using BaseAuth.Foundation.Application.Pipeline;
+using BaseAuth.Foundation.Application.Security;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Infrastructure.Export;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure.UnitTests;
+namespace BaseAuth.Foundation.Infrastructure.UnitTests;
 
 /// <summary>DT-I18N-03: xuat ma loi, permission code, enum cho frontend.</summary>
 public sealed class MaLoiQuyenHanGiaTriExporterTests

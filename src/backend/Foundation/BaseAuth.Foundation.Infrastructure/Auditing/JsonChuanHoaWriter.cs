@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Domain.Entities;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Auditing;
 
 /// <summary>
 /// Tao chuoi JSON chuan hoa cho nhat ky (NK-08, CSDL-19): mot doi tuong, khoa sap xep ordinal tang dan, khong khoang trang thua, UTF-8,

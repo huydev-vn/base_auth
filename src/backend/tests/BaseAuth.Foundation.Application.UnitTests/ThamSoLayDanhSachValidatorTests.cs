@@ -1,9 +1,11 @@
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Application.Pipeline;
+using BaseAuth.Foundation.Application.Querying;
+using BaseAuth.Foundation.Domain.Results;
 using FluentValidation;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Application.UnitTests;
+namespace BaseAuth.Foundation.Application.UnitTests;
 
 /// <summary>Bien cua API-09: page=0, pageSize=0, 101, tich 10 001; q 1..200 ky tu sau trim.</summary>
 public sealed class ThamSoLayDanhSachValidatorTests

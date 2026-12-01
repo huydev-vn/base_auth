@@ -1,6 +1,6 @@
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Domain.Results;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Authorization;
 
 /// <summary>
 /// Dung va doc <see cref="Result"/>/<see cref="Result{T}"/> theo kieu phan hoi <typeparamref name="TResponse"/> cua pipeline: pipeline khong biet <c>T</c>

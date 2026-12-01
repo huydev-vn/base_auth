@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application;
 
 /// <summary>
 /// Command dang chay trong scope DI (NK-08): pipeline behavior cua command dat <see cref="Dat"/> truoc khi goi handler; interceptor <c>SaveChanges</c> doc

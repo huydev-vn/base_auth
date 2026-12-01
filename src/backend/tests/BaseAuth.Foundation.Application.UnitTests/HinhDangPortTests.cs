@@ -1,11 +1,14 @@
 using System.Reflection;
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Application.Authorization;
+using BaseAuth.Foundation.Application.Messaging;
+using BaseAuth.Foundation.Application.Security;
+using BaseAuth.Foundation.Contracts;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Application.UnitTests;
+namespace BaseAuth.Foundation.Application.UnitTests;
 
-/// <summary>Hinh dang abstraction cua BB.Application theo KTB-GT-08, KTB-HOST-01, KTB-OB-01, DT-TRON-07.</summary>
+/// <summary>Hinh dang abstraction cua Foundation.Application theo KTB-GT-08, KTB-HOST-01, KTB-OB-01, DT-TRON-07.</summary>
 public sealed class HinhDangPortTests
 {
     private const BindingFlags ThanhVienCongKhai = BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly;

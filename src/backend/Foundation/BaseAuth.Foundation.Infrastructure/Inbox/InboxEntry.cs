@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Inbox;
 
 /// <summary>
 /// Dong inbox o module nhan (KTB-OB-04): cap (<see cref="SuKienId"/>, <see cref="TenHandler"/>) da xu ly; ghi cung giao dich voi thay doi nghiep vu cua handler.

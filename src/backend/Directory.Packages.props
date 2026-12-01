@@ -17,7 +17,7 @@
     <PackageVersion Include="Shouldly" Version="4.3.0" />
   </ItemGroup>
 
-  <ItemGroup Label="Building Blocks va Application (ADR-BE-03, ADR-0009, ADR-0007)">
+  <ItemGroup Label="Foundation va Application (ADR-BE-03, ADR-0009, ADR-0007)">
     <PackageVersion Include="Mediator.Abstractions" Version="3.0.2" />
     <PackageVersion Include="Mediator.SourceGenerator" Version="3.0.2" />
     <PackageVersion Include="FluentValidation" Version="12.1.1" />
@@ -25,7 +25,7 @@
     <PackageVersion Include="Riok.Mapperly" Version="4.3.1" />
   </ItemGroup>
 
-  <ItemGroup Label="BuildingBlocks.Infrastructure (GD2-BB-03, ADR-0007, thu-vien.md)">
+  <ItemGroup Label="Foundation.Infrastructure (GD2-BB-03, ADR-0007, thu-vien.md)">
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.13" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.13" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />

@@ -1,12 +1,16 @@
 using System.Text.Json;
-using BaseAuth.BuildingBlocks.Application;
-using BaseAuth.BuildingBlocks.Contracts;
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Application.Security;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Domain.Auditing;
+using BaseAuth.Foundation.Domain.Entities;
+using BaseAuth.Foundation.Infrastructure.Idempotency;
+using BaseAuth.Foundation.Infrastructure.Inbox;
+using BaseAuth.Foundation.Infrastructure.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Auditing;
 
 /// <summary>
 /// Bo tao ban ghi kiem toan tu change tracker (NK-07, NK-08): moi entity thay doi trong mot lan luu sinh mot ban ghi.

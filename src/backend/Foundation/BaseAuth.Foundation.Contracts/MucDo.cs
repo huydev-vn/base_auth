@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Contracts;
+namespace BaseAuth.Foundation.Contracts;
 
 /// <summary>
 /// Muc do cua su kien an ninh (NK-05). Muc la hang theo <see cref="LoaiSuKien"/>, khai bao mot cho trong NhatKy; module phat khong tu chon muc.

@@ -1,9 +1,9 @@
-using BaseAuth.BuildingBlocks.Contracts;
-using BaseAuth.BuildingBlocks.Infrastructure;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Infrastructure.Auditing;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure.UnitTests;
+namespace BaseAuth.Foundation.Infrastructure.UnitTests;
 
 /// <summary>NK-08: JSON chuan hoa — khoa sap xep ordinal, khong khoang trang, dinh dang gia tri co dinh.</summary>
 public sealed class JsonChuanHoaWriterTests

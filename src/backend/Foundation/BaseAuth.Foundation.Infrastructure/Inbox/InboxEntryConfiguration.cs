@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Inbox;
 
 /// <summary>Anh xa bang <c>&lt;schema&gt;.inbox</c> (KTB-OB-04, CSDL-20): cap (su_kien_id, ten_handler) duy nhat.</summary>
 internal sealed class InboxEntryConfiguration : IEntityTypeConfiguration<InboxEntry>

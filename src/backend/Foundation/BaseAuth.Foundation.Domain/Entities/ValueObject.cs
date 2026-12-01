@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Domain;
+namespace BaseAuth.Foundation.Domain.Entities;
 
 /// <summary>Value object: bang nhau khi cung kieu va cung cac thanh phan so sanh; thanh phan bat bien do lop con bao dam.</summary>
 public abstract class ValueObject : IEquatable<ValueObject>

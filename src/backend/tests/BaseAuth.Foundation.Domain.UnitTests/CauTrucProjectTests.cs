@@ -1,18 +1,18 @@
 using System.Reflection;
 using System.Xml.Linq;
-using BaseAuth.BuildingBlocks.Contracts;
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Domain.Entities;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Domain.UnitTests;
+namespace BaseAuth.Foundation.Domain.UnitTests;
 
-/// <summary>Nghiem thu KTB-BB-01/02: BB.Domain, BB.Contracts khong co PackageReference, khong tham chieu BB nao khac.</summary>
+/// <summary>Nghiem thu KTB-BB-01/02: Foundation.Domain, Foundation.Contracts khong co PackageReference, khong tham chieu BB nao khac.</summary>
 public sealed class CauTrucProjectTests
 {
     [Theory]
-    [InlineData("BaseAuth.BuildingBlocks.Domain")]
-    [InlineData("BaseAuth.BuildingBlocks.Contracts")]
+    [InlineData("BaseAuth.Foundation.Domain")]
+    [InlineData("BaseAuth.Foundation.Contracts")]
     public void Csproj_BuildingBlockLop_KhongCoPackageReferenceVaProjectReference(string tenProject)
     {
         var duongDan = TimCsproj(tenProject);
@@ -84,7 +84,7 @@ public sealed class CauTrucProjectTests
         }
 
         thuMuc.ShouldNotBeNull("Khong tim thay BaseAuth.slnx tu thu muc chay test.");
-        var duongDan = Path.Combine(thuMuc.FullName, "BuildingBlocks", tenProject, tenProject + ".csproj");
+        var duongDan = Path.Combine(thuMuc.FullName, "Foundation", tenProject, tenProject + ".csproj");
         File.Exists(duongDan).ShouldBeTrue(duongDan);
         return duongDan;
     }

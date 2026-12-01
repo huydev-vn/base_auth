@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Pipeline;
 
 /// <summary>Ma loi theo truong cua loi validation (API-08), dung cho <c>WithErrorCode</c> cua validator. Tap dong theo bang API-08.</summary>
 public static class MaLoiTruong

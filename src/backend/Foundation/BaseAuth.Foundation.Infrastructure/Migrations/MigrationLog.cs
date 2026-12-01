@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Migrations;
 
 internal static partial class MigrationLog
 {

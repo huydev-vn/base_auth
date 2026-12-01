@@ -10,8 +10,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\BuildingBlocks\BaseAuth.BuildingBlocks.Application\BaseAuth.BuildingBlocks.Application.csproj" />
-    <ProjectReference Include="..\..\BuildingBlocks\BaseAuth.BuildingBlocks.Infrastructure\BaseAuth.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Foundation\BaseAuth.Foundation.Application\BaseAuth.Foundation.Application.csproj" />
+    <ProjectReference Include="..\..\Foundation\BaseAuth.Foundation.Infrastructure\BaseAuth.Foundation.Infrastructure.csproj" />
     <ProjectReference Include="..\BaseAuth.ServiceDefaults\BaseAuth.ServiceDefaults.csproj" />
   </ItemGroup>
 

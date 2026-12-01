@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Outbox;
 
 /// <summary>Kiem tra <see cref="OutboxOptions"/> luc khoi dong (KTB-OB-03 muc 5): T &gt;= 60 giay va moi gia tri duong; sai thi host khong khoi dong.</summary>
 public sealed class OutboxOptionsValidator : IValidateOptions<OutboxOptions>

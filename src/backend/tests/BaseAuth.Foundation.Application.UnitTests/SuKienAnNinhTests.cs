@@ -1,8 +1,9 @@
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Application.Security;
+using BaseAuth.Foundation.Contracts;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Application.UnitTests;
+namespace BaseAuth.Foundation.Application.UnitTests;
 
 public sealed class SuKienAnNinhTests
 {

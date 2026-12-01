@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Contracts;
+namespace BaseAuth.Foundation.Contracts;
 
 /// <summary>Loai chu the thuc hien hanh dong; luon di cap voi <c>chu_the_id</c>.</summary>
 public enum LoaiChuThe

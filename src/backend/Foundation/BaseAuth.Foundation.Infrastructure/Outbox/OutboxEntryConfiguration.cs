@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Outbox;
 
 /// <summary>Anh xa bang <c>&lt;schema&gt;.outbox</c> (KTB-OB-02, CSDL-19, CSDL-20): chi muc mot phan tren dong chua xu ly xong.</summary>
 internal sealed class OutboxEntryConfiguration : IEntityTypeConfiguration<OutboxEntry>

@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Contracts;
+namespace BaseAuth.Foundation.Contracts;
 
 /// <summary>
 /// Mot ban ghi kiem toan chup tai module phat luc su viec xay ra (NK-02, NK-08, NK-10). <see cref="GiaTriCu"/>/<see cref="GiaTriMoi"/> la chuoi JSON

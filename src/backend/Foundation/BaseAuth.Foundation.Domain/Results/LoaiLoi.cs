@@ -1,8 +1,8 @@
-namespace BaseAuth.BuildingBlocks.Domain;
+namespace BaseAuth.Foundation.Domain.Results;
 
 /// <summary>
 /// Loai loi mien (KTB-LOI-01). Khong mang ma HTTP (KTB-AT-39); anh xa sang HTTP chi o <c>ToHttpResult</c> (KTB-LOI-03).
-/// Ba loai dau do module tao; hai loai sau chi do BuildingBlocks tao.
+/// Ba loai dau do module tao; hai loai sau chi do Foundation tao.
 /// </summary>
 public enum LoaiLoi
 {

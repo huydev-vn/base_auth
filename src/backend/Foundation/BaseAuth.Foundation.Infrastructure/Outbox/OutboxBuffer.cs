@@ -1,6 +1,6 @@
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Contracts;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Outbox;
 
 /// <summary>
 /// Bo dem integration event cho outbox trong scope DI (KTB-OB-01): <see cref="OutboxService"/> chi dua event vao day (khong I/O, khong luu); interceptor

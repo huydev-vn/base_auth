@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging;
 
-namespace BaseAuth.BuildingBlocks.Application.UnitTests;
+namespace BaseAuth.Foundation.Application.UnitTests;
 
 internal sealed record BanGhiLog(LogLevel Muc, int MaSuKien, string NoiDung, Exception? NgoaiLe);

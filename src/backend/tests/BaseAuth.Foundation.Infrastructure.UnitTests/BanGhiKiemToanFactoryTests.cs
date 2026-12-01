@@ -1,8 +1,8 @@
-using BaseAuth.BuildingBlocks.Infrastructure;
+using BaseAuth.Foundation.Infrastructure.Auditing;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure.UnitTests;
+namespace BaseAuth.Foundation.Infrastructure.UnitTests;
 
 /// <summary>NK-08, NK-13: nhan dien thuoc tinh bi mat theo ten (bo han khoa khoi nhat ky kiem toan).</summary>
 public sealed class BanGhiKiemToanFactoryTests

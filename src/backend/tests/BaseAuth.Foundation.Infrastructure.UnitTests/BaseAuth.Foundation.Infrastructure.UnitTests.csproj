@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\BuildingBlocks\BaseAuth.BuildingBlocks.Infrastructure\BaseAuth.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Foundation\BaseAuth.Foundation.Infrastructure\BaseAuth.Foundation.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

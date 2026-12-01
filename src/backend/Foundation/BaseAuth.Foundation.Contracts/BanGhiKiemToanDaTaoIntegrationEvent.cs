@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Contracts;
+namespace BaseAuth.Foundation.Contracts;
 
 /// <summary>
 /// Integration event dung chung thu nhat (KTB-GT-06, NK-10): moi module phat (interceptor <c>SaveChanges</c> dua vao outbox cua module dang luu),

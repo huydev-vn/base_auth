@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Domain;
+namespace BaseAuth.Foundation.Domain.Entities;
 
 /// <summary>
 /// Goc cua domain event (KTB-DE-01): chi co hieu luc trong module phat. Ten lop theo mau <c>&lt;KhaiNiem&gt;&lt;DongTuQuaKhu&gt;DomainEvent</c>.

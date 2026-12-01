@@ -1,10 +1,10 @@
-using BaseAuth.BuildingBlocks.Infrastructure;
+using BaseAuth.Foundation.Infrastructure.Outbox;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure.UnitTests;
+namespace BaseAuth.Foundation.Infrastructure.UnitTests;
 
-/// <summary>KTB-OB-03 muc 5: Options <c>BuildingBlocks:Outbox:...</c>, backoff luy thua co tran, kiem tra luc khoi dong T &gt;= 60 giay.</summary>
+/// <summary>KTB-OB-03 muc 5: Options <c>Foundation:Outbox:...</c>, backoff luy thua co tran, kiem tra luc khoi dong T &gt;= 60 giay.</summary>
 public sealed class OutboxOptionsTests
 {
     private readonly OutboxOptionsValidator _boKiemTra = new();

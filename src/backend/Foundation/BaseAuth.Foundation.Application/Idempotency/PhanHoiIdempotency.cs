@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Idempotency;
 
 /// <summary>Phan hoi can luu khi hoan tat (KTB-IDEM-01 (c)); than phai la JSON hop le va khong qua 65 536 byte (API-13 muc 7), do filter bao dam.</summary>
 /// <param name="MaTrangThai">Ma trang thai HTTP.</param>

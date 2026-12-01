@@ -1,9 +1,9 @@
-using BaseAuth.BuildingBlocks.Contracts;
-using BaseAuth.BuildingBlocks.Infrastructure;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Infrastructure.Messaging;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure.UnitTests;
+namespace BaseAuth.Foundation.Infrastructure.UnitTests;
 
 public sealed class IntegrationEventRegistryTests
 {

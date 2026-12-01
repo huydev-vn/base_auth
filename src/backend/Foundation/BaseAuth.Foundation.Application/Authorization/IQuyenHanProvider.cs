@@ -1,6 +1,6 @@
-using BaseAuth.BuildingBlocks.Contracts;
+using BaseAuth.Foundation.Contracts;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Authorization;
 
 /// <summary>
 /// Port tra danh sach ma quyen han hieu luc cua chu the (KTB-GT-08). Dung mot module cai dat: PhanQuyen (<c>Infrastructure</c>). Ket qua cache

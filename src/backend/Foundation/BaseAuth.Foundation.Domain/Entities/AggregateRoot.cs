@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Domain;
+namespace BaseAuth.Foundation.Domain.Entities;
 
 /// <summary>Lop nen aggregate root: ghi nhan domain event khi trang thai doi, ha tang lay qua <see cref="IAggregateRoot"/>.</summary>
 /// <typeparam name="TId">Id kieu manh <c>&lt;KhaiNiem&gt;Id</c>.</typeparam>

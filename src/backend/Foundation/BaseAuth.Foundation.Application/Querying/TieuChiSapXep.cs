@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Querying;
 
 /// <summary>Mot tieu chi sap xep (API-09): ten truong camelCase va huong. <c>-truong</c> la giam dan.</summary>
 /// <param name="Truong">Ten truong camelCase thuoc danh sach cho phep cua slice.</param>

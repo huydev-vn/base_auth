@@ -1,8 +1,8 @@
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Domain.Results;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Domain.UnitTests;
+namespace BaseAuth.Foundation.Domain.UnitTests;
 
 public sealed class ResultTests
 {

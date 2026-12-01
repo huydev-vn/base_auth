@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Contracts;
+namespace BaseAuth.Foundation.Contracts;
 
 /// <summary>Ket qua phan trang chuan (API-10): <c>danhSach</c> khong bao gio null, <c>page</c>, <c>pageSize</c>, <c>soBanGhi</c>.</summary>
 /// <typeparam name="T">Kieu phan tu.</typeparam>

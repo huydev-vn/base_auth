@@ -1,7 +1,10 @@
-using BaseAuth.BuildingBlocks.Application;
-using BaseAuth.BuildingBlocks.Contracts;
-using BaseAuth.BuildingBlocks.Domain;
-using BaseAuth.BuildingBlocks.Infrastructure;
+using BaseAuth.Foundation.Application;
+using BaseAuth.Foundation.Application.Authorization;
+using BaseAuth.Foundation.Application.Idempotency;
+using BaseAuth.Foundation.Application.Messaging;
+using BaseAuth.Foundation.Contracts;
+using BaseAuth.Foundation.Domain.Entities;
+using BaseAuth.Foundation.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;

@@ -5,14 +5,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Khai bao mac dinh Mapperly chi link vao *.Modules.*.Application (src/backend/Directory.Build.targets, ADR-0009 QD 2); khong bien dich trong chinh project nay. -->
+    <Compile Remove="Mapping\MapperlyMacDinh.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Mediator.Abstractions" />
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\BaseAuth.BuildingBlocks.Domain\BaseAuth.BuildingBlocks.Domain.csproj" />
-    <ProjectReference Include="..\BaseAuth.BuildingBlocks.Contracts\BaseAuth.BuildingBlocks.Contracts.csproj" />
+    <ProjectReference Include="..\BaseAuth.Foundation.Domain\BaseAuth.Foundation.Domain.csproj" />
+    <ProjectReference Include="..\BaseAuth.Foundation.Contracts\BaseAuth.Foundation.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

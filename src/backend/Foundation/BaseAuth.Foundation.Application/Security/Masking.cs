@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Security;
 
 /// <summary>
 /// Che mot phan du lieu ca nhan khi ghi nhat ky kiem toan, log, DTO danh sach (NK-08, NK-13, API-10). Ham thuan khiet, khong I/O. Quy tac:

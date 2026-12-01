@@ -1,10 +1,11 @@
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Application.Pipeline;
+using BaseAuth.Foundation.Domain.Results;
 using Mediator;
 using Microsoft.Extensions.Logging;
 using Shouldly;
 using Xunit;
 
-namespace BaseAuth.BuildingBlocks.Application.UnitTests;
+namespace BaseAuth.Foundation.Application.UnitTests;
 
 public sealed class LoggingBehaviorTests
 {

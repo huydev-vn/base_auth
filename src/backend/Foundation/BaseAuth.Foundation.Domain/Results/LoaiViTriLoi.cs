@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Domain;
+namespace BaseAuth.Foundation.Domain.Results;
 
 /// <summary>Noi phat sinh loi theo truong (API-08): <c>pointer</c> cho than JSON, <c>parameter</c> cho query/route/header.</summary>
 public enum LoaiViTriLoi

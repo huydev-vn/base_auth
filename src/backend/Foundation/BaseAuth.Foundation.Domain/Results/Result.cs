@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Domain;
+namespace BaseAuth.Foundation.Domain.Results;
 
 /// <summary>Ket qua khong co gia tri tra ve (KTB-LOI-01): thanh cong, hoac that bai kem <see cref="LoiMien"/>. Bat bien; bang nhau khi cung thanh cong hoac cung that bai voi loi bang nhau.</summary>
 public sealed class Result : IEquatable<Result>

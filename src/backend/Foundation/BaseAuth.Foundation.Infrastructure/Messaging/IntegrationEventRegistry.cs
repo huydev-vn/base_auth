@@ -1,4 +1,4 @@
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Messaging;
 
 /// <summary>
 /// Danh muc kieu integration event theo ten day du luu o outbox va handler da dang ky (khong quet assembly, ADR-BE-07). Mot kieu nam trong danh muc khi co handler

@@ -57,7 +57,7 @@ public sealed class MediatorVaMapperlyTests
     [Fact]
     public void MauMapperly_KhiDocKhaiBaoMacDinh_BatBuocAnhXaCaHaiPhia()
     {
-        var mau = File.ReadAllText(Path.Combine(ThuMucRepo.Backend, "BuildingBlocks", "Mapperly", "MapperlyMacDinh.cs"));
+        var mau = File.ReadAllText(Path.Combine(ThuMucRepo.Backend, "Foundation", "BaseAuth.Foundation.Application", "Mapping", "MapperlyMacDinh.cs"));
 
         mau.ShouldContain("[assembly: MapperDefaults(RequiredMappingStrategy = RequiredMappingStrategy.Both)]");
     }
@@ -69,11 +69,11 @@ public sealed class MediatorVaMapperlyTests
 
         var nhom = tep.Descendants("ItemGroup").Single(g => g.Attribute("Condition")?.Value.Contains(".Modules.", StringComparison.Ordinal) == true);
         nhom.Attribute("Condition")!.Value.ShouldContain(".Application");
-        nhom.Elements("Compile").Single().Attribute("Include")!.Value.ShouldEndWith("BuildingBlocks/Mapperly/MapperlyMacDinh.cs");
+        nhom.Elements("Compile").Single().Attribute("Include")!.Value.ShouldEndWith("Foundation/BaseAuth.Foundation.Application/Mapping/MapperlyMacDinh.cs");
     }
 
     [Fact]
-    public void DirectoryPackages_KhiDocPhienBan_GhimDungBonGoiBuildingBlocksApplication()
+    public void DirectoryPackages_KhiDocPhienBan_GhimDungBonGoiFoundationApplication()
     {
         var phienBan = XDocument.Load(Path.Combine(ThuMucRepo.Backend, "Directory.Packages.props")).Descendants("PackageVersion")
             .ToDictionary(p => p.Attribute("Include")!.Value, p => p.Attribute("Version")!.Value, StringComparer.Ordinal);

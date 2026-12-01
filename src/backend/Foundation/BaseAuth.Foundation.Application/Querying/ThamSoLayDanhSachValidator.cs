@@ -1,8 +1,9 @@
-using BaseAuth.BuildingBlocks.Domain;
+using BaseAuth.Foundation.Application.Pipeline;
+using BaseAuth.Foundation.Domain.Results;
 using FluentValidation;
 using FluentValidation.Results;
 
-namespace BaseAuth.BuildingBlocks.Application;
+namespace BaseAuth.Foundation.Application.Querying;
 
 /// <summary>Validator cua <see cref="ThamSoLayDanhSach"/> theo API-09: tra moi vi pham mot lan, khong am tham cat; loi o tham so query.</summary>
 public sealed class ThamSoLayDanhSachValidator : AbstractValidator<ThamSoLayDanhSach>

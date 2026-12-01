@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using StackExchange.Redis;
 
-namespace BaseAuth.BuildingBlocks.Infrastructure;
+namespace BaseAuth.Foundation.Infrastructure.Health;
 
 /// <summary>
 /// Health check Valkey (giao thuc Redis) cho <c>/health/ready</c> (KTB-BFF-03): <c>PING</c> trong han <see cref="HanKiemTraGiay"/>. Chi kiem khi cau hinh bat
@@ -21,7 +21,7 @@ public sealed class ValkeyHealthCheck(IConfiguration cauHinh) : IHealthCheck, IA
 
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
-        var chuoiKetNoi = cauHinh.GetConnectionString(BuildingBlocksInfrastructureExtensions.TenChuoiKetNoiValkey);
+        var chuoiKetNoi = cauHinh.GetConnectionString(FoundationInfrastructureExtensions.TenChuoiKetNoiValkey);
         if (string.IsNullOrWhiteSpace(chuoiKetNoi))
         {
             return HealthCheckResult.Healthy("Valkey không bật (chưa cấu hình chuỗi kết nối).");

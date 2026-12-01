@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Text.RegularExpressions;
 
-namespace BaseAuth.BuildingBlocks.Domain;
+namespace BaseAuth.Foundation.Domain.Results;
 
 /// <summary>
 /// Loi mien bat bien (KTB-LOI-01): ma loi <c>&lt;Module&gt;.&lt;KhaiNiem&gt;.&lt;MoTaLoi&gt;</c> (DT-KHAC-01), tieu de co dinh theo ma (API-07),

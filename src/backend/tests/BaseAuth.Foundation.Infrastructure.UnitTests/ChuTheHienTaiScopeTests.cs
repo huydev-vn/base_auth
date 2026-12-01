@@ -1,6 +1,5 @@
 using BaseAuth.Foundation.Contracts;
 using BaseAuth.Foundation.Domain.Auditing;
-using BaseAuth.Foundation.Infrastructure.Auditing;
 using Shouldly;
 using Xunit;
 

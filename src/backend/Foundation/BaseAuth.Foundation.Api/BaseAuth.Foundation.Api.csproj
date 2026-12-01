@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- KTB-BB-01: Foundation.Api = thanh phan HTTP dung chung. Goi: Microsoft.AspNetCore.App, Asp.Versioning.Http, Microsoft.AspNetCore.OpenApi; Scalar.AspNetCore la giao dien /scalar (API-20, thu-vien.md 2.1). Khong EF Core: goi nay di vao image bff (KTB-BFF-01, KTB-AT-27). -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Asp.Versioning.Http" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BaseAuth.Foundation.Domain\BaseAuth.Foundation.Domain.csproj" />
+    <ProjectReference Include="..\BaseAuth.Foundation.Application\BaseAuth.Foundation.Application.csproj" />
+    <ProjectReference Include="..\BaseAuth.Foundation.Contracts\BaseAuth.Foundation.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

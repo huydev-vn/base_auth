@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using System.Reflection;
 using System.Text.Json;
 using BaseAuth.Foundation.Application;
@@ -35,6 +36,10 @@ public sealed class ModuleSaveChangesInterceptor(string tenModule) : SaveChanges
 
     private static readonly ConcurrentDictionary<Type, MethodInfo> PhuongThucHandlerDomainEvent = new();
 
+    // Trang thai mot lan luu theo DbContext: dong outbox do interceptor them va event buffer da chuyen thanh dong. Chi go buffer khi luu thanh cong; luu loi thi go dong outbox
+    // da them khoi change tracker (lan luu lai tao lai tu buffer, khong nhan doi, khong mat).
+    private readonly ConditionalWeakTable<DbContext, TrangThaiLanLuu> _trangThai = [];
+
     private static readonly JsonSerializerOptions TuyChonJson = new(JsonSerializerDefaults.Web);
 
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result) =>
@@ -53,6 +58,8 @@ public sealed class ModuleSaveChangesInterceptor(string tenModule) : SaveChanges
         }
 
         var dichVu = LayDichVu(context);
+        var trangThai = new TrangThaiLanLuu();
+        _trangThai.AddOrUpdate(context, trangThai);
         context.ChangeTracker.DetectChanges();
 
         await MoGiaoDichMuonAsync(context, dichVu, cancellationToken).ConfigureAwait(false);
@@ -63,10 +70,42 @@ public sealed class ModuleSaveChangesInterceptor(string tenModule) : SaveChanges
         context.ChangeTracker.DetectChanges();
         CapNhatCotKiemToanVaXoaMem(context, boiCanh);
 
-        ThemOutboxKiemToan(context, boiCanh);
-        ThemOutboxDangCho(context, dichVu, boiCanh);
+        ThemOutboxKiemToan(context, boiCanh, trangThai);
+        ThemOutboxDangCho(context, dichVu, boiCanh, trangThai);
 
         return result;
+    }
+
+    public override ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(eventData);
+        if (eventData.Context is DbContext context && _trangThai.TryGetValue(context, out var trangThai))
+        {
+            _ = _trangThai.Remove(context);
+            LayDichVu(context).GetService<OutboxBuffer>()?.Go(trangThai.SuKienDaGhi);
+        }
+
+        return ValueTask.FromResult(result);
+    }
+
+    public override Task SaveChangesFailedAsync(DbContextErrorEventData eventData, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(eventData);
+        if (eventData.Context is DbContext context && _trangThai.TryGetValue(context, out var trangThai))
+        {
+            // Giao dich se rollback: bo dong outbox da them de lan luu lai khong nhan doi; event van con trong buffer nen khong mat.
+            _ = _trangThai.Remove(context);
+            foreach (var dong in trangThai.DongOutbox)
+            {
+                var entry = context.Entry(dong);
+                if (entry.State == EntityState.Added)
+                {
+                    entry.State = EntityState.Detached;
+                }
+            }
+        }
+
+        return Task.CompletedTask;
     }
 
     private static IServiceProvider LayDichVu(DbContext context) =>
@@ -194,6 +233,7 @@ public sealed class ModuleSaveChangesInterceptor(string tenModule) : SaveChanges
         for (var vong = 1; vong <= SoVongDomainEventToiDa + 1; vong++)
         {
             var danhSachSuKien = new List<DomainEvent>();
+            var danhSachGoc = new List<IAggregateRoot>();
             foreach (var entry in context.ChangeTracker.Entries().Where(e => e.Entity is IAggregateRoot).ToList())
             {
                 var goc = (IAggregateRoot)entry.Entity;
@@ -203,7 +243,7 @@ public sealed class ModuleSaveChangesInterceptor(string tenModule) : SaveChanges
                 }
 
                 danhSachSuKien.AddRange(goc.DanhSachDomainEvent);
-                goc.XoaDanhSachDomainEvent();
+                danhSachGoc.Add(goc);
             }
 
             if (danhSachSuKien.Count == 0)
@@ -216,9 +256,15 @@ public sealed class ModuleSaveChangesInterceptor(string tenModule) : SaveChanges
                 throw new InvalidOperationException($"Domain event vuot {SoVongDomainEventToiDa} vong phat (KTB-DE-02); co the co vong lap giua cac handler.");
             }
 
+            // Chi xoa event khoi aggregate SAU khi moi handler cua vong da chay xong: handler nem loi thi event con nguyen de lan luu lai khong mat (KTB-DE-03).
             foreach (var suKien in danhSachSuKien)
             {
                 await GoiHandlerAsync(dichVu, suKien, cancellationToken).ConfigureAwait(false);
+            }
+
+            foreach (var goc in danhSachGoc)
+            {
+                goc.XoaDanhSachDomainEvent();
             }
 
             context.ChangeTracker.DetectChanges();
@@ -238,7 +284,7 @@ public sealed class ModuleSaveChangesInterceptor(string tenModule) : SaveChanges
         }
     }
 
-    private static void ThemOutboxKiemToan(DbContext context, BoiCanh boiCanh)
+    private static void ThemOutboxKiemToan(DbContext context, BoiCanh boiCanh, TrangThaiLanLuu trangThai)
     {
         var danhSachBanGhi = BanGhiKiemToanFactory.Tao(context.ChangeTracker.Entries().ToList(), boiCanh.TaoBoiCanhKiemToan);
         if (danhSachBanGhi.Count == 0)
@@ -247,10 +293,10 @@ public sealed class ModuleSaveChangesInterceptor(string tenModule) : SaveChanges
         }
 
         var suKien = new BanGhiKiemToanDaTaoIntegrationEvent(Guid.CreateVersion7(boiCanh.ThoiDiem), boiCanh.ThoiDiem, boiCanh.CorrelationId, danhSachBanGhi);
-        ThemDongOutbox(context, suKien, boiCanh);
+        trangThai.DongOutbox.Add(ThemDongOutbox(context, suKien, boiCanh));
     }
 
-    private void ThemOutboxDangCho(DbContext context, IServiceProvider dichVu, BoiCanh boiCanh)
+    private void ThemOutboxDangCho(DbContext context, IServiceProvider dichVu, BoiCanh boiCanh, TrangThaiLanLuu trangThai)
     {
         var boDem = dichVu.GetService<OutboxBuffer>();
         if (boDem is null || boDem.SoLuong == 0)
@@ -258,9 +304,10 @@ public sealed class ModuleSaveChangesInterceptor(string tenModule) : SaveChanges
             return;
         }
 
-        foreach (var suKien in boDem.LayVaXoa(LaCuaModuleNay))
+        foreach (var suKien in boDem.LayDanhSach(LaCuaModuleNay))
         {
-            ThemDongOutbox(context, suKien, boiCanh);
+            trangThai.DongOutbox.Add(ThemDongOutbox(context, suKien, boiCanh));
+            trangThai.SuKienDaGhi.Add(suKien);
         }
     }
 
@@ -277,10 +324,10 @@ public sealed class ModuleSaveChangesInterceptor(string tenModule) : SaveChanges
         return string.Equals(phan[0], tenModule, StringComparison.Ordinal);
     }
 
-    private static void ThemDongOutbox(DbContext context, IntegrationEvent suKien, BoiCanh boiCanh)
+    private static OutboxEntry ThemDongOutbox(DbContext context, IntegrationEvent suKien, BoiCanh boiCanh)
     {
         var kieuEvent = suKien.GetType();
-        context.Set<OutboxEntry>().Add(new OutboxEntry
+        var dong = new OutboxEntry
         {
             Id = suKien.Id,
             TenKieu = kieuEvent.FullName ?? kieuEvent.Name,
@@ -289,7 +336,16 @@ public sealed class ModuleSaveChangesInterceptor(string tenModule) : SaveChanges
             SoLanThuLai = 0,
             ThoiDiemThuLaiTiepTheo = boiCanh.ThoiDiem,
             CorrelationId = suKien.CorrelationId,
-        });
+        };
+        _ = context.Set<OutboxEntry>().Add(dong);
+        return dong;
+    }
+
+    private sealed class TrangThaiLanLuu
+    {
+        public List<OutboxEntry> DongOutbox { get; } = [];
+
+        public List<IntegrationEvent> SuKienDaGhi { get; } = [];
     }
 
     /// <summary>Gia tri cua mot lan luu; chu the va ngu canh chi lay khi that su can (entity khong kiem toan, khong event thi khong doc).</summary>

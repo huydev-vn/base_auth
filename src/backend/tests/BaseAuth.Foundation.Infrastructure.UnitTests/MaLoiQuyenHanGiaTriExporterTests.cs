@@ -2,7 +2,7 @@ using System.Text.Json;
 using BaseAuth.Foundation.Application.Pipeline;
 using BaseAuth.Foundation.Application.Security;
 using BaseAuth.Foundation.Contracts;
-using BaseAuth.Foundation.Infrastructure.Export;
+using BaseAuth.Foundation.Infrastructure;
 using Shouldly;
 using Xunit;
 
@@ -11,12 +11,12 @@ namespace BaseAuth.Foundation.Infrastructure.UnitTests;
 /// <summary>DT-I18N-03: xuat ma loi, permission code, enum cho frontend.</summary>
 public sealed class MaLoiQuyenHanGiaTriExporterTests
 {
-    private static readonly System.Reflection.Assembly[] AssemblyBb = [typeof(MaLoiTruong).Assembly, typeof(LoaiSuKien).Assembly];
+    private static readonly System.Reflection.Assembly[] AssemblyFoundation = [typeof(MaLoiTruong).Assembly, typeof(LoaiSuKien).Assembly];
 
     [Fact]
-    public void Tao_KhiXetAssemblyBb_ChuaMaLoiTruongVaEnumContracts()
+    public void Tao_KhiXetAssemblyFoundation_ChuaMaLoiTruongVaEnumContracts()
     {
-        using var tai = JsonDocument.Parse(MaLoiQuyenHanGiaTriExporter.Tao(AssemblyBb));
+        using var tai = JsonDocument.Parse(MaLoiQuyenHanGiaTriExporter.Tao(AssemblyFoundation));
 
         var maLoi = tai.RootElement.GetProperty("maLoi").EnumerateArray().Select(p => p.GetString()).ToList();
         maLoi.ShouldContain(MaLoiTruong.KhongHopLe, StringComparer.Ordinal);
@@ -32,8 +32,8 @@ public sealed class MaLoiQuyenHanGiaTriExporterTests
     [Fact]
     public void Tao_KhiChayHaiLan_CungNoiDungOnDinhKetThucBangLf()
     {
-        var lanMot = MaLoiQuyenHanGiaTriExporter.Tao(AssemblyBb);
-        var lanHai = MaLoiQuyenHanGiaTriExporter.Tao(AssemblyBb.Reverse());
+        var lanMot = MaLoiQuyenHanGiaTriExporter.Tao(AssemblyFoundation);
+        var lanHai = MaLoiQuyenHanGiaTriExporter.Tao(AssemblyFoundation.Reverse());
 
         lanMot.ShouldBe(lanHai);
         lanMot.ShouldEndWith("}\n");

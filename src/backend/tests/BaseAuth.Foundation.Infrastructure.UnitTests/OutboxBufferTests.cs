@@ -14,7 +14,7 @@ public sealed class OutboxBufferTests
     private sealed record MauBIntegrationEvent(Guid Id, DateTimeOffset ThoiDiemTao, string CorrelationId) : IntegrationEvent(Id, ThoiDiemTao, CorrelationId);
 
     [Fact]
-    public void LayVaXoa_KhiLocTheoKieu_ChiLayEventThoaDieuKienVaGiuThuTu()
+    public void LayDanhSachVaGo_KhiLocTheoKieu_ChiLayEventThoaDieuKienVaGiuThuTu()
     {
         var boDem = new OutboxBuffer();
         var a1 = new MauAIntegrationEvent(Guid.CreateVersion7(ThoiDiem), ThoiDiem, "c1");
@@ -24,11 +24,14 @@ public sealed class OutboxBufferTests
         boDem.Them(b);
         boDem.Them(a2);
 
-        var lay = boDem.LayVaXoa(e => e is MauAIntegrationEvent);
+        var lay = boDem.LayDanhSach(e => e is MauAIntegrationEvent);
 
         lay.ShouldBe([a1, a2]);
+        boDem.SoLuong.ShouldBe(3, "Lay danh sach khong go khoi bo dem.");
+        boDem.Go(lay);
         boDem.SoLuong.ShouldBe(1);
-        boDem.LayVaXoa(_ => true).ShouldBe([b]);
+        boDem.LayDanhSach(_ => true).ShouldBe([b]);
+        boDem.Go([b]);
         boDem.SoLuong.ShouldBe(0);
     }
 

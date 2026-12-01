@@ -19,8 +19,8 @@ public sealed partial class MediatorPipelineThatTests
     {
         var khoiCauHinh = LayKhoiAddMediator().Replace("builder.Services", "services", StringComparison.Ordinal);
         var chuongTrinh = ChuongTrinhMau.Replace("// KHOI_ADD_MEDIATOR", khoiCauHinh, StringComparison.Ordinal);
-        var duongDanBb = Path.Combine(ThuMucRepo.Backend, "Foundation", "BaseAuth.Foundation.Application", "BaseAuth.Foundation.Application.csproj");
-        var csproj = CsprojMau.Replace("DUONG_DAN_BB", duongDanBb, StringComparison.Ordinal);
+        var duongDanFoundation = Path.Combine(ThuMucRepo.Backend, "Foundation", "BaseAuth.Foundation.Application", "BaseAuth.Foundation.Application.csproj");
+        var csproj = CsprojMau.Replace("DUONG_DAN_FOUNDATION", duongDanFoundation, StringComparison.Ordinal);
 
         var ketQua = await DuAnMau.ChayUngDungAsync(
             TenCsproj,
@@ -50,7 +50,7 @@ public sealed partial class MediatorPipelineThatTests
           <ItemGroup>
             <FrameworkReference Include="Microsoft.AspNetCore.App" />
             <PackageReference Include="Mediator.SourceGenerator" PrivateAssets="all" />
-            <ProjectReference Include="DUONG_DAN_BB" />
+            <ProjectReference Include="DUONG_DAN_FOUNDATION" />
           </ItemGroup>
         </Project>
         """;

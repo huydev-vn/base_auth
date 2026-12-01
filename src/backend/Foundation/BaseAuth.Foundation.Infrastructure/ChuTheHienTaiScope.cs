@@ -2,7 +2,7 @@ using BaseAuth.Foundation.Application.Authorization;
 using BaseAuth.Foundation.Contracts;
 using BaseAuth.Foundation.Domain.Auditing;
 
-namespace BaseAuth.Foundation.Infrastructure.Auditing;
+namespace BaseAuth.Foundation.Infrastructure;
 
 /// <summary>
 /// Cai dat mac dinh <see cref="IChuTheHienTai"/> cua scope DI (KTB-GT-04): scope xu ly he thong (dich vu phat outbox, lop boc inbox, seeder, tac vu nen)

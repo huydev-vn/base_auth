@@ -1,6 +1,6 @@
 using BaseAuth.Foundation.Application;
 
-namespace BaseAuth.Foundation.Infrastructure.Auditing;
+namespace BaseAuth.Foundation.Infrastructure;
 
 /// <summary>
 /// Cai dat mac dinh <see cref="INguCanhYeuCau"/> cho scope khong co HTTP (tac vu nen, outbox, seed, test): moi scope co ma tuong quan rieng (UUID v7 tu

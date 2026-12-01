@@ -10,6 +10,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\BaseAuth.Foundation.Api\BaseAuth.Foundation.Api.csproj" />
     <ProjectReference Include="..\..\Foundation\BaseAuth.Foundation.Application\BaseAuth.Foundation.Application.csproj" />
     <ProjectReference Include="..\..\Foundation\BaseAuth.Foundation.Infrastructure\BaseAuth.Foundation.Infrastructure.csproj" />
     <ProjectReference Include="..\BaseAuth.ServiceDefaults\BaseAuth.ServiceDefaults.csproj" />

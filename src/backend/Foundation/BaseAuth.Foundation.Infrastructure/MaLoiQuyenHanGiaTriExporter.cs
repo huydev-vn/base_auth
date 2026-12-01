@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 using BaseAuth.Foundation.Application.Pipeline;
 using BaseAuth.Foundation.Domain.Results;
 
-namespace BaseAuth.Foundation.Infrastructure.Export;
+namespace BaseAuth.Foundation.Infrastructure;
 
 /// <summary>
 /// Xuat ma loi, permission code va gia tri enum cho frontend (DT-I18N-03, KTF-HTTP-03): tep <c>ma-loi-quyen-han-gia-tri.generated.json</c> sinh o buoc build backend

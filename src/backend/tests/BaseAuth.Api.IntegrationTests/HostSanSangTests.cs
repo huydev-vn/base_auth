@@ -26,11 +26,16 @@ public sealed class HostSanSangTests(PostgreSqlFixture postgres)
 
     private const string DuongDanLive = "/health/live";
 
-    private static WebApplicationFactory<ApiEntryPoint> TaoNhaMay(string chuoiKetNoi, string moiTruong, string? chuoiValkey = null) =>
+    private static WebApplicationFactory<ApiEntryPoint> TaoNhaMay(string chuoiKetNoi, string moiTruong, string? chuoiValkey = null, bool choPhepHaTls = true) =>
         new WebApplicationFactory<ApiEntryPoint>().WithWebHostBuilder(builder =>
         {
             _ = builder.UseEnvironment(moiTruong);
             _ = builder.UseSetting("ConnectionStrings:baseauth-db", chuoiKetNoi);
+            if (choPhepHaTls)
+            {
+                // Testcontainers khong co TLS: ha yeu cau TLS bang co tuong minh (BM-MM-03, DV-05).
+                _ = builder.UseSetting("Foundation:KetNoiCsdl:ChoPhepHaYeuCauTls", "true");
+            }
             if (chuoiValkey is not null)
             {
                 _ = builder.UseSetting("ConnectionStrings:valkey", chuoiValkey);
@@ -63,6 +68,17 @@ public sealed class HostSanSangTests(PostgreSqlFixture postgres)
     public void HealthTags_KhiSoSanhVoiServiceDefaults_BangNhau()
     {
         HealthTags.Ready.ShouldBe(ServiceDefaultsExtensions.ReadyTag);
+    }
+
+    [Fact]
+    public async Task Production_KhiChuoiKetNoiKhongVerifyFullVaKhongCoCoHaTls_HostKhongKhoiDong()
+    {
+        var chuoi = await postgres.TaoCsdlTrongAsync().ConfigureAwait(true);
+        using var nhaMay = TaoNhaMay(chuoi, Environments.Production, choPhepHaTls: false);
+
+        var loi = Should.Throw<Exception>(() => nhaMay.CreateClient());
+
+        loi.ToString().ShouldContain("BM-MM-03");
     }
 
     [Fact]

@@ -6,6 +6,7 @@ using BaseAuth.Foundation.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using Shouldly;
 using Xunit;
 
@@ -100,8 +101,34 @@ public sealed class OutboxInboxTests(PostgreSqlFixture postgres)
         (await DemAsync(chuoi, "SELECT count(*) FROM kiem_thu.outbox WHERE thoi_diem_xu_ly_xong IS NOT NULL").ConfigureAwait(true)).ShouldBe(soSuKien);
         (await DemAsync(chuoi, "SELECT count(*) FROM kiem_thu.inbox").ConfigureAwait(true)).ShouldBe(soSuKien * 2);
         (await DemAsync(chuoi, "SELECT count(*) FROM kiem_thu.ghi_nhan_thu").ConfigureAwait(true)).ShouldBe(soSuKien * 2);
-        banSaoMot.DieuKhien.SoLanGoi.Count.ShouldBeGreaterThan(0);
-        banSaoHai.DieuKhien.SoLanGoi.Count.ShouldBeGreaterThan(0, "Ca hai ban sao deu phai xu ly mot phan (SKIP LOCKED chia lo).");
+    }
+
+    [Fact]
+    public async Task Phat_KhiMotDongDangBiKhoaBoiGiaoDichKhac_ThueLoBoQuaDongDoVaKhongCho()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var chuoi = await postgres.TaoCsdlTuMauAsync().ConfigureAwait(true);
+        using var moiTruong = MoiTruongThu.Tao(chuoi);
+        var danhSachId = await GuiSuKienAsync(moiTruong, 3).ConfigureAwait(true);
+        var idBiKhoa = danhSachId[0];
+
+        await using var ketNoi = new NpgsqlConnection(chuoi);
+        await ketNoi.OpenAsync(ct).ConfigureAwait(true);
+        await using var giaoDichGiu = await ketNoi.BeginTransactionAsync(ct).ConfigureAwait(true);
+        await using (var lenhKhoa = new NpgsqlCommand($"SELECT id FROM kiem_thu.outbox WHERE id = '{idBiKhoa}' FOR UPDATE", ketNoi, giaoDichGiu))
+        {
+            _ = await lenhKhoa.ExecuteScalarAsync(ct).ConfigureAwait(true);
+        }
+
+        var soXuLy = await LayBoXuLy(moiTruong).QuetMotLanAsync(LayModule(moiTruong), ct).WaitAsync(TimeSpan.FromSeconds(30), ct).ConfigureAwait(true);
+
+        soXuLy.ShouldBe(2, "Dong dang bi khoa phai bi bo qua (SKIP LOCKED), khong cho khoa.");
+        (await DemAsync(chuoi, $"SELECT count(*) FROM kiem_thu.outbox WHERE id = '{idBiKhoa}' AND thoi_diem_xu_ly_xong IS NULL AND ma_lan_thue IS NULL").ConfigureAwait(true)).ShouldBe(1);
+        moiTruong.DieuKhien.Dem($"{nameof(ModelThu.ThuDaXuLyHandler)}:{idBiKhoa}").ShouldBe(0);
+
+        await giaoDichGiu.CommitAsync(ct).ConfigureAwait(true);
+        (await LayBoXuLy(moiTruong).QuetMotLanAsync(LayModule(moiTruong), ct).ConfigureAwait(true)).ShouldBe(1, "Het khoa thi dong con lai duoc thue va xu ly.");
+        moiTruong.DieuKhien.Dem($"{nameof(ModelThu.ThuDaXuLyHandler)}:{idBiKhoa}").ShouldBe(1);
     }
 
     [Fact]

@@ -13,7 +13,7 @@ public sealed class CauTrucProjectTests
     [Theory]
     [InlineData("BaseAuth.Foundation.Domain")]
     [InlineData("BaseAuth.Foundation.Contracts")]
-    public void Csproj_BuildingBlockLop_KhongCoPackageReferenceVaProjectReference(string tenProject)
+    public void Csproj_FoundationLop_KhongCoPackageReferenceVaProjectReference(string tenProject)
     {
         var duongDan = TimCsproj(tenProject);
         var goc = XDocument.Load(duongDan).Root!;
@@ -26,7 +26,7 @@ public sealed class CauTrucProjectTests
     [Theory]
     [InlineData(typeof(Entity<>))]
     [InlineData(typeof(PagedResult<>))]
-    public void Assembly_BuildingBlockLop_ChiThamChieuBclVaKhongThuVien(Type kieu)
+    public void Assembly_FoundationLop_ChiThamChieuBclVaKhongThuVien(Type kieu)
     {
         var thamChieu = kieu.Assembly.GetReferencedAssemblies().Select(a => a.Name!).ToList();
 

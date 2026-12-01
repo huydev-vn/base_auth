@@ -20,17 +20,22 @@ public sealed class OutboxBuffer
         _danhSach.Add(suKien);
     }
 
-    /// <summary>Lay va go khoi bo dem cac event thoa <paramref name="dieuKien"/>, giu thu tu them.</summary>
-    public IReadOnlyList<IntegrationEvent> LayVaXoa(Func<IntegrationEvent, bool> dieuKien)
+    /// <summary>Lay ban sao danh sach event thoa <paramref name="dieuKien"/>, giu thu tu them; KHONG go khoi bo dem (chi go sau khi luu thanh cong, <see cref="Go"/>).</summary>
+    public IReadOnlyList<IntegrationEvent> LayDanhSach(Func<IntegrationEvent, bool> dieuKien)
     {
         ArgumentNullException.ThrowIfNull(dieuKien);
 
-        var lay = _danhSach.Where(dieuKien).ToList();
-        foreach (var suKien in lay)
-        {
-            _danhSach.Remove(suKien);
-        }
+        return _danhSach.Where(dieuKien).ToList();
+    }
 
-        return lay;
+    /// <summary>Go khoi bo dem cac event da ghi thanh cong vao outbox (so sanh theo tham chieu).</summary>
+    public void Go(IEnumerable<IntegrationEvent> danhSach)
+    {
+        ArgumentNullException.ThrowIfNull(danhSach);
+
+        foreach (var suKien in danhSach)
+        {
+            _ = _danhSach.Remove(suKien);
+        }
     }
 }

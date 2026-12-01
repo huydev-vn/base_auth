@@ -1,5 +1,15 @@
 {
   "maLoi": [
+    "HeThong.ConcurrencyToken.KhongHopLe",
+    "HeThong.ConcurrencyToken.XungDot",
+    "HeThong.ContentType.KhongHopLe",
+    "HeThong.IdempotencyKey.KhongHopLe",
+    "HeThong.IdempotencyKey.ViPham",
+    "HeThong.IdempotencyKey.XungDot",
+    "HeThong.Loi.KhongXacDinh",
+    "HeThong.PhamViDuLieu.TuChoiTruyCap",
+    "HeThong.QuyenHan.TuChoiTruyCap",
+    "HeThong.RateLimit.ViPham",
     "HeThong.Request.GiaTriKhongHopLe",
     "HeThong.Request.KhongCoGiaTri",
     "HeThong.Request.KhongHopLe",
@@ -7,7 +17,10 @@
     "HeThong.Request.ViPhamDoDaiToiDa",
     "HeThong.Request.ViPhamDoDaiToiThieu",
     "HeThong.Request.ViPhamGiaTriToiDa",
-    "HeThong.Request.ViPhamGiaTriToiThieu"
+    "HeThong.Request.ViPhamGiaTriToiThieu",
+    "HeThong.Request.ViPhamKichThuocToiDa",
+    "HeThong.TaiNguyen.KhongTimThay",
+    "HeThong.Token.KhongHopLe"
   ],
   "quyenHan": [],
   "giaTri": {

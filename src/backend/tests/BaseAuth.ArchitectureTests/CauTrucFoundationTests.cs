@@ -7,7 +7,7 @@ namespace BaseAuth.ArchitectureTests;
 
 /// <summary>
 /// KTB-AT-45 (KTB-CAU-01 quy tac dong 1, KTB-CAU-03, DT-NET-03 (b)): cau truc thu muc Foundation theo danh sach cho phep cua tung project, mot cap,
-/// namespace khop thu muc, khong thu muc cam (git ls-files + doc nguon).
+/// namespace khop thu muc, khong thu muc cam (git ls-files gom ca tep chua theo doi, loai tep da xoa khoi dia; doc nguon).
 /// </summary>
 public sealed partial class CauTrucFoundationTests
 {
@@ -15,15 +15,20 @@ public sealed partial class CauTrucFoundationTests
 
     private static readonly string[] CacProject = ["Domain", "Contracts", "Application", "Infrastructure", "Api"];
 
+    private const string TepLuat = "docs/rules/kien-truc-backend.md";
+
     private static readonly string[] ThuMucCam = ["Common", "Helpers", "Services", "Utils", "Adapters"];
 
-    /// <summary>Danh sach cho phep theo KTB-CAU-03. <c>Infrastructure/Export</c>: de xuat (A) cua CH-50 (<c>MaLoiQuyenHanGiaTriExporter</c>), cho cap nhat KTB-CAU-03.</summary>
+    /// <summary>
+    /// Danh sach cho phep, chep tu KTB-CAU-03 (<c>docs/rules/kien-truc-backend.md</c>, muc "Cau truc trong Foundation"); test
+    /// <see cref="DanhSachTrongTest_KhiSoVoiLuat_KhopKtbCau03"/> doc lai luat de bat lech. Sua luat bang PR tai lieu truoc, roi moi sua danh sach nay.
+    /// </summary>
     private static readonly Dictionary<string, string[]> ThuMucChoPhep = new(StringComparer.Ordinal)
     {
         ["Domain"] = ["Entities", "Auditing", "Results"],
         ["Contracts"] = [],
         ["Application"] = ["Idempotency", "Pipeline", "Querying", "Authorization", "Messaging", "Security", "Concurrency", "Mapping"],
-        ["Infrastructure"] = ["Outbox", "Inbox", "Idempotency", "Persistence", "Migrations", "Auditing", "Health", "Messaging", "Export"],
+        ["Infrastructure"] = ["Outbox", "Inbox", "Idempotency", "Persistence", "Migrations", "Auditing", "Health", "Messaging"],
         ["Api"] = ["Idempotency", "Concurrency", "Errors", "RateLimiting", "Security", "Versioning", "OpenApi", "Http", "Serialization"],
     };
 
@@ -35,6 +40,43 @@ public sealed partial class CauTrucFoundationTests
         var viPham = KiemTra(tep, DocNoiDungTuDia);
 
         viPham.ShouldBeEmpty("KTB-AT-45: sua KTB-CAU-03 va DT-NET-03 bang PR tai lieu truoc khi tao thu muc moi. " + string.Join("; ", viPham));
+    }
+
+    [Fact]
+    public void DanhSachTrongTest_KhiSoVoiLuat_KhopKtbCau03()
+    {
+        var luat = File.ReadAllLines(Path.Combine(ThuMucRepo.Goc, TepLuat));
+        foreach (var tang in CacProject)
+        {
+            var dong = luat.Single(d => d.StartsWith($"  - `Foundation.{tang}`:", StringComparison.Ordinal));
+            var tuLuat = ThuMucTrongBackTick().Matches(dong).Select(m => m.Groups["ten"].Value).ToHashSet(StringComparer.Ordinal);
+
+            tuLuat.SetEquals(ThuMucChoPhep[tang]).ShouldBeTrue($"Foundation.{tang}: luat {string.Join(",", tuLuat.Order(StringComparer.Ordinal))} khac test {string.Join(",", ThuMucChoPhep[tang].Order(StringComparer.Ordinal))} ({TepLuat}, KTB-CAU-03)");
+        }
+    }
+
+    [Fact]
+    public void LocTepConTrenDia_KhiTepDaXoaKhoiDia_BoQua()
+    {
+        string[] tep = ["a/con.cs", "a/da-xoa.cs"];
+
+        LocTepConTrenDia(tep, t => string.Equals(t, "a/con.cs", StringComparison.Ordinal)).ShouldBe(["a/con.cs"]);
+    }
+
+    [Fact]
+    public void KiemTra_KhiTepChuaTheoDoiNamTrongThuMucLa_PhatHien()
+    {
+        // Tep chua git add van nam trong danh sach (git ls-files --others --exclude-standard), nen thu muc la bi bat.
+        string[] tep = [GocFoundation + "BaseAuth.Foundation.Domain/Thu/Mau.cs"];
+
+        LocTepConTrenDia(tep, _ => true).Count.ShouldBe(1);
+        KiemTra(tep, DocMau).ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public void KiemTra_KhiCoThuMucCamVietThuong_PhatHien()
+    {
+        KiemTra(["src/backend/Foundation/BaseAuth.Foundation.Api/common/Mau.cs"], DocMau).ShouldContain(v => v.Contains("thu muc cam", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -130,7 +172,7 @@ public sealed partial class CauTrucFoundationTests
         foreach (var t in tep.Where(t => !t.StartsWith("src/backend/tests/", StringComparison.Ordinal) && t.StartsWith("src/backend/", StringComparison.Ordinal)))
         {
             var doan = t.Split('/')[..^1];
-            foreach (var cam in doan.Where(d => ThuMucCam.Contains(d, StringComparer.Ordinal)))
+            foreach (var cam in doan.Where(d => ThuMucCam.Contains(d, StringComparer.OrdinalIgnoreCase)))
             {
                 viPham.Add($"{t}: thu muc cam {cam} (KTB-CAU-03)");
             }
@@ -228,9 +270,12 @@ public sealed partial class CauTrucFoundationTests
         return $"namespace {ns};\n";
     }
 
+    private static List<string> LocTepConTrenDia(IEnumerable<string> tep, Func<string, bool> tonTai) => tep.Where(tonTai).ToList();
+
     private static List<string> LietKeTepGit()
     {
-        var thongTin = new ProcessStartInfo("git", "ls-files")
+        // --cached --others --exclude-standard: gom tep da theo doi va tep chua theo doi (tru .gitignore); tep da xoa chua stage van nam trong --cached nen loc theo dia.
+        var thongTin = new ProcessStartInfo("git", "ls-files --cached --others --exclude-standard")
         {
             WorkingDirectory = ThuMucRepo.Goc,
             RedirectStandardOutput = true,
@@ -245,6 +290,9 @@ public sealed partial class CauTrucFoundationTests
         tep.ShouldNotBeEmpty();
         return tep;
     }
+
+    [GeneratedRegex(@"`(?<ten>[A-Z]\w+)/`", RegexOptions.None, matchTimeoutMilliseconds: 2000)]
+    private static partial Regex ThuMucTrongBackTick();
 
     [GeneratedRegex(@"^namespace\s+(?<ns>[\w.]+)\s*;", RegexOptions.Multiline, matchTimeoutMilliseconds: 2000)]
     private static partial Regex KhaiBaoNamespace();

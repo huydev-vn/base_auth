@@ -15,7 +15,7 @@ using Npgsql;
 namespace BaseAuth.Foundation.Infrastructure.Outbox;
 
 /// <summary>
-/// Mot vong quet outbox cua mot module (KTB-OB-03): (1) thue lo bang <c>UPDATE</c> co dieu kien (LINQ, khong SQL tho): moi dong chi mot ban sao thue duoc, commit ngay; (2) xu ly ngoai giao dich,
+/// Mot vong quet outbox cua mot module (KTB-OB-03): (1) thue lo trong giao dich ngan bang <c>FOR UPDATE SKIP LOCKED</c> roi <c>UPDATE</c> het han thue + ma lan thue, commit ngay; (2) xu ly ngoai giao dich,
 /// moi handler trong scope DI he thong rieng va giao dich rieng cua module nhan (lop boc inbox, KTB-OB-04); (3) ghi ket qua bang <c>UPDATE</c> co dieu kien
 /// "ma lan thue bang ma cua ban sao nay". Giao it nhat mot lan; "dung mot lan ve hieu ung" do inbox bao dam. "Hien tai" lay tu <see cref="TimeProvider"/>.
 /// </summary>
@@ -27,8 +27,6 @@ public sealed class OutboxProcessor(
     TimeProvider thoiGian,
     ILogger<OutboxProcessor> logger)
 {
-    private const int SoLanChonLaiKhiTranh = 5;
-
     private static readonly JsonSerializerOptions TuyChonJson = new(JsonSerializerDefaults.Web);
 
     /// <summary>Quet mot lan outbox cua <paramref name="module"/>; tra so ban ghi da duoc thue va xu ly (thanh cong hoac that bai).</summary>
@@ -64,41 +62,32 @@ public sealed class OutboxProcessor(
         var bayGio = DateTimeOffsetMicroConverter.LamTron(thoiGian.GetUtcNow());
         var maLanThue = new Guid(RandomNumberGenerator.GetBytes(16));
         var hetHan = bayGio.AddSeconds(cauHinh.ThoiGianThueGiay);
+        var tenSchema = db.Model.FindEntityType(typeof(OutboxEntry))?.GetSchema() ?? module.Module.TenSchema;
 
-        // Moi ban sao chon id ung vien bang LINQ roi chiem bang mot UPDATE co lai dieu kien: PostgreSQL (READ COMMITTED) lam UPDATE cua ban sao sau cho den khi UPDATE
-        // truoc commit roi danh gia lai WHERE, nen mot dong chi co mot ma lan thue. Ban sao thua cuoc chon lai (toi da SoLanChonLaiKhiTranh lan) thay vi bo vong.
-        for (var lan = 0; lan < SoLanChonLaiKhiTranh; lan++)
+        // Giao dich ngan (KTB-OB-03 buoc 1): chon lo bang FOR UPDATE SKIP LOCKED (ban sao khac dang giu khoa thi bo qua dong do, khong cho, khong chon trung), dat het han thue
+        // va ma lan thue, commit ngay. Ten bang khong tham so hoa duoc nen search_path cuc bo giao dich tro vao schema module (gia tri la THAM SO cua set_config; SQL la hang,
+        // khong ghep chuoi, khong FromSqlRaw/ExecuteSqlRaw, CSDL-27 muc SQL viet tay); CTE MATERIALIZED de chi dung cac dong da khoa duoc cap nhat.
+        using (var giaoDich = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false))
         {
-            var danhSachId = await db.Set<OutboxEntry>()
-                .Where(e => e.ThoiDiemXuLyXong == null
-                    && e.SoLanThuLai < cauHinh.NguongThuLai
-                    && e.ThoiDiemThuLaiTiepTheo <= bayGio
-                    && (e.ThoiDiemHetHanThue == null || e.ThoiDiemHetHanThue < bayGio))
-                .OrderBy(e => e.ThoiDiemTao)
-                .ThenBy(e => e.Id)
-                .Take(cauHinh.SoBanGhiMoiLo)
-                .Select(e => e.Id)
-                .ToListAsync(cancellationToken)
-                .ConfigureAwait(false);
-            if (danhSachId.Count == 0)
-            {
-                break;
-            }
-
-            var soDongThue = await db.Set<OutboxEntry>()
-                .Where(e => danhSachId.Contains(e.Id)
-                    && e.ThoiDiemXuLyXong == null
-                    && e.SoLanThuLai < cauHinh.NguongThuLai
-                    && e.ThoiDiemThuLaiTiepTheo <= bayGio
-                    && (e.ThoiDiemHetHanThue == null || e.ThoiDiemHetHanThue < bayGio))
-                .ExecuteUpdateAsync(
-                    s => s.SetProperty(e => e.ThoiDiemHetHanThue, hetHan).SetProperty(e => e.MaLanThue, maLanThue),
-                    cancellationToken)
-                .ConfigureAwait(false);
-            if (soDongThue > 0)
-            {
-                break;
-            }
+            _ = await db.Database.ExecuteSqlAsync($"SELECT set_config('search_path', {tenSchema}, true)", cancellationToken).ConfigureAwait(false);
+            _ = await db.Database.ExecuteSqlAsync(
+                $"""
+                WITH da_chon AS MATERIALIZED (
+                    SELECT id FROM outbox
+                    WHERE thoi_diem_xu_ly_xong IS NULL
+                      AND so_lan_thu_lai < {cauHinh.NguongThuLai}
+                      AND thoi_diem_thu_lai_tiep_theo <= {bayGio}
+                      AND (thoi_diem_het_han_thue IS NULL OR thoi_diem_het_han_thue < {bayGio})
+                    ORDER BY thoi_diem_tao, id
+                    LIMIT {cauHinh.SoBanGhiMoiLo}
+                    FOR UPDATE SKIP LOCKED)
+                UPDATE outbox AS o
+                SET thoi_diem_het_han_thue = {hetHan}, ma_lan_thue = {maLanThue}
+                FROM da_chon
+                WHERE o.id = da_chon.id
+                """,
+                cancellationToken).ConfigureAwait(false);
+            await giaoDich.CommitAsync(cancellationToken).ConfigureAwait(false);
         }
 
         var danhSach = await db.Set<OutboxEntry>()

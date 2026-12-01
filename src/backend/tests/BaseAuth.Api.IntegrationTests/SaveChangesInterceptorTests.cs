@@ -283,6 +283,56 @@ public sealed class SaveChangesInterceptorTests(PostgreSqlFixture postgres)
     }
 
     [Fact]
+    public async Task Luu_KhiLuuLoiRoiLuuLaiTrongCungScope_OutboxCoDungMotDongMoiEventVaKhongNhanDoiKiemToan()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var chuoi = await postgres.TaoCsdlTuMauAsync().ConfigureAwait(true);
+        using var moiTruong = MoiTruongThu.Tao(chuoi);
+        _ = await TaoVaiTroAsync(moiTruong, NguoiA, "ma-dup").ConfigureAwait(true);
+        var idSuKien = Guid.CreateVersion7(moiTruong.DongHo.GetUtcNow());
+        var tenKieuKiemToan = typeof(BanGhiKiemToanDaTaoIntegrationEvent).FullName;
+        var kiemToanTruoc = await PostgreSqlFixture.TruyVanDonAsync<int>(chuoi, $"SELECT count(*) FROM kiem_thu.outbox WHERE ten_kieu = '{tenKieuKiemToan}'").ConfigureAwait(true);
+
+        using (var scope = moiTruong.TaoScopeNguoiDung(NguoiA))
+        {
+            var db = scope.ServiceProvider.GetRequiredService<TestDbContext>();
+            scope.ServiceProvider.GetRequiredService<IOutboxService>().Gui(new ModelThu.ThuDaXuLyIntegrationEvent(idSuKien, moiTruong.DongHo.GetUtcNow(), "corr", "noi dung"));
+            var vaiTroTrung = ModelThu.VaiTroThu.Tao(moiTruong.DongHo.GetUtcNow(), "ma-dup", "Trung ma", ModelThu.LoaiThu.Mot, "a@vidu.vn", "h");
+            _ = db.DanhSachVaiTro.Add(vaiTroTrung);
+            _ = await Should.ThrowAsync<DbUpdateException>(async () => await db.SaveChangesAsync(ct).ConfigureAwait(true));
+
+            // Caller bo thay doi gay loi roi luu lai: event van phai vao outbox dung mot lan, ban ghi kiem toan cua lan loi khong duoc luu hay nhan doi.
+            db.Entry(vaiTroTrung).State = EntityState.Detached;
+            _ = await db.SaveChangesAsync(ct).ConfigureAwait(true);
+        }
+
+        (await PostgreSqlFixture.TruyVanDonAsync<int>(chuoi, $"SELECT count(*) FROM kiem_thu.outbox WHERE id = '{idSuKien}'").ConfigureAwait(true)).ShouldBe(1);
+        (await PostgreSqlFixture.TruyVanDonAsync<int>(chuoi, $"SELECT count(*) FROM kiem_thu.outbox WHERE ten_kieu = '{tenKieuKiemToan}'").ConfigureAwait(true)).ShouldBe(kiemToanTruoc);
+    }
+
+    [Fact]
+    public async Task Luu_KhiHandlerDomainEventNemLoiRoiLuuLaiTrongCungScope_EventKhongMatVaHandlerChayLai()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var chuoi = await postgres.TaoCsdlTuMauAsync().ConfigureAwait(true);
+        using var moiTruong = MoiTruongThu.Tao(chuoi);
+        moiTruong.DieuKhien.DomainEventNemLoi = true;
+
+        using (var scope = moiTruong.TaoScopeNguoiDung(NguoiA))
+        {
+            var db = scope.ServiceProvider.GetRequiredService<TestDbContext>();
+            _ = db.DanhSachVaiTro.Add(ModelThu.VaiTroThu.Tao(moiTruong.DongHo.GetUtcNow(), "ma-thu-lai", "Ten", ModelThu.LoaiThu.Mot, "a@vidu.vn", "h"));
+            _ = await Should.ThrowAsync<InvalidOperationException>(async () => await db.SaveChangesAsync(ct).ConfigureAwait(true));
+
+            moiTruong.DieuKhien.DomainEventNemLoi = false;
+            _ = await db.SaveChangesAsync(ct).ConfigureAwait(true);
+        }
+
+        moiTruong.DieuKhien.Dem(nameof(ModelThu.VaiTroThuDaTaoDomainEvent)).ShouldBe(2, "Lan dau nem loi, lan luu lai handler van duoc goi (event khong bi mat).");
+        (await PostgreSqlFixture.TruyVanDonAsync<int>(chuoi, "SELECT count(*) FROM kiem_thu.vai_tro_thu WHERE ma = 'ma-thu-lai'").ConfigureAwait(true)).ShouldBe(1);
+    }
+
+    [Fact]
     public async Task Luu_KhiGuiIntegrationEventRoiLuuThanhCong_CoDungMotDongOutboxCungLanLuu()
     {
         var ct = TestContext.Current.CancellationToken;

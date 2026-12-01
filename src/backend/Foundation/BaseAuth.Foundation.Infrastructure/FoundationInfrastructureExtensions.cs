@@ -1,5 +1,6 @@
 using BaseAuth.Foundation.Application;
 using BaseAuth.Foundation.Application.Authorization;
+using BaseAuth.Foundation.Application.Concurrency;
 using BaseAuth.Foundation.Application.Idempotency;
 using BaseAuth.Foundation.Application.Messaging;
 using BaseAuth.Foundation.Contracts;
@@ -62,6 +63,9 @@ public static class FoundationInfrastructureExtensions
         _ = services.AddOptions<OutboxOptions>().Bind(cauHinh.GetSection(OutboxOptions.TenSection)).ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<OutboxOptions>, OutboxOptionsValidator>());
 
+        _ = services.AddOptions<KetNoiCsdlOptions>().Bind(cauHinh.GetSection(KetNoiCsdlOptions.TenSection)).ValidateOnStart();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<KetNoiCsdlOptions>, KetNoiCsdlOptionsValidator>());
+
         services.TryAddSingleton(sp => TaoDataSource(sp.GetRequiredService<IConfiguration>()));
         services.TryAddSingleton<ModuleMigrationState>();
         services.TryAddSingleton<IntegrationEventRegistry>();
@@ -76,6 +80,7 @@ public static class FoundationInfrastructureExtensions
         services.TryAddScoped<IOutboxService, OutboxService>();
         services.TryAddScoped<IdempotencyScopeState>();
         services.TryAddScoped<LenhDangChay>();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<INhanDienLoiHeThong, EfCoreNhanDienLoiHeThong>());
 
         _ = services.AddHostedService<ModuleMigrationHostedService>();
         _ = services.AddHostedService<OutboxPublisherService>();

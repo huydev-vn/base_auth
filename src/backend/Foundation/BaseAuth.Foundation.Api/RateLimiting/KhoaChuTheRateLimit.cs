@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using BaseAuth.Foundation.Api.Security;
+using BaseAuth.Foundation.Application.Authorization;
 using BaseAuth.Foundation.Contracts;
 
 namespace BaseAuth.Foundation.Api.RateLimiting;

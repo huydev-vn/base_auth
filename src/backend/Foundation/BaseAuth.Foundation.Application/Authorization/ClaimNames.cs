@@ -1,6 +1,5 @@
-using BaseAuth.Foundation.Contracts;
 
-namespace BaseAuth.Foundation.Api.Security;
+namespace BaseAuth.Foundation.Application.Authorization;
 
 /// <summary>Ten claim ma ung dung doc (DT-KHAC-10): claim tuy bien snake_case; claim chuan giu ten chuan.</summary>
 public static class ClaimNames

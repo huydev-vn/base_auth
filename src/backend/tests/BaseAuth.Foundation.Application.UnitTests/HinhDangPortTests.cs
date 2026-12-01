@@ -40,6 +40,29 @@ public sealed class HinhDangPortTests
     }
 
     [Fact]
+    public void ISignatureService_KhiLietKe_HaiPhuongThucBatDongBoCoCancellationTokenCuoi()
+    {
+        Ten(typeof(ISignatureService)).ShouldBe(["TaoSignatureAsync", "LaSignatureHopLeAsync"], ignoreOrder: true);
+        foreach (var phuongThuc in typeof(ISignatureService).GetMethods(ThanhVienCongKhai))
+        {
+            phuongThuc.GetParameters()[0].ParameterType.ShouldBe(typeof(Stream));
+            phuongThuc.GetParameters().Last().ParameterType.ShouldBe(typeof(CancellationToken));
+        }
+    }
+
+    [Fact]
+    public void DuLieuCaNhanAttribute_KhiTao_GiuQuyTacCheMacDinhKhongNhayCamVaTuChoiGiaTriLa()
+    {
+        var danhDau = new DuLieuCaNhanAttribute(QuyTacChe.Email);
+
+        danhDau.QuyTacChe.ShouldBe(QuyTacChe.Email);
+        danhDau.NhayCam.ShouldBeFalse();
+        new DuLieuCaNhanAttribute(QuyTacChe.SoDienThoai) { NhayCam = true }.NhayCam.ShouldBeTrue();
+        Should.Throw<ArgumentOutOfRangeException>(() => new DuLieuCaNhanAttribute((QuyTacChe)99));
+        typeof(DuLieuCaNhanAttribute).GetCustomAttribute<AttributeUsageAttribute>()!.ValidOn.ShouldBe(AttributeTargets.Property);
+    }
+
+    [Fact]
     public void IOutboxService_KhiLietKe_ChiCoGuiDongBoRangBuocIntegrationEvent()
     {
         var phuongThuc = typeof(IOutboxService).GetMethods(ThanhVienCongKhai).ShouldHaveSingleItem();

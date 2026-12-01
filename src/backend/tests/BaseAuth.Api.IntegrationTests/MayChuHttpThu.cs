@@ -2,6 +2,8 @@ using BaseAuth.Foundation.Api;
 using BaseAuth.Foundation.Api.OpenApi;
 using BaseAuth.Foundation.Api.Versioning;
 using BaseAuth.Foundation.Application.Authorization;
+using BaseAuth.Foundation.Application.Security;
+using BaseAuth.Foundation.Infrastructure.Authorization;
 using BaseAuth.Foundation.Infrastructure;
 using BaseAuth.ServiceDefaults;
 using Microsoft.AspNetCore.Authentication;
@@ -66,7 +68,12 @@ public sealed class MayChuHttpThu : IAsyncDisposable
             _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal) { ["ConnectionStrings:baseauth-db"] = chuoi, ["Foundation:KetNoiCsdl:ChoPhepHaYeuCauTls"] = "true" });
             _ = builder.Services.AddFoundationInfrastructure(builder.Configuration);
             _ = builder.Services.AddModuleDbContext<TestDbContext>(new ModuleThu());
-            builder.Services.Replace(ServiceDescriptor.Scoped<IChuTheHienTai, ChuTheHttpThu>());
+        }
+        else
+        {
+            // Khong CSDL: van dung IChuTheHienTai that tu claim (Foundation.Infrastructure) cho handler quyen han.
+            builder.Services.TryAddScoped<ChuTheHienTaiScope>();
+            builder.Services.TryAddScoped<IChuTheHienTai, ChuTheHienTaiHttp>();
         }
 
         tuyChon.TuyChinhDichVu?.Invoke(builder);
@@ -100,6 +107,11 @@ public sealed class MayChuHttpThu : IAsyncDisposable
     {
         _ = builder.Services.AddAuthentication(XacThucThuHandler.TenScheme)
             .AddScheme<AuthenticationSchemeOptions, XacThucThuHandler>(XacThucThuHandler.TenScheme, null);
+        // Port KTB-GT-08 gia chi trong project test (PhanQuyen, NhatKy cai that o GD3).
+        _ = builder.Services.AddSingleton<QuyenHanProviderGia>();
+        _ = builder.Services.AddSingleton<IQuyenHanProvider>(sp => sp.GetRequiredService<QuyenHanProviderGia>());
+        _ = builder.Services.AddSingleton<SuKienAnNinhServiceGia>();
+        _ = builder.Services.AddSingleton<ISuKienAnNinhService>(sp => sp.GetRequiredService<SuKienAnNinhServiceGia>());
         _ = builder.Services.AddAuthorizationBuilder()
             .AddPolicy(EndpointThu.QuyenThu, chinhSach => chinhSach.RequireClaim("quyen", EndpointThu.QuyenThu));
     }

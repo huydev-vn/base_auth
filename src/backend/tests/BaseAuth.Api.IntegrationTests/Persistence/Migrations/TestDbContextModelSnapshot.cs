@@ -2,11 +2,6 @@
 using System;
 using BaseAuth.Api.IntegrationTests;
 using BaseAuth.Foundation.Application.Security;
-using BaseAuth.Foundation.Contracts;
-using BaseAuth.Foundation.Domain.Entities;
-using BaseAuth.Foundation.Infrastructure.Idempotency;
-using BaseAuth.Foundation.Infrastructure.Inbox;
-using BaseAuth.Foundation.Infrastructure.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
@@ -27,6 +22,45 @@ namespace BaseAuth.Api.IntegrationTests.Persistence.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("BaseAuth.Api.IntegrationTests.HoSoThu", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("Email")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("email")
+                        .HasAnnotation("BaseAuth:FieldEncryption", true)
+                        .HasAnnotation("BaseAuth:KiemToan:Masking", QuyTacChe.Email);
+
+                    b.Property<string>("GhiChu")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("ghi_chu");
+
+                    b.Property<string>("HoTen")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("ho_ten")
+                        .HasAnnotation("BaseAuth:KiemToan:Masking", QuyTacChe.HoTen);
+
+                    b.Property<byte[]>("SoDienThoai")
+                        .HasColumnType("bytea")
+                        .HasColumnName("so_dien_thoai")
+                        .HasAnnotation("BaseAuth:FieldEncryption", true);
+
+                    b.HasKey("Id")
+                        .HasName("pk_ho_so_thu");
+
+                    b.ToTable("ho_so_thu", "kiem_thu");
+
+                    b.HasAnnotation("BaseAuth:KiemToan:LoaiTru", true);
+                });
 
             modelBuilder.Entity("BaseAuth.Api.IntegrationTests.ModelThu+DongGhiNhanThu", b =>
                 {
@@ -201,6 +235,83 @@ namespace BaseAuth.Api.IntegrationTests.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_vai_tro_thu_xoa_boi_id_khac_khong", "xoa_boi_id <> '00000000-0000-0000-0000-000000000000'");
                         });
+                });
+
+            modelBuilder.Entity("BaseAuth.Foundation.Infrastructure.Encryption.DataProtectionKeyEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("FriendlyName")
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)")
+                        .HasColumnName("friendly_name");
+
+                    b.Property<string>("Xml")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("xml");
+
+                    b.HasKey("Id")
+                        .HasName("pk_data_protection_keys");
+
+                    b.ToTable("data_protection_keys", "kiem_thu");
+
+                    b.HasAnnotation("BaseAuth:KiemToan:LoaiTru", true);
+                });
+
+            modelBuilder.Entity("BaseAuth.Foundation.Infrastructure.Encryption.FieldEncryptionKey", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("KeyDaBaoVe")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("key_da_bao_ve")
+                        .HasAnnotation("BaseAuth:KiemToan:BiMat", true);
+
+                    b.Property<int>("PhienBan")
+                        .HasColumnType("integer")
+                        .HasColumnName("phien_ban");
+
+                    b.Property<DateTimeOffset>("ThoiDiemTao")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("thoi_diem_tao");
+
+                    b.Property<DateTimeOffset?>("ThoiDiemThuHoi")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("thoi_diem_thu_hoi");
+
+                    b.Property<string>("TrangThai")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("trang_thai");
+
+                    b.HasKey("Id")
+                        .HasName("pk_field_encryption_key");
+
+                    b.HasIndex("PhienBan")
+                        .IsUnique()
+                        .HasDatabaseName("ix_field_encryption_key_phien_ban");
+
+                    b.HasIndex("TrangThai")
+                        .IsUnique()
+                        .HasDatabaseName("ix_field_encryption_key_trang_thai")
+                        .HasFilter("trang_thai = 'DangDung'");
+
+                    b.ToTable("field_encryption_key", "kiem_thu", t =>
+                        {
+                            t.HasCheckConstraint("ck_field_encryption_key_phien_ban_hop_le", "phien_ban > 0");
+
+                            t.HasCheckConstraint("ck_field_encryption_key_thu_hoi_hop_le", "(trang_thai = 'DaThuHoi' AND thoi_diem_thu_hoi IS NOT NULL AND octet_length(key_da_bao_ve) = 0) OR (trang_thai <> 'DaThuHoi' AND thoi_diem_thu_hoi IS NULL AND octet_length(key_da_bao_ve) > 0)");
+
+                            t.HasCheckConstraint("ck_field_encryption_key_trang_thai_hop_le", "trang_thai IN ('DangDung', 'NgungDung', 'DaThuHoi')");
+                        });
+
+                    b.HasAnnotation("BaseAuth:KiemToan:LoaiTru", true);
                 });
 
             modelBuilder.Entity("BaseAuth.Foundation.Infrastructure.Idempotency.IdempotencyEntry", b =>

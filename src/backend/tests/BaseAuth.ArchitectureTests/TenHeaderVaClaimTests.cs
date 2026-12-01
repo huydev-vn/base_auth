@@ -12,7 +12,7 @@ public sealed partial class TenHeaderVaClaimTests
 {
     private const string TepHeader = "src/backend/Foundation/BaseAuth.Foundation.Api/Http/HttpHeaderNames.cs";
 
-    private const string TepClaim = "src/backend/Foundation/BaseAuth.Foundation.Api/Security/ClaimNames.cs";
+    private const string TepClaim = "src/backend/Foundation/BaseAuth.Foundation.Application/Authorization/ClaimNames.cs";
 
     /// <summary>Header bat buoc theo API-16 va DT-API-06 (phai co hang so tuong ung).</summary>
     private static readonly string[] HeaderBatBuoc =

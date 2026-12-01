@@ -6,8 +6,8 @@ namespace BaseAuth.Foundation.Infrastructure;
 
 /// <summary>
 /// Cai dat mac dinh <see cref="IChuTheHienTai"/> cua scope DI (KTB-GT-04): scope xu ly he thong (dich vu phat outbox, lop boc inbox, seeder, tac vu nen)
-/// do Foundation tao va goi <see cref="DatXuLyHeThong"/>; scope chua dat chu the nem loi khi doc (dong khi loi, khong ngam dinh la he thong). Ban HTTP lay chu the tu claim
-/// la viec cua <c>GD2-BB-05</c> va thay dang ky nay.
+/// do Foundation tao va goi <see cref="DatXuLyHeThong"/>; scope chua dat chu the nem loi khi doc (dong khi loi, khong ngam dinh la he thong). <c>IChuTheHienTai</c> cua host
+/// la <c>Authorization.ChuTheHienTaiHttp</c>: dung scope nay khi da dat, nguoc lai doc claim cua request.
 /// </summary>
 public sealed class ChuTheHienTaiScope : IChuTheHienTai
 {
@@ -48,5 +48,5 @@ public sealed class ChuTheHienTaiScope : IChuTheHienTai
     }
 
     private T DocDaDat<T>(T giaTri) =>
-        _daDat ? giaTri : throw new InvalidOperationException("Scope chua xac dinh chu the hien tai (dong khi loi); ban HTTP do GD2-BB-05 dat.");
+        _daDat ? giaTri : throw new InvalidOperationException("Scope chua xac dinh chu the hien tai (dong khi loi).");
 }

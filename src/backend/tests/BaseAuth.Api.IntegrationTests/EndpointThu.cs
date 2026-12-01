@@ -23,6 +23,9 @@ public static class EndpointThu
 {
     public const string QuyenThu = "Thu.CoQuyen";
 
+    /// <summary>Permission code thu (DT-QH-01) dung policy cua <c>QuyenHanPolicyProvider</c>.</summary>
+    public const string MaQuyenHanThu = "KiemThu.VaiTro.Xem";
+
     public const string TenLayVaiTro = "LayVaiTroThu";
 
     public sealed record TaoVaiTroRequest(string Ma, string Ten);
@@ -45,6 +48,7 @@ public static class EndpointThu
 
     public sealed record ThongTinIpResponse(string? Ip, string CorrelationId);
 
+    /// <summary>Map moi endpoint thu vao nhom route cua module thu.</summary>
     /// <param name="nhom">Nhom route cua module thu.</param>
     /// <param name="coCsdl"><c>true</c> khi may chu da dang ky <see cref="TestDbContext"/>: chi khi do moi map endpoint ghi DB.</param>
     public static RouteGroupBuilder MapEndpointThu(this RouteGroupBuilder nhom, bool coCsdl = true)
@@ -68,6 +72,7 @@ public static class EndpointThu
         _ = nhom.MapGet("ip", (INguCanhYeuCau nguCanh) => new ThongTinIpResponse(nguCanh.DiaChiIp, nguCanh.CorrelationId)).WithName("LayIpThu");
         _ = nhom.MapGet("ip-an-danh", (INguCanhYeuCau nguCanh) => new ThongTinIpResponse(nguCanh.DiaChiIp, nguCanh.CorrelationId)).WithName("LayIpAnDanhThu").AllowAnonymous();
         _ = nhom.MapGet("co-quyen", () => TypedResults.Ok("co-quyen")).WithName("CoQuyenThu").RequireAuthorization(QuyenThu);
+        _ = nhom.MapGet("quyen-han", () => TypedResults.Ok("quyen-han")).WithName("QuyenHanThu").RequireAuthorization(MaQuyenHanThu);
         _ = nhom.MapGet("cham", ChamAsync).WithName("ChamThu");
         _ = nhom.MapGet("thoi-diem", (ThamSoThoiDiem? tuThoiDiem, ThamSoThoiDiem? denThoiDiem) => TypedResults.Ok(new KhoangThoiDiemResponse(tuThoiDiem?.GiaTri, denThoiDiem?.GiaTri))).WithName("KhoangThoiDiemThu");
         _ = nhom.MapPost("echo", (EchoRequest yeuCau) => Result.ThanhCong(yeuCau).ToHttpResult()).WithName("EchoThu");

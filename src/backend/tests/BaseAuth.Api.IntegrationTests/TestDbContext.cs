@@ -1,3 +1,4 @@
+using BaseAuth.Foundation.Infrastructure.Encryption;
 using BaseAuth.Foundation.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
@@ -13,6 +14,8 @@ public sealed class TestDbContext(DbContextOptions<TestDbContext> options) : Mod
 
     public DbSet<ModelThu.VaiTroThu> DanhSachVaiTro => Set<ModelThu.VaiTroThu>();
 
+    public DbSet<HoSoThu> DanhSachHoSo => Set<HoSoThu>();
+
     protected override void TaoMoHinh(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
@@ -20,5 +23,9 @@ public sealed class TestDbContext(DbContextOptions<TestDbContext> options) : Mod
         modelBuilder.ApplyConfiguration(new VaiTroThuConfiguration());
         modelBuilder.ApplyConfiguration(new QuyenThuConfiguration());
         modelBuilder.ApplyConfiguration(new DongGhiNhanThuConfiguration());
+        modelBuilder.ApplyConfiguration(new HoSoThuConfiguration());
+
+        // Context thu dong vai DinhDanhDbContext: giu key ring Data Protection va khoa ma hoa truong (ADR-0023).
+        modelBuilder.UseFieldEncryptionKeyTables();
     }
 }

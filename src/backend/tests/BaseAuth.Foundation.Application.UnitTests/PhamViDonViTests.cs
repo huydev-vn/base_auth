@@ -67,6 +67,22 @@ public sealed class PhamViDonViTests
     }
 
     [Fact]
+    public void TaoCaNhan_KhiHoiDonVi_TuChoiVaKhacHaiLoaiConLai()
+    {
+        var phamVi = PhamViDonVi.TaoCaNhan();
+
+        phamVi.CaNhan.ShouldBeTrue();
+        phamVi.ToanHeThong.ShouldBeFalse();
+        phamVi.DanhSachDonViId.ShouldBeEmpty();
+        phamVi.ChoPhepDonVi(DonViA).ShouldBeFalse();
+        phamVi.ShouldBe(PhamViDonVi.TaoCaNhan());
+        phamVi.GetHashCode().ShouldBe(PhamViDonVi.TaoCaNhan().GetHashCode());
+        phamVi.ShouldNotBe(PhamViDonVi.TaoTheoDonVi([]));
+        phamVi.ShouldNotBe(PhamViDonVi.TaoToanHeThong());
+        PhamViDonVi.TaoTheoDonVi([DonViA]).CaNhan.ShouldBeFalse();
+    }
+
+    [Fact]
     public void TaoTheoDonVi_KhiNull_NemArgumentNullException()
     {
         Should.Throw<ArgumentNullException>(() => PhamViDonVi.TaoTheoDonVi(null!));

@@ -189,7 +189,8 @@
           "BaseAuth.Foundation.Contracts": "[1.0.0, )",
           "BaseAuth.Foundation.Domain": "[1.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.13, )",
-          "Scalar.AspNetCore": "[3.3.0, )"
+          "Scalar.AspNetCore": "[3.3.0, )",
+          "Serilog": "[4.3.0, )"
         }
       },
       "baseauth.foundation.application": {
@@ -368,6 +369,12 @@
         "requested": "[3.3.0, )",
         "resolved": "3.3.0",
         "contentHash": "QlSfwIKJLpjIT8NO1gkKjlrqnt087UDIFZu267a9WEA/4nIH6fVYFn7Rr60mytmvce7pQpxAt0Tgp7t1MRaCHQ=="
+      },
+      "Serilog": {
+        "type": "CentralTransitive",
+        "requested": "[4.3.0, )",
+        "resolved": "4.3.0",
+        "contentHash": "+cDryFR0GRhsGOnZSKwaDzRRl4MupvJ42FhCE4zhQRVanX0Jpg6WuCBk59OVhVDPmab1bB+nRykAnykYELA9qQ=="
       },
       "StackExchange.Redis": {
         "type": "CentralTransitive",

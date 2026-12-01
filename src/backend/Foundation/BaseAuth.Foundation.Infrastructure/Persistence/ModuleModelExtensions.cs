@@ -1,7 +1,11 @@
 using System.Globalization;
 using System.Linq.Expressions;
+using System.Reflection;
+using BaseAuth.Foundation.Application.Security;
 using BaseAuth.Foundation.Domain.Auditing;
 using BaseAuth.Foundation.Domain.Entities;
+using BaseAuth.Foundation.Infrastructure.Auditing;
+using BaseAuth.Foundation.Infrastructure.Encryption;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
@@ -21,7 +25,8 @@ public static class ModuleModelExtensions
 
     /// <summary>
     /// Ap dung: schema mac dinh; <c>DateTimeOffset</c> thanh <c>timestamptz</c> UTC lam tron micro giay; enum thanh <c>text</c> kem check <c>ck_&lt;bang&gt;_&lt;cot&gt;_hop_le</c>;
-    /// <c>ConcurrencyToken</c> thanh <c>xmin</c>; cot kiem toan not null va check khac UUID toan so 0; loc toan cuc xoa mem kem check <c>ck_&lt;bang&gt;_da_xoa_hop_le</c>.
+    /// <c>ConcurrencyToken</c> thanh <c>xmin</c>; cot kiem toan not null va check khac UUID toan so 0; loc toan cuc xoa mem kem check <c>ck_&lt;bang&gt;_da_xoa_hop_le</c>;
+    /// thuoc tinh mang <see cref="DuLieuCaNhanAttribute"/> duoc danh dau che trong nhat ky kiem toan (NK-08) va, khi <see cref="DuLieuCaNhanAttribute.NhayCam"/>, ma hoa truong (CSDL-17).
     /// </summary>
     public static ModelBuilder UseModuleConventions(this ModelBuilder modelBuilder, string tenSchema)
     {
@@ -38,6 +43,7 @@ public static class ModuleModelExtensions
             CapNhatConcurrencyToken(entityType);
             CapNhatCotKiemToan(entityType);
             CapNhatXoaMem(entityType);
+            CapNhatDuLieuCaNhan(entityType);
         }
 
         return modelBuilder;
@@ -217,6 +223,32 @@ public static class ModuleModelExtensions
                 CultureInfo.InvariantCulture,
                 $"({cotDaXoa} = false AND {cotThoiDiemXoa} IS NULL AND {cotXoaBoiId} IS NULL) OR ({cotDaXoa} = true AND {cotThoiDiemXoa} IS NOT NULL AND {cotXoaBoiId} IS NOT NULL)"));
         ThemCheck(entityType, tenBang, $"{cotXoaBoiId}_khac_khong", KhacKhong(cotXoaBoiId));
+    }
+
+    /// <summary>
+    /// <see cref="DuLieuCaNhanAttribute"/> la nguon duy nhat (CSDL-16, BM-DL-02): dat annotation che nhat ky kiem toan neu cau hinh chua dat tuong minh, va annotation
+    /// <c>FieldEncryption</c> cho du lieu ca nhan nhay cam.
+    /// </summary>
+    private static void CapNhatDuLieuCaNhan(IMutableEntityType entityType)
+    {
+        foreach (var thuocTinh in entityType.GetDeclaredProperties())
+        {
+            var danhDau = thuocTinh.PropertyInfo?.GetCustomAttribute<DuLieuCaNhanAttribute>(inherit: true);
+            if (danhDau is null)
+            {
+                continue;
+            }
+
+            if (thuocTinh.FindAnnotation(KiemToanAnnotations.Masking) is null)
+            {
+                thuocTinh.SetAnnotation(KiemToanAnnotations.Masking, danhDau.QuyTacChe);
+            }
+
+            if (danhDau.NhayCam)
+            {
+                thuocTinh.SetAnnotation(FieldEncryptionModelBuilderExtensions.AnnotationFieldEncryption, true);
+            }
+        }
     }
 
     private static string KhacKhong(string tenCot) => string.Create(CultureInfo.InvariantCulture, $"{tenCot} <> '{UuidToanKhong}'");

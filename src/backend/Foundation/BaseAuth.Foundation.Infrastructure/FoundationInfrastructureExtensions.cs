@@ -6,6 +6,8 @@ using BaseAuth.Foundation.Application.Messaging;
 using BaseAuth.Foundation.Contracts;
 using BaseAuth.Foundation.Domain.Entities;
 using BaseAuth.Foundation.Infrastructure.Auditing;
+using BaseAuth.Foundation.Infrastructure.Authorization;
+using BaseAuth.Foundation.Infrastructure.Encryption;
 using BaseAuth.Foundation.Infrastructure.Health;
 using BaseAuth.Foundation.Infrastructure.Idempotency;
 using BaseAuth.Foundation.Infrastructure.Messaging;
@@ -13,6 +15,7 @@ using BaseAuth.Foundation.Infrastructure.Migrations;
 using BaseAuth.Foundation.Infrastructure.Outbox;
 using BaseAuth.Foundation.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -74,7 +77,8 @@ public static class FoundationInfrastructureExtensions
         services.TryAddSingleton<OutboxProcessor>();
 
         services.TryAddScoped<ChuTheHienTaiScope>();
-        services.TryAddScoped<IChuTheHienTai>(sp => sp.GetRequiredService<ChuTheHienTaiScope>());
+        _ = services.AddHttpContextAccessor();
+        services.TryAddScoped<IChuTheHienTai, ChuTheHienTaiHttp>();
         services.TryAddScoped<INguCanhYeuCau, NguCanhYeuCauScope>();
         services.TryAddScoped<OutboxBuffer>();
         services.TryAddScoped<IOutboxService, OutboxService>();
@@ -110,7 +114,8 @@ public static class FoundationInfrastructureExtensions
         _ = services.AddDbContext<TContext>((sp, tuyChon) => tuyChon
             .UseNpgsql(sp.GetRequiredService<NpgsqlDataSource>(), npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history", module.TenSchema))
             .UseSnakeCaseNamingConvention()
-            .AddInterceptors(interceptor));
+            .AddInterceptors(interceptor)
+            .ReplaceService<IModelCacheKeyFactory, FieldEncryptionModelCacheKeyFactory>());
 
         _ = services.AddSingleton(module);
         _ = services.AddSingleton(new ModuleDbContextRegistration(module, typeof(TContext)));

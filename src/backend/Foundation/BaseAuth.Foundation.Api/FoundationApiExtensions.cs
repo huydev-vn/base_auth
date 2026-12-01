@@ -1,5 +1,6 @@
 using System.Net;
 using Asp.Versioning;
+using BaseAuth.Foundation.Api.Authorization;
 using BaseAuth.Foundation.Api.Errors;
 using BaseAuth.Foundation.Api.Http;
 using BaseAuth.Foundation.Api.Idempotency;
@@ -33,7 +34,10 @@ namespace BaseAuth.Foundation.Api;
 /// </summary>
 public static class FoundationApiExtensions
 {
-    /// <summary>Dang ky Options, JSON, ProblemDetails, exception handler, phien ban API, OpenAPI, rate limiting, request timeout, xac thuc/phan quyen mac dinh, ngu canh request HTTP.</summary>
+    /// <summary>
+    /// Dang ky Options, JSON, ProblemDetails, exception handler, phien ban API, OpenAPI, rate limiting, request timeout, xac thuc/phan quyen mac dinh (policy theo permission code
+    /// <see cref="QuyenHanPolicyProvider"/>, <see cref="QuyenHanHandler"/>), ngu canh request HTTP.
+    /// </summary>
     public static TBuilder AddFoundation<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
@@ -68,6 +72,8 @@ public static class FoundationApiExtensions
         _ = dichVu.AddAuthentication();
         _ = dichVu.AddAuthorization(tuyChon => tuyChon.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
         dichVu.Replace(ServiceDescriptor.Singleton<IAuthorizationMiddlewareResultHandler, ProblemDetailsAuthorizationMiddlewareResultHandler>());
+        dichVu.Replace(ServiceDescriptor.Singleton<IAuthorizationPolicyProvider, QuyenHanPolicyProvider>());
+        dichVu.TryAddEnumerable(ServiceDescriptor.Scoped<IAuthorizationHandler, QuyenHanHandler>());
 
         _ = dichVu.AddTransient<CorrelationIdDelegatingHandler>();
         _ = dichVu.ConfigureHttpClientDefaults(http => http.AddHttpMessageHandler<CorrelationIdDelegatingHandler>());

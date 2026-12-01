@@ -4,9 +4,20 @@ using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
 namespace BaseAuth.ArchitectureTests.KienTruc;
 
-/// <summary>KTB-AT-41 (loi goi setter <c>IdentityUser</c>) va KTB-AT-44 (phan ARCH cua kieu trong <c>Infrastructure.Endpoints</c>).</summary>
+/// <summary>KTB-AT-22 (loi goi constructor <c>LoiMien</c>), KTB-AT-41 (loi goi setter <c>IdentityUser</c>) va KTB-AT-44 (phan ARCH cua kieu trong <c>Infrastructure.Endpoints</c>).</summary>
 internal static partial class PhuThuocKieuLuat
 {
+    /// <summary>
+    /// KTB-AT-22: constructor <c>LoiMien</c> chi duoc goi tu kieu ten ket thuc <c>LoiMiens</c> (chu luat) hoac <c>Errors</c> (DT-NET-06, DT-KHAC-01) va tu <c>BaseAuth.Foundation.*</c>.
+    /// Hai ten deu duoc chap nhan vi luat KTB-AT-22 va DT-NET-06 mau thuan nhau (CH-65); kieu long trong (kieu sinh tu dong) tinh theo kieu chua.
+    /// </summary>
+    public static List<string> KiemTraAt22(Architecture kienTruc) =>
+        Chay(
+            "KTB-AT-22",
+            Types().That().DoNotResideInNamespaceMatching(@"^BaseAuth\.Foundation(\.|$)").And().DoNotHaveFullNameMatching(@"(LoiMiens|Errors)(\+.*)?$").Should()
+                .NotCallAny(MethodMembers().That().HaveFullNameMatching(@"BaseAuth\.Foundation\.Domain\.Results\.LoiMien::\.ctor.*")),
+            kienTruc);
+
     /// <summary>KTB-AT-41: loi goi setter thuoc tinh cua <c>IdentityUser&lt;&gt;</c> chi tu <c>TaiKhoan</c> hoac kieu thuoc <c>BaseAuth.Modules.DinhDanh.Infrastructure</c>.</summary>
     public static List<string> KiemTraAt41(Architecture kienTruc) =>
         // Loi goi toi phuong thuc cua <IdentityUser<Guid>> la thuc the hoa generic, khac MethodMember dinh nghia generic, nen doi chieu theo ten day du cua dich goi.

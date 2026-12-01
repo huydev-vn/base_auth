@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using BaseAuth.ArchitectureTests.TuDienThuatNgu;
 using Microsoft.EntityFrameworkCore;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
@@ -8,20 +7,10 @@ using Xunit;
 namespace BaseAuth.ArchitectureTests.KienTruc;
 
 /// <summary>
-/// KTB-AT-11 (IModel), 30..32 (BannedSymbols.txt), 33 (Quartz.IJob), 41 (goi setter IdentityUser), 44 (Endpoints, Hub) va phep doi chieu
-/// "khong thieu quy tac": moi KTB-AT-xx trong <c>kien-truc-backend.md</c> muc 14 phai co test trong project nay, hoac nam trong danh sach chua phu (co ly do).
+/// KTB-AT-11 (IModel), 30..32 (BannedSymbols.txt), 33 (Quartz.IJob), 41 (goi setter IdentityUser), 44 (Endpoints, Hub). Phep doi chieu "khong thieu quy tac" o <c>BangQuyTacTests</c>.
 /// </summary>
-public sealed partial class QuyTacBoSungTests
+public sealed class QuyTacBoSungTests
 {
-    /// <summary>KTB-AT chua co test o project nay: phai co ly do; test <see cref="BangQuyTac_KhiDoiChieuKtbTest02_KhongThieuQuyTac"/> bat lech hai chieu.</summary>
-    private static readonly Dictionary<string, string> ChuaPhu = new(StringComparer.Ordinal)
-    {
-        ["KTB-AT-13"] = "integration test pg_catalog tren Testcontainers sau migration that (BaseAuth.Api.IntegrationTests, khi module co migration)",
-        ["KTB-AT-22"] = "luat nhac kieu ket thuc 'LoiMiens' khong khop DT-NET-06 (<KhaiNiem>Errors); cho agent quan ly lam ro (CL-G)",
-        ["KTB-AT-26"] = "integration test EndpointDataSource cua host (GD2-KT-02)",
-        ["KTB-AT-43"] = "can assembly BaseAuth.Bff co hang so route/cookie va DinhDanh (GD4-BFF-01)",
-    };
-
     [Fact]
     public void Model_KhiEntityNamNgoaiModuleFoundationVaThuVienMien_ThatBai()
     {
@@ -141,24 +130,4 @@ public sealed partial class QuyTacBoSungTests
 
         noiDung.ShouldContain(ma);
     }
-
-    [Fact]
-    public void BangQuyTac_KhiDoiChieuKtbTest02_KhongThieuQuyTac()
-    {
-        var luat = File.ReadAllText(Path.Combine(ThuMucRepo.Goc, "docs", "rules", "kien-truc-backend.md"));
-        var phan = luat[luat.IndexOf("**KTB-TEST-02", StringComparison.Ordinal)..luat.IndexOf("**KTB-TEST-03", StringComparison.Ordinal)];
-        var tatCa = MaLuat().Matches(phan).Select(m => $"KTB-AT-{m.Groups["so"].Value}").ToHashSet(StringComparer.Ordinal);
-        // Bo cac dong khai bao ChuaPhu de danh sach khong tu phu chinh no.
-        var nguonTest = string.Join('\n', ThuMucRepo.LietKeTep(Path.Combine(ThuMucRepo.Backend, "tests", "BaseAuth.ArchitectureTests"), "*.cs").SelectMany(File.ReadAllLines).Where(d => !d.TrimStart().StartsWith("[\"KTB-AT-", StringComparison.Ordinal)));
-        var daPhu = MaLuat().Matches(nguonTest).Select(m => $"KTB-AT-{m.Groups["so"].Value}").ToHashSet(StringComparer.Ordinal);
-
-        tatCa.Count.ShouldBe(45);
-        var thieu = tatCa.Except(daPhu, StringComparer.Ordinal).Except(ChuaPhu.Keys, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
-        thieu.ShouldBeEmpty($"KTB-AT chua co test va chua ghi ly do: {string.Join(", ", thieu)}");
-        ChuaPhu.Keys.Where(daPhu.Contains).ShouldBeEmpty("KTB-AT da co test nhung con nam trong danh sach chua phu; xoa khoi ChuaPhu");
-        ChuaPhu.Values.ShouldAllBe(l => l.Length > 10);
-    }
-
-    [GeneratedRegex(@"KTB-AT-(?<so>\d{2})", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 2000)]
-    private static partial Regex MaLuat();
 }

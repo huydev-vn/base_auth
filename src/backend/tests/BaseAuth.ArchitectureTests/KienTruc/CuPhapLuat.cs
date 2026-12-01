@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -40,17 +41,21 @@ internal static class CuPhapLuat
     {
         var viPham = new List<string>();
         var goc = Doc(nguon);
+        // Hang theo ten day du (lop.hang): hai lop co hang trung ten khong doc nham gia tri cua nhau.
         var hang = goc.DescendantNodes().OfType<VariableDeclaratorSyntax>()
             .Where(v => v.Initializer?.Value is not null && (v.Parent?.Parent is FieldDeclarationSyntax { Modifiers: var m } && m.Any(SyntaxKind.ConstKeyword) || v.Parent?.Parent is LocalDeclarationStatementSyntax { IsConst: true }))
-            .GroupBy(v => v.Identifier.ValueText, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => g.First().Initializer!.Value, StringComparer.Ordinal);
+            .Select(v => (Lop: v.Ancestors().OfType<TypeDeclarationSyntax>().FirstOrDefault()?.Identifier.ValueText ?? string.Empty, Ten: v.Identifier.ValueText, GiaTri: v.Initializer!.Value))
+            .ToList();
 
         foreach (var goi in goc.DescendantNodes().OfType<InvocationExpressionSyntax>().Where(g => HamSql.Contains(TenHam(g), StringComparer.Ordinal)))
         {
-            var chuoi = string.Concat(goi.ArgumentList.Arguments.Select(a => LayChuoi(a.Expression, hang, 0)));
+            var lopHienTai = goi.Ancestors().OfType<TypeDeclarationSyntax>().FirstOrDefault()?.Identifier.ValueText ?? string.Empty;
+            var chuoi = string.Concat(goi.ArgumentList.Arguments.Select(a => LayChuoi(a.Expression, hang, lopHienTai, 0)));
             foreach (var schema in tapSchemaKhac)
             {
-                if (chuoi.Contains(schema + ".", StringComparison.OrdinalIgnoreCase) || chuoi.Contains($"\"{schema}\".", StringComparison.OrdinalIgnoreCase))
+                // Ranh gioi tu: 'xto_chuc.' khong khop schema 'to_chuc'.
+                var ten = Regex.Escape(schema);
+                if (Regex.IsMatch(chuoi, $"(?<![A-Za-z0-9_]){ten}\\.|(?<![A-Za-z0-9_])\"{ten}\"\\.", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2)))
                 {
                     viPham.Add($"KTB-AT-37 [{tenTep}:{DongSo(goi)}]: SQL trong module {module} nhac schema {schema} cua module khac");
                 }
@@ -108,7 +113,7 @@ internal static class CuPhapLuat
         _ => string.Empty,
     };
 
-    private static string LayChuoi(ExpressionSyntax bieuThuc, Dictionary<string, ExpressionSyntax> hang, int doSau)
+    private static string LayChuoi(ExpressionSyntax bieuThuc, List<(string Lop, string Ten, ExpressionSyntax GiaTri)> hang, string lopHienTai, int doSau)
     {
         if (doSau > 4)
         {
@@ -119,11 +124,20 @@ internal static class CuPhapLuat
         {
             LiteralExpressionSyntax l => l.Token.ValueText,
             InterpolatedStringExpressionSyntax n => string.Concat(n.Contents.Select(c => c is InterpolatedStringTextSyntax t ? t.TextToken.ValueText : "{}")),
-            BinaryExpressionSyntax b when b.IsKind(SyntaxKind.AddExpression) => LayChuoi(b.Left, hang, doSau + 1) + LayChuoi(b.Right, hang, doSau + 1),
-            ParenthesizedExpressionSyntax p => LayChuoi(p.Expression, hang, doSau + 1),
-            IdentifierNameSyntax i when hang.TryGetValue(i.Identifier.ValueText, out var giaTri) => LayChuoi(giaTri, hang, doSau + 1),
+            BinaryExpressionSyntax b when b.IsKind(SyntaxKind.AddExpression) => LayChuoi(b.Left, hang, lopHienTai, doSau + 1) + LayChuoi(b.Right, hang, lopHienTai, doSau + 1),
+            ParenthesizedExpressionSyntax p => LayChuoi(p.Expression, hang, lopHienTai, doSau + 1),
+            IdentifierNameSyntax i => GiaTriHang(hang, lopHienTai, i.Identifier.ValueText, lopHienTai, doSau),
+            MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax lop } m => GiaTriHang(hang, lop.Identifier.ValueText, m.Name.Identifier.ValueText, lopHienTai, doSau),
             _ => string.Empty,
         };
+    }
+
+    // Hang cung lop truoc; khong co thi lay moi hang cung ten (bao thu: du am tinh con hon bo sot).
+    private static string GiaTriHang(List<(string Lop, string Ten, ExpressionSyntax GiaTri)> hang, string lop, string ten, string lopHienTai, int doSau)
+    {
+        var cungTen = hang.Where(h => string.Equals(h.Ten, ten, StringComparison.Ordinal)).ToList();
+        var chon = cungTen.Where(h => string.Equals(h.Lop, lop, StringComparison.Ordinal)).ToList();
+        return string.Concat((chon.Count > 0 ? chon : cungTen).Select(h => LayChuoi(h.GiaTri, hang, lopHienTai, doSau + 1)));
     }
 
     private static int DongSo(SyntaxNode nut) => nut.GetLocation().GetLineSpan().StartLinePosition.Line + 1;

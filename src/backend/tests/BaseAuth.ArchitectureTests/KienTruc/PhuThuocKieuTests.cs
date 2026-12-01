@@ -5,7 +5,7 @@ using Xunit;
 namespace BaseAuth.ArchitectureTests.KienTruc;
 
 /// <summary>
-/// KTB-AT-06, 07, 08, 09, 15, 17, 21, 29, 36, 39, 42 (ARCH): ArchUnitNET tren assembly Foundation that va tren module thu bien dich bang Roslyn.
+/// KTB-AT-06, 07, 08, 09, 15, 17, 21, 22, 29, 36, 39, 42 (ARCH): ArchUnitNET tren assembly Foundation that va tren module thu bien dich bang Roslyn.
 /// Moi luat co mot ca vi pham phai bi bat, thong bao nen ma luat, kieu vi pham va phu thuoc gay loi.
 /// </summary>
 public sealed class PhuThuocKieuTests
@@ -22,6 +22,7 @@ public sealed class PhuThuocKieuTests
             .Concat(PhuThuocKieuLuat.KiemTraAt15(KienTrucFoundation))
             .Concat(PhuThuocKieuLuat.KiemTraAt17(KienTrucFoundation))
             .Concat(PhuThuocKieuLuat.KiemTraAt21(KienTrucFoundation))
+            .Concat(PhuThuocKieuLuat.KiemTraAt22(KienTrucFoundation))
             .Concat(PhuThuocKieuLuat.KiemTraAt29(KienTrucFoundation))
             .Concat(PhuThuocKieuLuat.KiemTraAt36(KienTrucFoundation))
             .Concat(PhuThuocKieuLuat.KiemTraAt39(KienTrucFoundation))
@@ -42,6 +43,7 @@ public sealed class PhuThuocKieuTests
         PhuThuocKieuLuat.KiemTraAt15(kienTruc).ShouldBeEmpty();
         PhuThuocKieuLuat.KiemTraAt17(kienTruc).ShouldBeEmpty();
         PhuThuocKieuLuat.KiemTraAt21(kienTruc).ShouldBeEmpty();
+        PhuThuocKieuLuat.KiemTraAt22(kienTruc).ShouldBeEmpty();
         PhuThuocKieuLuat.KiemTraAt29(kienTruc).ShouldBeEmpty();
         PhuThuocKieuLuat.KiemTraAt36(kienTruc).ShouldBeEmpty();
         PhuThuocKieuLuat.KiemTraAt39(kienTruc).ShouldBeEmpty();
@@ -161,6 +163,27 @@ public sealed class PhuThuocKieuTests
         var kienTruc = NapThu($"ArchAt36{Math.Abs(loiGoi.GetHashCode(StringComparison.Ordinal))}", $"namespace BaseAuth.Modules.ToChuc.Application.Features.SaiThu {{ public static class SaiThuEndpoint {{ public static void MapSaiThuEndpoint(object b) {{ {loiGoi} }} }} }}");
 
         PhuThuocKieuLuat.KiemTraAt36(kienTruc).ShouldContain(v => v.Contains("KTB-AT-36", StringComparison.Ordinal) && v.Contains("SaiThuEndpoint", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void LoiMien_KhiTaoNgoaiKieuLoiMiensHoacErrors_ThatBai()
+    {
+        var kienTruc = NapThu(
+            "ArchAt22",
+            """
+            using BaseAuth.Foundation.Domain.Results;
+            namespace BaseAuth.Modules.ToChuc.Domain
+            {
+                public static class DonViLoiMiens { public static readonly LoiMien MaDaTonTai = new("ToChuc.DonVi.MaDaTonTai", "x", LoaiLoi.XungDot); }
+                public static class VaiTroErrors { public static readonly LoiMien MaDaTonTai = new("ToChuc.VaiTro.MaDaTonTai", "x", LoaiLoi.XungDot); }
+                public sealed class DonViSaiThu { public LoiMien Tao() => new("ToChuc.DonVi.Sai", "x", LoaiLoi.XungDot); }
+            }
+            """);
+
+        var viPham = PhuThuocKieuLuat.KiemTraAt22(kienTruc);
+
+        viPham.ShouldContain(v => v.Contains("KTB-AT-22", StringComparison.Ordinal) && v.Contains("DonViSaiThu", StringComparison.Ordinal));
+        viPham.ShouldNotContain(v => v.Contains("DonViLoiMiens", StringComparison.Ordinal) || v.Contains("VaiTroErrors", StringComparison.Ordinal));
     }
 
     [Fact]

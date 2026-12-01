@@ -65,6 +65,21 @@ public sealed class CuPhapTests
     }
 
     [Fact]
+    public void Sql_KhiTenSchemaLaDuoiCuaTuKhacHoacHangTrungTenOHaiLop_DocDungTungLop()
+    {
+        // 'xphan_quyen.' khong phai schema phan_quyen (ranh gioi tu); hai lop co hang cung ten 'Bang' khac gia tri khong doc nham nhau.
+        const string nguon = """
+            class DonViRepo { const string Bang = "to_chuc.don_vi"; void Lam(dynamic db) { db.Database.ExecuteSql($"select * from xphan_quyen.vai_tro"); db.Vai.FromSql(Bang); } }
+            class VaiTroRepo { const string Bang = "phan_quyen.vai_tro"; void Lam(dynamic db) { db.Vai.FromSql(VaiTroRepo.Bang); } }
+            """;
+
+        var viPham = CuPhapLuat.KiemTraAt37("to-chuc.cs", "ToChuc", ["phan_quyen"], nguon);
+
+        viPham.ShouldHaveSingleItem().ShouldContain("KTB-AT-37");
+        viPham[0].ShouldContain(":2]");
+    }
+
+    [Fact]
     public void S108_KhiKhoiLongNhauRong_ThatBai()
     {
         CuPhapLuat.KiemTraS108("a.cs", "class A { void M(bool b) { if (b) { } } }").ShouldHaveSingleItem().ShouldContain("S108");

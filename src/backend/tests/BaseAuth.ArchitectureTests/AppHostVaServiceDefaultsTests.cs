@@ -1,10 +1,11 @@
+using BaseAuth.ArchitectureTests.KienTruc;
 using System.Xml.Linq;
 using Shouldly;
 using Xunit;
 
 namespace BaseAuth.ArchitectureTests;
 
-/// <summary>KTB-AT-27, KTB-AT-28 (phan csproj), ADR-0019 QD 8, TV-QT-04: rang buoc project Host, AppHost, ServiceDefaults.</summary>
+/// <summary>KTB-AT-27 (csproj + do thi goi da giai), KTB-AT-28 (phan csproj), ADR-0019 QD 8, TV-QT-04: rang buoc project Host, AppHost, ServiceDefaults.</summary>
 public sealed class AppHostVaServiceDefaultsTests
 {
     private static readonly string ThuMucBackend = ThuMucRepo.Backend;
@@ -101,6 +102,37 @@ public sealed class AppHostVaServiceDefaultsTests
             thamChieu.ShouldNotContain(ten => ten.StartsWith("BaseAuth.Modules.", StringComparison.Ordinal)
                 || string.Equals(ten, "BaseAuth.Foundation.Infrastructure", StringComparison.Ordinal));
         }
+    }
+
+    [Fact]
+    public void Bff_KhiDocCsprojVaDoThiGoiDaGiai_DungKtbAt27()
+    {
+        var thuMucBff = Path.GetDirectoryName(CsprojCua("BaseAuth.Bff"))!;
+        var thamChieu = XDocument.Load(CsprojCua("BaseAuth.Bff")).Descendants("ProjectReference")
+            .Select(p => Path.GetFileNameWithoutExtension(p.Attribute("Include")!.Value.Replace('\\', '/')))
+            .ToList();
+        var assets = Path.Combine(thuMucBff, "obj", "project.assets.json");
+        File.Exists(assets).ShouldBeTrue("Thieu obj/project.assets.json cua Bff: chay dotnet restore truoc khi test (KTB-AT-27 doc do thi goi da giai)");
+
+        BffLuat.KiemTraAt27(thamChieu, File.ReadAllText(assets)).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Bff_KhiThamChieuProjectNgoaiDanhSachHoacDoThiCoGoiCam_ThatBai()
+    {
+        const string sach = """{"targets":{"net10.0":{"Serilog/4.0.0":{"type":"package"},"BaseAuth.ServiceDefaults/1.0.0":{"type":"project"}}}}""";
+        BffLuat.KiemTraAt27(["BaseAuth.ServiceDefaults", "BaseAuth.Foundation.Api"], sach).ShouldBeEmpty();
+
+        BffLuat.KiemTraAt27(["BaseAuth.ServiceDefaults", "BaseAuth.Foundation.Application"], sach).ShouldHaveSingleItem().ShouldContain("Foundation.Application");
+        BffLuat.KiemTraAt27(["BaseAuth.Foundation.Api"], sach).ShouldHaveSingleItem().ShouldContain("ServiceDefaults");
+
+        foreach (var goi in new[] { "Microsoft.EntityFrameworkCore.Relational/10.0.0", "Npgsql/10.0.0", "OpenIddict.Core/7.0.0", "Quartz/3.15.0", "Duende.IdentityModel/7.0.0" })
+        {
+            var json = "{\"targets\":{\"net10.0\":{\"" + goi + "\":{\"type\":\"package\"}}}}";
+            BffLuat.KiemTraAt27(["BaseAuth.ServiceDefaults"], json).ShouldHaveSingleItem().ShouldContain(goi);
+        }
+
+        BffLuat.KiemTraAt27(["BaseAuth.ServiceDefaults"], """{"targets":{}}""").ShouldHaveSingleItem().ShouldContain("targets");
     }
 
     private static string CsprojCua(string tenProject) =>

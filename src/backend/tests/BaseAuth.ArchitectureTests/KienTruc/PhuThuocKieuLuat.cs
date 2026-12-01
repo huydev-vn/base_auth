@@ -6,7 +6,7 @@ using static ArchUnitNET.Fluent.ArchRuleDefinition;
 namespace BaseAuth.ArchitectureTests.KienTruc;
 
 /// <summary>
-/// Luat phu thuoc kieu va loi goi bang ArchUnitNET (KTB-TEST-01, ARCH): KTB-AT-06, 07, 08, 09, 15, 17, 21, 29, 36, 39, 42. Moi ham nhan <see cref="Architecture"/>
+/// Luat phu thuoc kieu va loi goi bang ArchUnitNET (KTB-TEST-01, ARCH): KTB-AT-06, 07, 08, 09, 15, 17, 21, 22, 29, 36, 39, 42. Moi ham nhan <see cref="Architecture"/>
 /// (Foundation that hoac module thu) va tra vi pham co ma luat; thong bao nen ten kieu vi pham va phu thuoc gay loi (do ArchUnitNET mo ta).
 /// </summary>
 internal static partial class PhuThuocKieuLuat

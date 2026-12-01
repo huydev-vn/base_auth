@@ -43,14 +43,6 @@ public sealed class DatTenTests
     }
 
     [Fact]
-    public void KieuModule_KhiDuyetPhuongThucDoTaDat_BatDauBangDongTuChuanHoacNgoaiLe()
-    {
-        // Module chua co trong khung (module that: GD3). Foundation chua ap dung DT-TRON-03: 76 phuong thuc ky thuat tieng Viet (Result.ThanhCong, Masking.Che...) nam ngoai
-        // dong tu chuan 3.10, can quyet dinh cua agent quan ly (bo sung tu dien/ngoai le hoac doi ten) truoc khi bat; xem bao cao GD2-KT-01.
-        DatTenLuat.KiemTraDongTu(KieuFoundation.Where(k => k.Namespace?.Contains(".Modules.", StringComparison.Ordinal) == true), TuDien).ShouldBeEmpty();
-    }
-
-    [Fact]
     public void TepGit_KhiDuyetDuongDan_KhopDtNen05()
     {
         var tep = LietKeTepGit();
@@ -64,7 +56,7 @@ public sealed class DatTenTests
     public void TestBackend_KhiQuetNguonTest_TenLopVaPhuongThucKhopDtNet07()
     {
         var viPham = new List<string>();
-        // Pham vi gop: BaseAuth.ArchitectureTests (project cua goi). Cac project test khac cua GD2-BB-xx co ten khong co "Khi" (61 phuong thuc), cho agent quan ly quyet dinh.
+        // Pham vi hien tai: chi BaseAuth.ArchitectureTests. 61 phuong thuc o cac project test khac (GD2-BB-xx) khong co "Khi" trong ten: chua kiem, cho agent quan ly lam ro pham vi (CH-68).
         foreach (var tep in ThuMucRepo.LietKeTep(Path.Combine(ThuMucRepo.Backend, "tests", "BaseAuth.ArchitectureTests"), "*.cs"))
         {
             viPham.AddRange(DatTenLuat.KiemTraTenTest(Path.GetRelativePath(ThuMucRepo.Backend, tep), File.ReadAllText(tep)));

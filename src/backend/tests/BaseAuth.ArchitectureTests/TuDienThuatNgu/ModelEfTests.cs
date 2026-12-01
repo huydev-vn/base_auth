@@ -29,7 +29,7 @@ public sealed class ModelEfTests
                 e.ToTable("don_vi", t => t.HasCheckConstraint("ck_don_vi_loai_hop_le", "loai in ('Mot', 'Hai')"));
                 e.HasKey(x => x.Id).HasName("pk_don_vi");
                 e.Property(x => x.Loai).HasConversion<string>().HasColumnType("text");
-                e.HasIndex(x => x.Ma).HasDatabaseName("ix_don_vi_ma").IsUnique();
+                e.HasIndex(x => x.Ma).HasDatabaseName("ix_don_vi_ma").IsUnique().HasFilter("da_xoa = false");
             });
             """);
 
@@ -139,6 +139,30 @@ public sealed class ModelEfTests
         viPham.ShouldContain(v => v.Contains("pk_don_vi", StringComparison.Ordinal));
         viPham.ShouldContain(v => v.Contains("ix_don_vi_", StringComparison.Ordinal));
         viPham.ShouldContain(v => v.Contains("ck_don_vi_", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Model_KhiUniqueTrenBangXoaMemThieuBoLoc_ThatBaiDtDb06()
+    {
+        var moHinh = LayMoHinh(
+            "ModelEfXoaMem",
+            "public sealed class DonVi { public Guid Id { get; set; } public string Ma { get; set; } = \"\"; public string Ten { get; set; } = \"\"; public bool DaXoa { get; set; } } public sealed class VaiTro { public Guid Id { get; set; } public string Ma { get; set; } = \"\"; }",
+            """
+            modelBuilder.Entity<DonVi>(e =>
+            {
+                e.ToTable("don_vi"); e.HasKey(x => x.Id).HasName("pk_don_vi");
+                e.HasIndex(x => x.Ma).HasDatabaseName("ix_don_vi_ma").IsUnique();
+                e.HasIndex(x => x.Ten).HasDatabaseName("ix_don_vi_ten").IsUnique().HasFilter("da_xoa = true");
+                e.HasIndex(x => new { x.Ten, x.Ma }).HasDatabaseName("ix_don_vi_ten_ma");
+            });
+            modelBuilder.Entity<VaiTro>(e => { e.ToTable("vai_tro"); e.HasKey(x => x.Id).HasName("pk_vai_tro"); e.HasIndex(x => x.Ma).HasDatabaseName("ix_vai_tro_ma").IsUnique(); });
+            """);
+
+        var viPham = ModelEfLuat.KiemTra(moHinh, "ToChuc", TuDien, kiemTraBangTrongTuDien: false).Where(v => v.Contains("DT-DB-06", StringComparison.Ordinal)).ToList();
+
+        viPham.Count.ShouldBe(2);
+        viPham.ShouldContain(v => v.Contains("ix_don_vi_ma", StringComparison.Ordinal));
+        viPham.ShouldContain(v => v.Contains("ix_don_vi_ten'", StringComparison.Ordinal));
     }
 
     [Fact]

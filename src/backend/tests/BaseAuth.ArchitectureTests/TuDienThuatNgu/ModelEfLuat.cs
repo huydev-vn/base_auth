@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace BaseAuth.ArchitectureTests.TuDienThuatNgu;
 
 /// <summary>
-/// Luat dat ten CSDL kiem tren <see cref="IModel"/> (duyet moi entity type cua mot <c>DbContext</c>): DT-DB-01, 02, 03, 04, 05, 07, 08, 09 va TD-81 (bang co trong tu dien).
+/// Luat dat ten CSDL kiem tren <see cref="IModel"/> (duyet moi entity type cua mot <c>DbContext</c>): DT-DB-01, 02, 03, 04, 05, 06, 07, 08, 09 va TD-81 (bang co trong tu dien).
 /// Mo hinh lay tu <c>IDesignTimeModel</c> (co annotation quan he) cua DbContext dung cung provider Npgsql, khong can ket noi that.
 /// </summary>
 internal static partial class ModelEfLuat
@@ -146,6 +146,8 @@ internal static partial class ModelEfLuat
             KiemTraTen(ten, $"khoa ngoai {vt}", viPham);
         }
 
+        var dinhDanhBang = StoreObjectIdentifier.Table(bang, kieu.GetSchema());
+        var coXoaMem = kieu.GetProperties().Any(p => string.Equals(p.GetColumnName(dinhDanhBang), "da_xoa", StringComparison.Ordinal));
         foreach (var ix in kieu.GetIndexes())
         {
             var ten = ix.GetDatabaseName() ?? string.Empty;
@@ -155,6 +157,12 @@ internal static partial class ModelEfLuat
             }
 
             KiemTraTen(ten, $"chi muc {vt}", viPham);
+
+            // DT-DB-06: bang co xoa mem (cot da_xoa) thi chi muc unique phai co bo loc da_xoa = false.
+            if (ix.IsUnique && coXoaMem && !BoLocXoaMem().IsMatch(ix.GetFilter() ?? string.Empty))
+            {
+                viPham.Add($"DT-DB-06 [{vt}]: chi muc unique '{ten}' tren bang xoa mem phai co bo loc da_xoa = false, dang '{ix.GetFilter() ?? "(khong)"}'");
+            }
         }
 
         foreach (var ck in kieu.GetCheckConstraints())
@@ -165,6 +173,9 @@ internal static partial class ModelEfLuat
             }
         }
     }
+
+    [GeneratedRegex(@"^\(?""?da_xoa""?\)?\s*=\s*false\)?$", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 2000)]
+    private static partial Regex BoLocXoaMem();
 
     [GeneratedRegex(@"^[a-z][a-z0-9_]*$", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 2000)]
     private static partial Regex TenDb();

@@ -64,7 +64,12 @@ Chỉ đọc file của việc đang làm, và chỉ mục liên quan trong file
 
 ## 6. Lệnh build / test / lint
 
-Bổ sung ở Giai đoạn 2. Lệnh tối thiểu theo loại thay đổi: NTLV-BC-02.
+Chạy từ gốc repo (cần Docker cho test Testcontainers). Bảng đầy đủ theo loại thay đổi: NTLV-BC-02.
+
+- Backend: `dotnet build src/backend/BaseAuth.slnx -c Release --no-incremental` → `dotnet test src/backend/BaseAuth.slnx -c Release` → `dotnet format src/backend/BaseAuth.slnx --verify-no-changes` → `dotnet list src/backend/BaseAuth.slnx package --vulnerable --include-transitive`.
+- Frontend (trong `src/frontend`): `npm ci`, `npm run build`, `npm run lint`, `npx prettier --check .`, `npm test`, `npm audit --audit-level=low` (thêm `npm run test:tz`, `npm run test:cong-cu`, `npm run e2e` khi liên quan).
+- Docker/deploy: `node .github/scripts/kiem-dockerfile.mjs deploy/api.dockerfile deploy/bff.dockerfile`; `docker compose -f deploy/compose.yaml -f deploy/compose.staging.yaml config` (cũng với `compose.production.yaml`) rồi `node .github/scripts/deploy-config.mjs <json>`.
+- Công cụ CI và hook git: `node --test .github/scripts` (test script CI); commit phải qua commitlint (Conventional Commits, scope trong `commitlint.config.mjs`, dòng thân <= 100 ký tự).
 
 ## 7. Bằng chứng bắt buộc khi báo xong
 

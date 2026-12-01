@@ -27,7 +27,7 @@
 - Tích cực: thêm thuộc tính nhạy cảm mà chưa quyết định trả ra thì build đỏ; reviewer thấy cột rời DB ở mỗi query.
 - Tiêu cực: handler query dài hơn; nhiều khai báo bỏ qua.
 - Rủi ro: projection quên trường mới → integration test so DTO với dữ liệu seed đủ trường; Mapperly ngừng phát hành → mã sinh là C# thường, ghim phiên bản (ADR-0007 QĐ 7).
-- Việc thêm: Building Blocks cung cấp mẫu khai báo mặc định Mapperly (gói giai đoạn 2).
+- Việc thêm: Foundation cung cấp mẫu khai báo mặc định Mapperly (gói giai đoạn 2).
 - Ma trận: ASVS 5.0 V14; NĐ 13/2023, Luật BVDLCN 2025 (tối thiểu hóa dữ liệu).
 
 ## Kiểm chứng

@@ -8,9 +8,9 @@
 
 ## Bối cảnh
 
-- Đã chốt: base_auth là bộ khung tái sử dụng; dự án mới chỉ thêm module nghiệp vụ; lõi (building blocks, security, audit) đóng gói package nội bộ; khung dự án là template `dotnet new`; repo `huydev-vn/base_auth`, CI GitHub Actions.
+- Đã chốt: base_auth là bộ khung tái sử dụng; dự án mới chỉ thêm module nghiệp vụ; lõi (Foundation, security, audit) đóng gói package nội bộ; khung dự án là template `dotnet new`; repo `huydev-vn/base_auth`, CI GitHub Actions.
 - Yêu cầu: bản sửa của base tới N dự án đang chạy mà không sửa tay mã base; dự án mới khởi tạo bằng một lệnh và chạy ngay (GD7-TEMPLATE-01).
-- Phân loại: **lõi dùng nguyên** = `BaseAuth.BuildingBlocks.*` và 8 module hệ thống `BaseAuth.Modules.<TenModule>.{Domain,Application,Infrastructure,Contracts}` kèm migration; **khung của dự án** = solution, `<TenDuAn>.Api`/`.Bff`/`.AppHost`/`.ServiceDefaults`, test, `deploy/`, `.github/workflows/`, bản sao rules và từ điển dự án (DT-NET-10); **frontend dùng chung**: chưa chốt (CH-18), ADR này không quyết định.
+- Phân loại: **lõi dùng nguyên** = `BaseAuth.Foundation.*` và 8 module hệ thống `BaseAuth.Modules.<TenModule>.{Domain,Application,Infrastructure,Contracts}` kèm migration; **khung của dự án** = solution, `<TenDuAn>.Api`/`.Bff`/`.AppHost`/`.ServiceDefaults`, test, `deploy/`, `.github/workflows/`, bản sao rules và từ điển dự án (DT-NET-10); **frontend dùng chung**: chưa chốt (CH-18), ADR này không quyết định.
 - Ràng buộc: tên `BaseAuth`/`baseauth` giữ nguyên trong mọi dự án (DT-NET-10); liên module chỉ qua `Contracts` và integration event (ADR-0002, 0010); đăng ký module tường minh (ADR-BE-07); giấy phép theo ADR-0007.
 
 ## Phương án đã xét
@@ -24,7 +24,7 @@
 
 Chọn **A**.
 
-1. **Package lõi**: mỗi project `BaseAuth.BuildingBlocks.*` và mỗi project trong 4 project của 8 module hệ thống là **một package NuGet**, id = tên project (DT-NET-01). Migration EF nằm trong package `Infrastructure` của module. Cấm đóng gói host, AppHost, ServiceDefaults, project test.
+1. **Package lõi**: mỗi project `BaseAuth.Foundation.*` và mỗi project trong 4 project của 8 module hệ thống là **một package NuGet**, id = tên project (DT-NET-01). Migration EF nằm trong package `Infrastructure` của module. Cấm đóng gói host, AppHost, ServiceDefaults, project test.
 2. **Phiên bản đồng bộ**: mọi package lõi và gói template cùng **một số SemVer** từ cùng commit có tag; template tham chiếu qua `Directory.Packages.props` (Central Package Management). Image `api`/`bff` của repo base mang cùng phiên bản (DT-TK-02).
 3. **Hợp đồng tương thích** (thay đổi phá vỡ chỉ ở phiên bản chính):
    - API công khai theo dõi bằng `Microsoft.CodeAnalysis.PublicApiAnalyzers` (`PublicAPI.Shipped.txt`/`PublicAPI.Unshipped.txt` mỗi project) và package validation .NET SDK (`EnablePackageValidation`, phiên bản cơ sở = bản phát hành gần nhất).

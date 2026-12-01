@@ -10,7 +10,7 @@
 
 ## 0. Cách đọc
 
-- Mã `API-<SỐ>`; mọi luật BẮT BUỘC. *KT* = tiêu chí kiểm chứng (giai đoạn 2: `BaseAuth.ArchitectureTests`, `BaseAuth.Api.IntegrationTests`, `BaseAuth.Bff.IntegrationTests`, `BaseAuth.BuildingBlocks.Application.UnitTests`; integration test dùng Testcontainers PostgreSQL; trước đó review thủ công).
+- Mã `API-<SỐ>`; mọi luật BẮT BUỘC. *KT* = tiêu chí kiểm chứng (giai đoạn 2: `BaseAuth.ArchitectureTests`, `BaseAuth.Api.IntegrationTests`, `BaseAuth.Bff.IntegrationTests`, `BaseAuth.Foundation.Application.UnitTests`; integration test dùng Testcontainers PostgreSQL; trước đó review thủ công).
 - Tên theo `dat-ten.md`; mâu thuẫn hành vi: báo agent quản lý.
 
 ## 1. Endpoint, đường dẫn, phiên bản, phương thức
@@ -85,7 +85,7 @@
 - `400` = validator chỉ dựa trên request (không truy cập DB); `422` = handler/domain dựa trên dữ liệu đã lưu. `409` = thử lại sau khi trạng thái đổi có thể thành công; `422` = request tự trái quy tắc.
 - Cấm endpoint trả `502`/`503`/`504`; lỗi hệ thống ngoài (SMTP, S3, ClamAV) sau hết retry → `500` `HeThong.Loi.KhongXacDinh`.
 - Rate limiter: `RejectionStatusCode = 429`, `OnRejected` ghi ProblemDetails + `Retry-After`.
-- Lỗi miền `<KhaiNiem>Errors` khai báo mã HTTP thuộc {`404`, `409`, `422`}. Ánh xạ lỗi → HTTP chỉ ở **một** chỗ trong BuildingBlocks; endpoint không tự chọn mã.
+- Lỗi miền `<KhaiNiem>Errors` khai báo mã HTTP thuộc {`404`, `409`, `422`}. Ánh xạ lỗi → HTTP chỉ ở **một** chỗ trong Foundation; endpoint không tự chọn mã.
 - `403` và `404` do ngoài phạm vi luôn sinh `LoaiSuKien.TuChoiTruyCap` (`nhat-ky.md` NK-04). `404` ngoài phạm vi giống hệt không tồn tại (KTB-LOI-04, `kien-truc-backend.md`; áp dụng cả `PUT`/`DELETE`/`POST` dạng 4).
 
 *KT:* reflection `*Errors` mã HTTP thuộc {404, 409, 422}; theory gây từng tình huống kiểm cặp (mã, `code`); `429` có `Retry-After`; `…Endpoint` không gọi `TypedResults.Problem`/`Results.Problem`/`TypedResults.StatusCode`.
@@ -150,7 +150,7 @@
 
 *KT:* biên (`page=0`, `pageSize=0`, `101`, tích `10 001`); theory mọi `LayDanhSach…`: `sort=khongTonTai` → `400`, tham số lạ → `400`, hai lần gọi cùng thứ tự `id`; `q=%` không trả toàn bảng.
 
-**API-10 — `PagedResult<T>`** (BuildingBlocks; frontend `paged-result.model.ts`, DT-NG-04): `danhSach` (mảng, rỗng `[]` không bao giờ `null`), `page`, `pageSize` (đã áp dụng), `soBanGhi` (tổng thỏa lọc và phạm vi dữ liệu).
+**API-10 — `PagedResult<T>`** (Foundation; frontend `paged-result.model.ts`, DT-NG-04): `danhSach` (mảng, rỗng `[]` không bao giờ `null`), `page`, `pageSize` (đã áp dụng), `soBanGhi` (tổng thỏa lọc và phạm vi dữ liệu).
 - Trang vượt số trang thực tế → `200` với `danhSach` rỗng.
 - `<KhaiNiem>TomTatDto`: dữ liệu cá nhân luôn che (`Masking`) kể cả khi có `XemDayDu`; dạng đầy đủ chỉ ở `Lay` khi có `XemDayDu` (`nhat-ky.md` ghi sự kiện).
 
@@ -225,7 +225,7 @@
 
 **API-17 — Correlation ID.**
 1. Frontend sinh `X-Correlation-Id` (`crypto.randomUUID()`) mỗi thao tác người dùng; BFF chuyển tiếp nguyên văn tới API; client tích hợp được gửi kèm.
-2. `CorrelationIdMiddleware` (BuildingBlocks) đứng **đầu** pipeline API và BFF: nhận giá trị khớp regex UUID của API-13 mục 1; thiếu/không khớp → **sinh mới** (không lỗi, không ghi giá trị không hợp lệ vào log).
+2. `CorrelationIdMiddleware` (Foundation) đứng **đầu** pipeline API và BFF: nhận giá trị khớp regex UUID của API-13 mục 1; thiếu/không khớp → **sinh mới** (không lỗi, không ghi giá trị không hợp lệ vào log).
 3. Giá trị: trả trong header response `X-Correlation-Id`; vào scope log `CorrelationId` và tag `Activity`; `correlationId` của ProblemDetails; cột `correlation_id` của nhật ký kiểm toán/an ninh và outbox; truyền qua mọi HTTP đi ra (`DelegatingHandler`) và tác vụ nền khởi phát từ request.
 4. Không thay thế trace id W3C (`traceparent`, OpenTelemetry).
 
@@ -254,7 +254,7 @@
 ## 11. Thời điểm và ngày
 
 **API-19 — ISO 8601 UTC, ngày dạng lịch.**
-- **Response:** `DateTimeOffset` ở UTC, định dạng cố định `yyyy-MM-dd'T'HH:mm:ss.ffffff'Z'` (vd `"2026-11-28T03:15:07.123456Z"`); bắt buộc dùng bộ chuyển đổi dùng chung của BuildingBlocks.
+- **Response:** `DateTimeOffset` ở UTC, định dạng cố định `yyyy-MM-dd'T'HH:mm:ss.ffffff'Z'` (vd `"2026-11-28T03:15:07.123456Z"`); bắt buộc dùng bộ chuyển đổi dùng chung của Foundation.
 - **Request:** chỉ nhận ISO 8601 **có offset** (`Z` hoặc `±hh:mm`), đổi về UTC khi đọc; thiếu offset → `400` `HeThong.Request.KhongHopLe`, `errors[].code` = `SaiDinhDang` (API-08). Áp dụng thân JSON và query (`tuThoiDiem`, `denThoiDiem`).
 - `DateOnly`: `yyyy-MM-dd`. Thời lượng: số nguyên có hậu tố đơn vị (`thoiGianTamKhoaPhut`), cấm chuỗi `TimeSpan` (DT-CHUYEN-07).
 - Hiển thị giờ `Asia/Ho_Chi_Minh` là việc frontend (`DinhDangThoiDiemPipe`, `date-fns`); API không trả giờ địa phương, không nhận tham số múi giờ.

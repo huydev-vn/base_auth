@@ -72,7 +72,7 @@ Cấm: `timestamp without time zone`, `time`, `timetz`, `money`, `real`/`double 
 
 ## 3. Cột kiểm toán, xóa mềm, concurrency, thời gian
 
-**CSDL-06 (BẮT BUỘC) — Cột kiểm toán chuẩn theo loại bảng.** Tên cột theo DT-DB-04; giá trị do interceptor `SaveChanges` của Building Blocks điền từ `TimeProvider` và `IChuTheHienTai` (KTB-DL-02), ghi đè mọi giá trị mã tự đặt.
+**CSDL-06 (BẮT BUỘC) — Cột kiểm toán chuẩn theo loại bảng.** Tên cột theo DT-DB-04; giá trị do interceptor `SaveChanges` của Foundation điền từ `TimeProvider` và `IChuTheHienTai` (KTB-DL-02), ghi đè mọi giá trị mã tự đặt.
 
 | Loại bảng | `thoi_diem_tao`, `tao_boi_id` | `thoi_diem_cap_nhat`, `cap_nhat_boi_id` | `da_xoa`, `thoi_diem_xoa`, `xoa_boi_id` | `ConcurrencyToken` (`xmin`) |
 |---|---|---|---|---|
@@ -85,7 +85,7 @@ Cấm: `timestamp without time zone`, `time`, `timetz`, `money`, `real`/`double 
 | Bảng thư viện | theo thư viện; riêng `dinh_danh.tai_khoan` có đủ cột dòng 1 | | | |
 
 - Mọi cột kiểm toán `NOT NULL`. Khi tạo: `thoi_diem_cap_nhat` = `thoi_diem_tao`, `cap_nhat_boi_id` = `tao_boi_id`.
-- Hành động do hệ thống (tác vụ nền, seed, luồng ẩn danh) ghi chủ thể `LoaiChuThe.HeThong` với một hằng UUID cố định khác toàn số 0, khai báo một lần trong `BaseAuth.BuildingBlocks.Domain` (tên: mục 13 dòng 1). Mọi cột `tao_boi_id`, `cap_nhat_boi_id`, `xoa_boi_id`, `chu_the_id` có check khác `00000000-0000-0000-0000-000000000000`.
+- Hành động do hệ thống (tác vụ nền, seed, luồng ẩn danh) ghi chủ thể `LoaiChuThe.HeThong` với một hằng UUID cố định khác toàn số 0, khai báo một lần trong `BaseAuth.Foundation.Domain` (tên: mục 13 dòng 1). Mọi cột `tao_boi_id`, `cap_nhat_boi_id`, `xoa_boi_id`, `chu_the_id` có check khác `00000000-0000-0000-0000-000000000000`.
 - Các cột `*_boi_id` chỉ chứa Id; không lưu tên, tên đăng nhập, email chủ thể (KTB-GT-03).
 
 *Kiểm chứng:* test model EF phân loại entity (root có/không slice `Xoa` xác định bằng reflection tìm `Xoa<KhaiNiem>Command`) và kiểm tra đúng tập cột theo bảng, cột kiểm toán không nullable; integration test: tạo với chủ thể A, cập nhật với B → `tao_boi_id` = A, `cap_nhat_boi_id` = B, `thoi_diem_*` = `FakeTimeProvider`; mã gán `ThoiDiemTao` tùy ý vẫn ra giá trị interceptor; `IChuTheHienTai` trả UUID toàn số 0 → DB từ chối.
@@ -94,7 +94,7 @@ Cấm: `timestamp without time zone`, `time`, `timetz`, `money`, `real`/`double 
 1. **Phạm vi:** aggregate root có slice `Xoa` dùng xóa mềm (DoD-UC mục 10); bảng nối, entity con, bảng kỹ thuật xóa vật lý; hai bảng nhật ký không được xóa (NK-18).
 2. **Cơ chế:** interceptor chuyển `Remove` thành cập nhật `da_xoa = true`, `thoi_diem_xoa`, `xoa_boi_id` (KTB-DL-02). Query filter toàn cục `DaXoa == false` cho mọi entity xóa mềm. Check `ck_<bang>_da_xoa_hop_le`: `(da_xoa = false AND thoi_diem_xoa IS NULL AND xoa_boi_id IS NULL) OR (da_xoa = true AND thoi_diem_xoa IS NOT NULL AND xoa_boi_id IS NOT NULL)`.
 3. **Unique:** mọi ràng buộc duy nhất nghiệp vụ trên bảng có `da_xoa` là unique index có điều kiện `WHERE da_xoa = false` (DT-DB-06); cấm `UNIQUE` constraint không điều kiện trên bảng xóa mềm.
-4. **Khôi phục:** slice `KhoiPhuc<KhaiNiem>` kiểm tra trước giá trị duy nhất có bị bản ghi còn hiệu lực dùng không; có thì `409 <Module>.<KhaiNiem>.MaDaTonTai` (hoặc mã trùng tương ứng). Vi phạm unique lúc lưu (đồng thời) được Building Blocks chuyển thành cùng lỗi (KTB-LOI-02).
+4. **Khôi phục:** slice `KhoiPhuc<KhaiNiem>` kiểm tra trước giá trị duy nhất có bị bản ghi còn hiệu lực dùng không; có thì `409 <Module>.<KhaiNiem>.MaDaTonTai` (hoặc mã trùng tương ứng). Vi phạm unique lúc lưu (đồng thời) được Foundation chuyển thành cùng lỗi (KTB-LOI-02).
 5. **`IgnoreQueryFilters()`** chỉ trong: handler `KhoiPhuc…`; slice `LayDanhSach…` có tham số lọc `daXoa` được gói việc cho phép tường minh; tác vụ `DonDep…`. Mỗi lần dùng có chú thích nêu một trong ba lý do.
 6. **Xóa vật lý bản ghi đã xóa mềm** chỉ do tác vụ `DonDep…` của module sở hữu khi gói việc nêu thời hạn giữ (ví dụ `GD3-TEPTIN-02`) hoặc theo quy trình yêu cầu của chủ thể dữ liệu (chờ CH-04). Không slice HTTP nào xóa vật lý bản ghi xóa mềm.
 
@@ -112,7 +112,7 @@ Cấm: `timestamp without time zone`, `time`, `timetz`, `money`, `real`/`double 
 
 **CSDL-09 (BẮT BUỘC) — `timestamptz` ở UTC, độ chính xác micro giây.**
 - Mốc thời gian là `DateTimeOffset` trong mã, `timestamptz` trong DB (DT-DB-04); ghi xuống luôn `Offset = 0` (Npgsql từ chối offset khác 0, không tắt). Cấm cờ `Npgsql.EnableLegacyTimestampBehavior`.
-- Building Blocks làm tròn xuống **micro giây** mọi `DateTimeOffset` trước khi ghi (cho so sánh bằng, chuỗi băm NK-15, định dạng 6 chữ số API-19).
+- Foundation làm tròn xuống **micro giây** mọi `DateTimeOffset` trước khi ghi (cho so sánh bằng, chuỗi băm NK-15, định dạng 6 chữ số API-19).
 - `ALTER DATABASE <csdl> SET timezone TO 'UTC'` trong script khởi tạo và chuỗi kết nối có `Timezone=UTC`.
 - Thời điểm nghiệp vụ luôn từ `TimeProvider`; cấm `DEFAULT now()`, `now()`, `clock_timestamp()`, `CURRENT_TIMESTAMP` đặt giá trị cột bảng của ta. Ngoại lệ: không có.
 - Ngày lịch không giờ (`ngay_sinh`) dùng `date`, không dùng `timestamptz` 00:00.
@@ -165,7 +165,7 @@ Cấm: `timestamp without time zone`, `time`, `timetz`, `money`, `real`/`double 
 - SQL viết tay chỉ bằng API chuỗi nội suy tham số hóa: `FromSql($"…")`, `SqlQuery<T>($"…")`, `ExecuteSql($"…")`/`ExecuteSqlAsync($"…")`.
 - Cấm: `FromSqlRaw`, `SqlQueryRaw`, `ExecuteSqlRaw`, `ExecuteSqlRawAsync`; `NpgsqlCommand`/`DbCommand` có `CommandText` ghép từ biến; `string.Format`, `+`, `StringBuilder`, chuỗi nội suy gán vào biến `string` rồi truyền cho API SQL; `FormattableStringFactory.Create` với văn bản động.
 - `migrationBuilder.Sql(…)` chỉ nhận chuỗi hằng (literal hoặc `const`).
-- Ngoại lệ duy nhất: thành phần dùng chung Building Blocks cần **tên định danh** (schema, bảng) — dịch vụ phát outbox (`FOR UPDATE SKIP LOCKED`, KTB-OB-03) và kho idempotency (CSDL-20) — được dùng `FromSqlRaw`/`ExecuteSqlRaw` khi: định danh lấy từ metadata EF (`IEntityType.GetSchema()`, `GetTableName()`), không từ đầu vào; đặt trong ngoặc kép bằng hàm quote định danh của Npgsql; mọi **giá trị** vẫn là tham số; `#pragma warning disable RS0030` mang mã `NTLV-NL-<số>` đăng ký ở sổ ngoại lệ `00-nguyen-tac-lam-viec.md` mục 11, phạm vi một dòng.
+- Ngoại lệ duy nhất: thành phần dùng chung Foundation cần **tên định danh** (schema, bảng) — dịch vụ phát outbox (`FOR UPDATE SKIP LOCKED`, KTB-OB-03) và kho idempotency (CSDL-20) — được dùng `FromSqlRaw`/`ExecuteSqlRaw` khi: định danh lấy từ metadata EF (`IEntityType.GetSchema()`, `GetTableName()`), không từ đầu vào; đặt trong ngoặc kép bằng hàm quote định danh của Npgsql; mọi **giá trị** vẫn là tham số; `#pragma warning disable RS0030` mang mã `NTLV-NL-<số>` đăng ký ở sổ ngoại lệ `00-nguyen-tac-lam-viec.md` mục 11, phạm vi một dòng.
 
 ```csharp
 // ✅ {thoiDiem} thành @p0
@@ -176,19 +176,19 @@ var n = await dbContext.Database
 var sql = $"SELECT * FROM phan_quyen.vai_tro WHERE ma = '{ma}'";
 ```
 
-*Kiểm chứng:* `RS0030` cấm `FromSqlRaw`, `SqlQueryRaw`, `ExecuteSqlRaw`, `ExecuteSqlRawAsync`, `FormattableStringFactory.Create`; test kiến trúc — `CommandText` chỉ gán trong Building Blocks Infrastructure ở lớp đã đăng ký ngoại lệ; test Roslyn migration: đối số đầu `migrationBuilder.Sql` là literal/hằng; mọi `#pragma warning disable RS0030` có mã `NTLV-NL-` trong sổ; kiểm thử xâm nhập giai đoạn 6 (injection qua `sort`, `q`, tham số lọc).
+*Kiểm chứng:* `RS0030` cấm `FromSqlRaw`, `SqlQueryRaw`, `ExecuteSqlRaw`, `ExecuteSqlRawAsync`, `FormattableStringFactory.Create`; test kiến trúc — `CommandText` chỉ gán trong Foundation Infrastructure ở lớp đã đăng ký ngoại lệ; test Roslyn migration: đối số đầu `migrationBuilder.Sql` là literal/hằng; mọi `#pragma warning disable RS0030` có mã `NTLV-NL-` trong sổ; kiểm thử xâm nhập giai đoạn 6 (injection qua `sort`, `q`, tham số lọc).
 
 **CSDL-14 (BẮT BUỘC) — Định danh động không bao giờ đến từ đầu vào.** Tên cột sắp xếp/lọc, tên bảng, schema, hướng sắp xếp từ client (`sort`, tham số lọc — API-09) được ánh xạ qua bảng tra **khai báo trong slice** từ tên camelCase sang `Expression<Func<T, object>>`; giá trị ngoài bảng → `400 HeThong.Request.GiaTriKhongHopLe`. Cấm `EF.Property<T>(x, tenTuClient)`, `System.Linq.Dynamic.Core` (KTB-PT-02), ghép tên cột vào SQL.
 *Kiểm chứng:* test tìm chuỗi — `EF.Property<` chỉ với đối số literal hoặc `nameof(…)`; test tích hợp API-09 (`sort=ten;DROP TABLE` → `400`).
 
-**CSDL-15 (BẮT BUỘC) — Mẫu `LIKE`/`ILIKE` được thoát ký tự đặc biệt.** Tìm chuỗi (`q`, API-09) dùng `EF.Functions.ILike(cot, mau, "\\")` với `mau = "%" + Thoat(q) + "%"`; hàm dùng chung Building Blocks `Thoat` thêm `\` trước mỗi `\`, `%`, `_` (tên hàm: mục 13 dòng 5). Cấm `Contains`/`StartsWith` LINQ trên chuỗi người dùng khi cần không phân biệt hoa thường; cấm `ILike` với mẫu chưa thoát. Danh sách cột tìm khai báo tường minh trong handler; không tìm trên cột mã hóa trường (CSDL-17).
+**CSDL-15 (BẮT BUỘC) — Mẫu `LIKE`/`ILIKE` được thoát ký tự đặc biệt.** Tìm chuỗi (`q`, API-09) dùng `EF.Functions.ILike(cot, mau, "\\")` với `mau = "%" + Thoat(q) + "%"`; hàm dùng chung Foundation `Thoat` thêm `\` trước mỗi `\`, `%`, `_` (tên hàm: mục 13 dòng 5). Cấm `Contains`/`StartsWith` LINQ trên chuỗi người dùng khi cần không phân biệt hoa thường; cấm `ILike` với mẫu chưa thoát. Danh sách cột tìm khai báo tường minh trong handler; không tìm trên cột mã hóa trường (CSDL-17).
 ❌ `EF.Functions.ILike(x.Ten, $"%{q}%")`.
 *Kiểm chứng:* unit test hàm thoát (`a%b_c\d` → `a\%b\_c\\d`); test tìm chuỗi — mọi `EF.Functions.ILike`/`Like` có đối số thứ ba là ký tự thoát và mẫu đi qua hàm thoát; test tích hợp API-09 (`q=%` không trả toàn bộ bảng).
 
 ## 6. Dữ liệu cá nhân, mã hóa trường, bí mật
 
 **CSDL-16 (BẮT BUỘC) — Mọi cột chứa dữ liệu cá nhân được đánh dấu.**
-- Thuộc tính entity chứa dữ liệu cá nhân (`DuLieuCaNhan`, Luật Bảo vệ dữ liệu cá nhân 2025, NĐ 13/2023/NĐ-CP) mang attribute đánh dấu của Building Blocks (`GD2-BB-05`) nêu: loại (cơ bản / `DuLieuCaNhanNhayCam`) và quy tắc che (`Masking`: email, số điện thoại, ngày sinh, họ tên, địa chỉ IP, không che). Attribute là nguồn duy nhất để: che trong DTO danh sách (API-10), che trong log (NK-13), che giá trị cũ/mới nhật ký kiểm toán (NK-08), quyết định mã hóa trường (CSDL-17), lập danh mục cho ma trận cấp độ 3.
+- Thuộc tính entity chứa dữ liệu cá nhân (`DuLieuCaNhan`, Luật Bảo vệ dữ liệu cá nhân 2025, NĐ 13/2023/NĐ-CP) mang attribute đánh dấu của Foundation (`GD2-BB-05`) nêu: loại (cơ bản / `DuLieuCaNhanNhayCam`) và quy tắc che (`Masking`: email, số điện thoại, ngày sinh, họ tên, địa chỉ IP, không che). Attribute là nguồn duy nhất để: che trong DTO danh sách (API-10), che trong log (NK-13), che giá trị cũ/mới nhật ký kiểm toán (NK-08), quyết định mã hóa trường (CSDL-17), lập danh mục cho ma trận cấp độ 3.
 - Danh mục của base (đóng; module dự án bổ sung trong gói việc):
 
 | Cột | Loại | Che | Mã hóa trường |
@@ -370,7 +370,7 @@ Tài liệu vận hành của base nêu yêu cầu: mã hóa đĩa máy chủ Po
 
 ## 12. Kiểm chứng tự động
 
-- Công cụ: integration test `pg_catalog` và hành vi (`BaseAuth.Api.IntegrationTests`); test duyệt `IModel`, test Roslyn/`UpOperations`/tìm chuỗi (`BaseAuth.ArchitectureTests`); BannedApiAnalyzers `RS0030` (`src/backend/BannedSymbols.txt`); unit test hàm thoát (`BaseAuth.BuildingBlocks.Application.UnitTests`); CI `.github/workflows/ci-backend.yml` (migration), job sao lưu/khôi phục hằng tuần (`GD5-SAOLUU-01` chốt tên tệp).
+- Công cụ: integration test `pg_catalog` và hành vi (`BaseAuth.Api.IntegrationTests`); test duyệt `IModel`, test Roslyn/`UpOperations`/tìm chuỗi (`BaseAuth.ArchitectureTests`); BannedApiAnalyzers `RS0030` (`src/backend/BannedSymbols.txt`); unit test hàm thoát (`BaseAuth.Foundation.Application.UnitTests`); CI `.github/workflows/ci-backend.yml` (migration), job sao lưu/khôi phục hằng tuần (`GD5-SAOLUU-01` chốt tên tệp).
 - Tiêu chí thủ công (CSDL-12 chú thích slice, CSDL-16 cột mới có dữ liệu cá nhân, CSDL-23 bản phát hành bước mở rộng, CSDL-24 artifact SQL, CSDL-27 I/O trong giao dịch, CSDL-28 tài liệu vận hành, CSDL-29) nằm trong checklist review PR có thay đổi `Persistence/`, `Migrations/` hoặc `deploy/postgres/`.
 
 ## 13. Phụ thuộc vào bổ sung từ điển
@@ -379,11 +379,11 @@ Tài liệu không tự đặt các tên dưới đây; agent quản lý chuyể
 
 | # | Cần bổ sung | Dùng ở | Gói việc bị chặn |
 |---|---|---|---|
-| 1 | Tên hằng UUID cố định của chủ thể `LoaiChuThe.HeThong` trong `BaseAuth.BuildingBlocks.Domain` | CSDL-06, CSDL-25 | `GD2-BB-01` |
+| 1 | Tên hằng UUID cố định của chủ thể `LoaiChuThe.HeThong` trong `BaseAuth.Foundation.Domain` | CSDL-06, CSDL-25 | `GD2-BB-01` |
 | 2 | Tên bốn role PostgreSQL (sở hữu, migration, ứng dụng, sao lưu). Đề xuất `<maduan>_so_huu`, `<maduan>_migration`, `<maduan>_ung_dung`, `<maduan>_sao_luu` — cần dòng từ điển cho "sở hữu"; cụm `UngDung` đứng riêng bị cấm (từ điển mục 8) nên chọn từ khác hoặc thêm ngoại lệ | CSDL-26 | `GD2-TK-01` |
 | 3 | Tên bảng và cột outbox, inbox, idempotency (trùng `kien-truc-backend.md` mục 16 dòng 1, 2) | CSDL-20 | `GD2-BB-03` |
 | 4 | Dòng từ điển cho cột `user_agent` của `dinh_danh.thiet_bi` và hai bảng nhật ký | CSDL-11, CSDL-16 | `GD3-DINHDANH-07`, `GD3-NHATKY-01` |
-| 5 | Tên hàm thoát `LIKE` dùng chung và tên attribute đánh dấu dữ liệu cá nhân của Building Blocks (khái niệm `DuLieuCaNhan` thuộc module `ToChuc`, KTB-BB-03 cấm kiểu Building Blocks mang khái niệm module) | CSDL-15, CSDL-16 | `GD2-BB-04`, `GD2-BB-05` |
+| 5 | Tên hàm thoát `LIKE` dùng chung và tên attribute đánh dấu dữ liệu cá nhân của Foundation (khái niệm `DuLieuCaNhan` thuộc module `ToChuc`, KTB-BB-03 cấm kiểu Foundation mang khái niệm module) | CSDL-15, CSDL-16 | `GD2-BB-04`, `GD2-BB-05` |
 
 ## 14. Lịch sử thay đổi
 

@@ -528,7 +528,7 @@ Mọi kiểm tra chạy trong CI mỗi PR (`GD2-CI-01`); thất bại chặn mer
 | 14 | Giá trị giữ chỗ nonce `ngCspNonce`; đích điều hướng sau `POST /bff/logout` | AN-03, QH-06 | Chốt ở `GD4-BFF-01`/`bao-mat.md` BM-XT-*, BM-PH-*, ghi vào KTF-AN-03, KTF-QH-06 |
 | 15 | Route công khai luồng đăng nhập nhiều bước, quên/đặt lại mật khẩu, xác nhận qua liên kết | ROUTE-01 | Theo CH-09 và `bao-mat.md` BM-XT-*, BM-PH-* |
 | 16 | Hình thức phân phối frontend dùng chung | ADR-FE-08 | Theo CH-18 |
-| 17 | Nghĩa "tiêu đề trang" cho `TieuDeService`, `tieu-de.service.ts`, nhóm khóa `tieuDe` (từ điển mục 3.7 định nghĩa `TieuDe` là tiêu đề thông điệp/mẫu của ThongBao) | CAU-02, I18N-02, I18N-04, ROUTE-02 | Mở rộng định nghĩa `TieuDe` sang trang giao diện và đổi module sở hữu thành `BuildingBlocks`; hoặc thêm khái niệm riêng "tiêu đề trang" và đổi tên dịch vụ |
+| 17 | Nghĩa "tiêu đề trang" cho `TieuDeService`, `tieu-de.service.ts`, nhóm khóa `tieuDe` (từ điển mục 3.7 định nghĩa `TieuDe` là tiêu đề thông điệp/mẫu của ThongBao) | CAU-02, I18N-02, I18N-04, ROUTE-02 | Mở rộng định nghĩa `TieuDe` sang trang giao diện và đổi module sở hữu thành `Foundation`; hoặc thêm khái niệm riêng "tiêu đề trang" và đổi tên dịch vụ |
 | 18 | `cross-env` (MIT) cho `test:tz` nếu builder Vitest không nhận `TZ` trực tiếp | I18N-05 | `GD2-FE-01` xác minh; chỉ thêm vào ADR-0007 khi cần |
 
 ## 15. Lịch sử thay đổi

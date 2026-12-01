@@ -19,7 +19,7 @@
 
 | Tầng | Project / vị trí | Công cụ | Chạy ở |
 |---|---|---|---|
-| Unit backend | `BaseAuth.Modules.<M>.UnitTests`, `BaseAuth.BuildingBlocks.<Tang>.UnitTests` | xUnit v3, NSubstitute, Shouldly, Bogus | mọi PR |
+| Unit backend | `BaseAuth.Modules.<M>.UnitTests`, `BaseAuth.Foundation.<Tang>.UnitTests` | xUnit v3, NSubstitute, Shouldly, Bogus | mọi PR |
 | Kiến trúc, từ điển | `BaseAuth.ArchitectureTests` | xUnit v3, ArchUnitNET, Roslyn | mọi PR |
 | Tích hợp và API | `BaseAuth.Api.IntegrationTests`, `BaseAuth.Bff.IntegrationTests` | `WebApplicationFactory`, Testcontainers, Respawn, WireMock.Net, Verify | mọi PR |
 | Unit/component frontend | `*.spec.ts` cạnh tệp nguồn | Vitest, Testing Library, MSW | mọi PR |
@@ -80,8 +80,8 @@
 
 | Tầng | Dòng tối thiểu | Ghi chú |
 |---|---|---|
-| `*.Domain` (BuildingBlocks và module) | 80% | Khớp CL-08 / QD-002 |
-| `*.Application` (BuildingBlocks và module) | 80% | Khớp CL-08 / QD-002 |
+| `*.Domain` (Foundation và module) | 80% | Khớp CL-08 / QD-002 |
+| `*.Application` (Foundation và module) | 80% | Khớp CL-08 / QD-002 |
 | `*.Infrastructure`, `*.Contracts`, host | 70% | Chỉ đo gộp (unit + tích hợp); chặn từ `GD2-CI-01` |
 
 - Loại khỏi đo chỉ: mã sinh (`*.g.cs`, migration EF Core, Mediator source generator). Cấm `[ExcludeFromCodeCoverage]` và loại tệp để đạt ngưỡng (NTLV-CAM-02, NTLV-CAM-03).

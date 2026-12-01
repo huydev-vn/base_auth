@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã tài liệu | RULE-GIT-CI |
-| Phiên bản | 1.1 |
+| Phiên bản | 1.2 |
 | Trạng thái | Dự thảo — chờ chủ dự án duyệt |
 | Áp dụng cho | Repo `huydev-vn/base_auth` và repo tạo từ template: nhánh, commit, PR, bảo vệ nhánh, phát hành, workflow (`.github/workflows/`), hook cục bộ, cập nhật phụ thuộc |
 | Đi kèm | [`00-nguyen-tac-lam-viec.md`](./00-nguyen-tac-lam-viec.md) (NTLV-CAM-02/03/12/13, NTLV-RV-01 → 09, NTLV-BC-01/02, mục 1, 10, 11), [`dat-ten.md`](./dat-ten.md) (DT-TK-01 → 05), [`kiem-thu.md`](./kiem-thu.md), [`thu-vien.md`](./thu-vien.md), [`../ke-hoach/lo-trinh.md`](../ke-hoach/lo-trinh.md) (mục 1.1, CL-01 → 13, `GD2-CI-01`, `GD5-CI-01`, `GD6-QUET-01`, `GD7-GOI-01`), ADR-0007, ADR-0017 |
@@ -40,7 +40,7 @@
 **GCI-COMMIT-01 (BẮT BUỘC) — Định dạng.** Mọi commit (trừ merge do git tạo và Dependabot) và **tiêu đề mọi PR** theo Conventional Commits 1.0.0: `<type>(<scope>): <mô tả>` + thân + footer tùy chọn.
 - **Ngôn ngữ:** `type` và từ khóa footer (`BREAKING CHANGE`, `Refs`, `Co-Authored-By`) tiếng Anh; `<mô tả>` và thân tiếng Việt có dấu, không viết mô tả tiếng Anh.
 - **`type`** (tập đóng): `feat`, `fix`, `perf` (có số đo, NTLV-PV-04), `refactor`, `test`, `docs`, `build` (Directory.Build.props, `.csproj`, `package.json`, Dockerfile), `ci`, `chore`, `revert`, `style`. Cấm type tự đặt.
-- **`scope`** bắt buộc, tập đóng, kebab-case: module (`dinh-danh`, `phan-quyen`, `to-chuc`, `nhat-ky`, `cau-hinh`, `thong-bao`, `tep-tin`, `tac-vu-nen`) hoặc kỹ thuật (`building-blocks`, `api`, `bff`, `frontend`, `deploy`, `ci`, `deps`, `docs`, `rules`, `adr`, `tu-dien`, `template`). Chạm nhiều phạm vi thì chọn phạm vi chính; không có phạm vi chính thì tách commit. Dự án từ template thêm module của mình vào `commitlint.config.mjs` cùng commit đăng ký thuật ngữ (`kien-truc-backend.md` mục 15 bước 1).
+- **`scope`** bắt buộc, tập đóng, kebab-case: module (`dinh-danh`, `phan-quyen`, `to-chuc`, `nhat-ky`, `cau-hinh`, `thong-bao`, `tep-tin`, `tac-vu-nen`) hoặc kỹ thuật (`foundation`, `api`, `bff`, `frontend`, `deploy`, `ci`, `deps`, `docs`, `rules`, `adr`, `tu-dien`, `template`). Chạm nhiều phạm vi thì chọn phạm vi chính; không có phạm vi chính thì tách commit. Dự án từ template thêm module của mình vào `commitlint.config.mjs` cùng commit đăng ký thuật ngữ (`kien-truc-backend.md` mục 15 bước 1).
 - **`<mô tả>`**: bắt đầu động từ chữ thường (`thêm`, `sửa`, `bỏ`, `đổi`, `tách`, `nâng`), không chấm cuối, tiêu đề tối đa **100 ký tự**, nói cái gì thay đổi (cấm "cập nhật code", "sửa lỗi nhỏ", "wip").
 - **Thân**: nói vì sao; mỗi dòng tối đa 100 ký tự.
 - **Footer**: `Refs: <mã gói việc>` bắt buộc với commit thuộc gói (`Refs: GD3-DINHDANH-04`); `BREAKING CHANGE: <mô tả tiếng Việt>` hoặc dấu `!` sau scope bắt buộc khi phá vỡ theo GCI-PB-02; `Co-Authored-By:` theo nền tảng agent.
@@ -70,7 +70,7 @@
 5. Mọi check bắt buộc (GCI-CI-02) xanh trên commit cuối; nhánh cập nhật theo `main` mới nhất.
 6. **Squash merge** do chủ dự án bấm; commit `main` lấy tiêu đề PR (đạt GCI-COMMIT-01), thân là danh sách commit của PR kèm footer `Refs:`.
 
-Khu vực nhạy cảm (`00` mục 1): kết luận review có thêm checklist an ninh `lo-trinh.md` mục 1.3 bước 3. `.github/CODEOWNERS` gán chủ dự án cho `/.github/`, `/deploy/`, `/docs/rules/`, `/docs/adr/`, `/src/backend/src/BuildingBlocks/`, module `DinhDanh` và `PhanQuyen`, `/src/backend/src/BaseAuth.Bff/` (đường dẫn chốt theo `kien-truc-backend.md` mục 2 ở `GD2-KHUNG-01`); ruleset bật "Require review from Code Owners".
+Khu vực nhạy cảm (`00` mục 1): kết luận review có thêm checklist an ninh `lo-trinh.md` mục 1.3 bước 3. `.github/CODEOWNERS` gán chủ dự án cho `/.github/`, `/deploy/`, `/docs/rules/`, `/docs/adr/`, `/src/backend/Foundation/`, module `DinhDanh` và `PhanQuyen` (`/src/backend/Modules/DinhDanh/`, `/src/backend/Modules/PhanQuyen/`), `/src/backend/Hosts/BaseAuth.Bff/` (đường dẫn chốt theo `kien-truc-backend.md` mục 2 ở `GD2-KHUNG-01`); ruleset bật "Require review from Code Owners".
 *Kiểm chứng:* ruleset GCI-BV-01; agent quản lý kiểm kết luận review đủ 7 bước NTLV-RV-03.
 
 ## 4. Bảo vệ nhánh và cài đặt repo
@@ -99,7 +99,7 @@ Xuất JSON vào `.github/rulesets/<ten-ruleset>.json` để review như mã; ch
 
 ## 5. Phiên bản và phát hành
 
-**GCI-PB-01 (BẮT BUỘC) — SemVer 2.0.0, một số phiên bản chung.** Mọi sản phẩm phát hành — package `BaseAuth.BuildingBlocks.*`, `BaseAuth.Modules.*` (ADR-0017), template `dotnet new`, image `baseauth-api`/`baseauth-bff` (DT-TK-02), frontend dùng chung khi `CH-18` chọn dạng package — mang **cùng** `MAJOR.MINOR.PATCH`.
+**GCI-PB-01 (BẮT BUỘC) — SemVer 2.0.0, một số phiên bản chung.** Mọi sản phẩm phát hành — package `BaseAuth.Foundation.*`, `BaseAuth.Modules.*` (ADR-0017), template `dotnet new`, image `baseauth-api`/`baseauth-bff` (DT-TK-02), frontend dùng chung khi `CH-18` chọn dạng package — mang **cùng** `MAJOR.MINOR.PATCH`.
 - Nguồn phiên bản là **tag git** `v<MAJOR>.<MINOR>.<PATCH>` hoặc `-rc.<N>`; `release.yml` bỏ tiền tố `v`, truyền `-p:Version=` khi `dotnet pack`; image gắn tag không `v` (DT-TK-02). Cấm ghi phiên bản tay trong `.csproj`/`Directory.Build.props` (mặc định cục bộ `0.0.0-dev`).
 - Trước `1.0.0` (giai đoạn 2 → 6) không phát hành package; `1.0.0` là bản đầu ở `GD7-GOI-01`.
 
@@ -274,3 +274,4 @@ Mỗi luật có dòng *Kiểm chứng* riêng; job và tệp cấu hình dựng
 |---|---|---|---|
 | 1.0 | 2026-11-29 | Bản đầu | Chờ chủ dự án duyệt |
 | 1.1 | 2026-11-29 | Rút gọn: bỏ văn xuôi lý do và phương án loại (thuộc ADR), giữ nguyên luật, mã, ngưỡng, tiêu chí kiểm chứng | Chờ chủ dự án duyệt |
+| 1.2 | 2026-12-01 | Scope commit `building-blocks` → `foundation`; sửa đường dẫn CODEOWNERS (`/src/backend/Foundation/`, `/src/backend/Modules/DinhDanh/`, `/src/backend/Modules/PhanQuyen/`, `/src/backend/Hosts/BaseAuth.Bff/`; bản trước ghi sai `/src/backend/src/…`); QD-034 | Chủ dự án (QD-034, qua agent quản lý) |

@@ -41,13 +41,13 @@
 |---|---|---|---|---|---|
 | `Mediator.Abstractions` (martinothamar) | Interface `ICommand`, `IQuery`, `ISender`, `IPipelineBehavior` | `MIT` | 3.x (3.0.2 thấy trên NuGet) | Mọi project nguồn cần interface; chỉ dùng tính năng ở ADR-0008 QĐ 2; ADR-0008 | CHƯA XÁC MINH (giấy phép và hỗ trợ .NET 10) |
 | `Mediator.SourceGenerator` | Bộ sinh mã mediator | `MIT` | 3.x | **Chỉ** `BaseAuth.Api` tham chiếu (ADR-BE-03); ADR-0008 | CHƯA XÁC MINH |
-| `FluentValidation` | Validator command/query | `Apache-2.0` | ghim ở GD2 | `BuildingBlocks.Application` và `M.Application`; không đổi sang `FluentAssertions` (khác gói) | CHƯA XÁC MINH (tìm kiếm chỉ cho biết không đổi giấy phép) |
+| `FluentValidation` | Validator command/query | `Apache-2.0` | ghim ở GD2 | `Foundation.Application` và `M.Application`; không đổi sang `FluentAssertions` (khác gói) | CHƯA XÁC MINH (tìm kiếm chỉ cho biết không đổi giấy phép) |
 | `Riok.Mapperly` | Ánh xạ trong bộ nhớ, bắt buộc hai chiều | `Apache-2.0` | 4.x (4.3.1) | `M.Application` ở lớp `<KhaiNiem>Mapper`; `Domain` không tham chiếu (KTB-AT-08); ADR-0009 | Đ (giấy phép, netstandard2.0 không phụ thuộc) |
 | `Quartz`, `Quartz.Extensions.Hosting` | Tác vụ nền, job store ADO.NET cluster | `Apache-2.0` | 4.x | Scheduler trong host Api; không RAM store ngoài unit test; ADR-0011 | CHƯA XÁC MINH |
 | `Microsoft.EntityFrameworkCore.` (họ) | ORM | `MIT` | 10.x | Trừ `.InMemory`, `.Sqlite` (cấm); `Application` không tham chiếu trừ `M.Application` theo ADR-BE-06 | CHƯA XÁC MINH |
 | `Npgsql`, `Npgsql.EntityFrameworkCore.PostgreSQL` | Provider PostgreSQL | `PostgreSQL` | 10.x | Ngoại lệ có tên ADR-0007 QĐ 3, cần chủ dự án duyệt | CHƯA XÁC MINH |
-| `EFCore.NamingConventions` | Đặt tên snake_case | `Apache-2.0` | ghim ở GD2 | `BuildingBlocks.Infrastructure` | CHƯA XÁC MINH |
-| `Microsoft.Extensions.Caching.Hybrid` | HybridCache | `MIT` | 10.x | `BuildingBlocks.Application` | CHƯA XÁC MINH |
+| `EFCore.NamingConventions` | Đặt tên snake_case | `Apache-2.0` | ghim ở GD2 | `Foundation.Infrastructure` | CHƯA XÁC MINH |
+| `Microsoft.Extensions.Caching.Hybrid` | HybridCache | `MIT` | 10.x | `Foundation.Application` | CHƯA XÁC MINH |
 | `Microsoft.Extensions.Caching.StackExchangeRedis`, `StackExchange.Redis` | Bộ nhớ đệm phân tán, client giao thức Redis | `MIT` | ghim ở GD2 | Chạy với máy chủ vai trò `valkey` (mục 2.4; QD-025) | CHƯA XÁC MINH |
 | `OpenIddict.` (họ) | Máy chủ OIDC tự host | `Apache-2.0` | ghim ở GD2 | Chỉ `DinhDanh.Infrastructure` và host Api (KTB-AT); ADR-0005 | CHƯA XÁC MINH |
 | `Microsoft.AspNetCore.Identity.*` | Tài khoản, băm mật khẩu (`PasswordHasher<TaiKhoan>`), TOTP, passkey | `MIT` | 10.x | Chỉ `DinhDanh`; không thêm thư viện WebAuthn bên thứ ba; `Otp.NET` chỉ khi có ADR (ADR-0005, ADR-0012) | CHƯA XÁC MINH |
@@ -56,8 +56,8 @@
 | Client LDAP cho `GD3-DINHDANH-09` | Đăng nhập ngoài LDAP/AD (tùy chọn) | CHƯA XÁC MINH | CHƯA XÁC MINH | Chọn bằng ADR trước khi gói bắt đầu (QD-013) | CHƯA XÁC MINH |
 | `Yarp.ReverseProxy` | Reverse proxy của BFF | `MIT` | ghim ở GD2 | Chỉ host `BaseAuth.Bff`; ADR-0006 | CHƯA XÁC MINH |
 | `AWSSDK.S3` | Client giao thức S3 | `Apache-2.0` | ghim ở GD2 | Chỉ `TepTin.Infrastructure`; địa chỉ kiểu đường dẫn; ADR-0013 QĐ 1 | CHƯA XÁC MINH |
-| `Asp.Versioning.Http` | Phiên bản hóa API | `MIT` | ghim ở GD2 | `BuildingBlocks.Api` | CHƯA XÁC MINH |
-| `Microsoft.AspNetCore.OpenApi` | Sinh `/openapi/v1.json` | `MIT` | 10.x | `BuildingBlocks.Api`; map theo `api.md` API-20 | CHƯA XÁC MINH |
+| `Asp.Versioning.Http` | Phiên bản hóa API | `MIT` | ghim ở GD2 | `Foundation.Api` | CHƯA XÁC MINH |
+| `Microsoft.AspNetCore.OpenApi` | Sinh `/openapi/v1.json` | `MIT` | 10.x | `Foundation.Api`; map theo `api.md` API-20 | CHƯA XÁC MINH |
 | Gói giao diện tài liệu API cho `/scalar` | Trang Scalar | CHƯA XÁC MINH | CHƯA XÁC MINH | Chỉ `Development`; chọn gói và ghi bản ghi ở GD2 | CHƯA XÁC MINH |
 | `Microsoft.Extensions.Http.Resilience` | Resilience HTTP | `MIT` | 10.x | Qua `ServiceDefaults` | CHƯA XÁC MINH |
 | `Serilog` (+ `Serilog.AspNetCore`, `Serilog.Formatting.Compact`) | Ghi log JSON ra Console | `Apache-2.0` | 4.x | Provider log duy nhất của Api, Bff (`nhat-ky.md`) | CHƯA XÁC MINH |

@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã tài liệu | RULE-TU-DIEN |
-| Phiên bản | 2.1 (rút gọn) |
+| Phiên bản | 2.2 (2026-12-01: TD-07, TD-12, mục 3.1 đổi `BuildingBlocks` → `Foundation`, QD-034) |
 | Trạng thái | Dự thảo — chờ chủ dự án duyệt |
 | Hiệu lực | **BẮT BUỘC**. Tên khái niệm nghiệp vụ (thực thể, bảng, enum nghiệp vụ, permission code, URL resource) lấy từ từ điển này. |
 | Đi kèm | [`dat-ten.md`](./dat-ten.md) — cách viết tên; tài liệu này quy định dùng từ nào cho khái niệm nghiệp vụ |
@@ -16,7 +16,7 @@
 - **TD-04**: Khái niệm: tiếng Việt có dấu, duy nhất. Định danh code: backtick, PascalCase ASCII, duy nhất (kể cả so với tên module); thành viên enum viết `TenEnum.ThanhVien`.
 - **TD-05**: Bảng/cột DB: backtick, snake_case: `schema.bang` (đoạn `bang` = snake_case của định danh code, trừ `(thư viện)`), `bang.cot`, `cot` dùng chung; nhiều giá trị cách nhau `;`; `(thư viện)` = tên do thư viện quy định (`dat-ten.md` DT-DB-07); `—` = không có đối tượng DB riêng.
 - **TD-06**: Đoạn URL: backtick, kebab-case của định danh code; `—` = không xuất hiện trong URL.
-- **TD-07**: Module sở hữu của bảng thuật ngữ là module ở tiêu đề mục con; 3.1 thuộc `BuildingBlocks`; `HaTang` = hạ tầng do đơn vị triển khai vận hành. Trong ô không dùng ký tự `|`.
+- **TD-07**: Module sở hữu của bảng thuật ngữ là module ở tiêu đề mục con; 3.1 thuộc `Foundation`; `HaTang` = hạ tầng do đơn vị triển khai vận hành. Trong ô không dùng ký tự `|`.
 
 ## 2. Tên chốt của 8 module hệ thống
 
@@ -40,11 +40,11 @@
 | Tác vụ nền | `TacVuNen` | `tac_vu_nen` | `tac-vu-nen` | `features/tac-vu-nen` | `TacVuNen.` | Lập lịch, thực thi, lịch sử lần chạy, chạy ngay |
 
 - **TD-11**: Thực thể trong module phân quyền là `QuyenHan`; nhật ký là `NhatKyKiemToan`/`NhatKyAnNinh`. Không dùng `XacThuc` thay `DinhDanh`; không dùng `File` (trùng `System.IO.File`). Cấu hình ứng dụng (appsettings) là `Options` (kỹ thuật), không phải `CauHinh`.
-- **TD-12**: Thành phần kỹ thuật (tên Anh): `BuildingBlocks`, `Bff`, `Api`, `AppHost`, `ServiceDefaults`. `HeThong` chỉ làm đoạn đầu mã lỗi (`dat-ten.md` DT-KHAC-01), không dùng cho permission code, mã tham số, mã tác vụ, feature flag, mã mẫu thông báo.
+- **TD-12**: Thành phần kỹ thuật (tên Anh): `Foundation` (tầng nền dùng chung `BaseAuth.Foundation.*`; thay tên cũ `BuildingBlocks` từ 2026-12-01 theo QD-034, ADR-0024, không dùng lại tên cũ cho project, namespace, thư mục, khóa cấu hình, scope commit), `Bff`, `Api`, `AppHost`, `ServiceDefaults`. `HeThong` chỉ làm đoạn đầu mã lỗi (`dat-ten.md` DT-KHAC-01), không dùng cho permission code, mã tham số, mã tác vụ, feature flag, mã mẫu thông báo.
 
 ## 3. Thuật ngữ
 
-### 3.1. Dùng chung (`BuildingBlocks`)
+### 3.1. Dùng chung (`Foundation`)
 
 | Khái niệm | Định danh code | Bảng/cột DB | Đoạn URL | Định nghĩa ngắn |
 |---|---|---|---|---|

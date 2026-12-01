@@ -18,7 +18,7 @@
 1. Dùng `Mediator.Abstractions` ở mọi project nguồn cần interface; **chỉ** host `BaseAuth.Api` tham chiếu `Mediator.SourceGenerator` (ADR-BE-03).
 2. Chỉ phụ thuộc `ICommand`, `IQuery`, handler, `IPipelineBehavior`, `ISender`; không dùng notification/stream khi chưa có ADR bổ sung.
 3. Chỉ endpoint, job (KTB-TV-01) và lớp bọc handler integration event được dùng `ISender`; handler không dùng `ISender`/`IMediator`/`IPublisher` (KTB-SLICE-03).
-4. Pipeline behavior của Building Blocks theo thứ tự: log + đo thời gian → kiểm tra hợp lệ FluentValidation. Hậu tố `Behavior` phải thêm vào danh sách trắng (`kien-truc-backend.md` mục 16 dòng 7).
+4. Pipeline behavior của Foundation theo thứ tự: log + đo thời gian → kiểm tra hợp lệ FluentValidation. Hậu tố `Behavior` phải thêm vào danh sách trắng (`kien-truc-backend.md` mục 16 dòng 7).
 5. Domain event và integration event **không** đi qua mediator; do interceptor và dispatcher outbox điều phối (ADR-0010).
 6. Chẩn đoán của bộ sinh mã thành lỗi qua `TreatWarningsAsErrors`.
 

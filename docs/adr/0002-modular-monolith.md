@@ -22,7 +22,7 @@ Chọn **C**.
 1. Một tiến trình host API chứa mọi module; một tiến trình host BFF (ADR-0006). Không có worker riêng: tác vụ nền chạy trong host API (ADR-0011).
 2. Một CSDL PostgreSQL, mỗi module một schema (ADR-0004).
 3. Ranh giới module cưỡng chế bằng hai lớp: tham chiếu project (chỉ thấy `Contracts` của module khác) và test kiến trúc. Quyền DB **không** cưỡng chế ranh giới module: không tách role PostgreSQL theo module vì một tiến trình duy nhất giữ mọi chuỗi kết nối nên lợi ích bảo mật thấp, chi phí vận hành cao (QD-024). Riêng schema `nhat_ky`, quyền DB và trigger là lớp chống sửa đổi thật (ADR-0020, NK-14).
-4. Liên module chỉ qua ba kênh của KTB-GT-01 (đọc đồng bộ qua `I<TenModule>Api`, integration event qua outbox, port của Building Blocks).
+4. Liên module chỉ qua ba kênh của KTB-GT-01 (đọc đồng bộ qua `I<TenModule>Api`, integration event qua outbox, port của Foundation).
 5. Danh sách module đăng ký tường minh trong `Program.cs` của host (không quét assembly).
 6. Tách module thành dịch vụ riêng phải có ADR mới thay thế một phần ADR này.
 

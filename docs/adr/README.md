@@ -73,6 +73,7 @@
 | [0021](./0021-dinh-danh-khoa-chinh.md) | Khóa chính UUID v7 ứng dụng sinh, Id kiểu mạnh | Đề xuất | DT-DB-04, bảng 6.2 |
 | [0022](./0022-cong-cu-sinh-kieu-openapi.md) | Sinh kiểu TypeScript từ OpenAPI bằng openapi-typescript, ApiService viết tay | Đã chấp nhận (2026-11-30, QD-033) | ADR-FE-04, KTF-HTTP-03, DT-NG-04; `GD2-FE-01` |
 | [0023](./0023-quan-ly-va-xoay-vong-khoa.md) | Quản lý, xoay vòng khóa: Data Protection lưu PostgreSQL bảo vệ bằng chứng thư ngoài DB, khóa dữ liệu AES-256-GCM có phiên bản, chứng thư token từ secret tệp | Đã chấp nhận (2026-11-30, QD-032 (e)) | `bao-mat.md` BM-MM-01, 04, 05, BM-BI-01 → 03; `GD2-BB-05` |
+| [0024](./0024-ten-foundation-va-thu-muc-theo-tinh-nang.md) | Tầng nền dùng chung tên Foundation, chia thư mục con theo tính năng kỹ thuật | Đã duyệt (2026-12-01, chủ dự án, QD-034) | `kien-truc-backend.md` KTB-CAU-03, KTB-AT-45; `dat-ten.md` DT-NET-03 (b); `GD2-BB-07` |
 
 ## 5. Quy trình
 
@@ -89,3 +90,4 @@
 | 1.1 | 2026-11-29 | Đủ tệp ADR-0001 → 0021; sửa ADR-0001 | Chờ chủ dự án duyệt |
 | 1.2 | 2026-11-29 | Rút gọn README và ADR-0015 → 0021; mẫu ADR gọn | Chờ chủ dự án duyệt |
 | 1.3 | 2026-11-29 | ADR-0013, ADR-0014 chuyển `Đã chấp nhận` (QD-025, QD-026); ADR-12 thêm trạng thái `Đã chấp nhận` | Quản lý dự án theo ủy quyền của chủ dự án |
+| 1.4 | 2026-12-01 | Thêm ADR-0024 (QD-034); đổi tên `BuildingBlocks` → `Foundation` trong ADR ở trạng thái `Đề xuất` (ADR-13 không áp vì chưa duyệt) | Chủ dự án (QD-034, qua agent quản lý) |

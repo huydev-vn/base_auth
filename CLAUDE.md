@@ -2,7 +2,7 @@
 
 Bộ khung .NET 10 (modular monolith, Clean Architecture + vertical slice, PostgreSQL schema/module, OpenIddict tự host + Identity, BFF YARP cookie) + Angular 22 (feature-based, zoneless, signals). Docker Linux single-tenant. Mục tiêu ATTT cấp độ 3 + OWASP ASVS L2. Chỉ thư viện giấy phép mở miễn phí.
 
-**Trạng thái:** Giai đoạn 1 (tài liệu) đã chốt 2026-11-29; đang Giai đoạn 2 (khung, Building Blocks, CI). Mọi đường dẫn bên dưới tính từ `docs/`.
+**Trạng thái:** Giai đoạn 1 (tài liệu) đã chốt 2026-11-29; đang Giai đoạn 2 (khung, Foundation, CI). Mọi đường dẫn bên dưới tính từ `docs/`.
 
 ## 1. Chống lười biếng (nguồn: `rules/00-nguyen-tac-lam-viec.md`)
 
@@ -23,7 +23,7 @@ Chỉ đọc file của việc đang làm, và chỉ mục liên quan trong file
 |---|---|
 | Bắt đầu mọi gói việc, báo xong, review | `rules/00-nguyen-tac-lam-viec.md` mục 4–6, `ke-hoach/lo-trinh.md` (gói đang làm, CL-01..12, DoD) |
 | Đặt tên bất kỳ (kiểu, bảng, endpoint, permission, i18n, thư mục) | `rules/dat-ten.md` + `rules/tu-dien-thuat-ngu.md` |
-| Cấu trúc solution, module, slice, outbox, BB, host, BFF | `rules/kien-truc-backend.md` |
+| Cấu trúc solution, module, slice, outbox, Foundation, host, BFF | `rules/kien-truc-backend.md` |
 | Cấu trúc Angular, import, state, route, lỗi, i18n | `rules/kien-truc-frontend.md` |
 | Endpoint, status code, ProblemDetails, phân trang, idempotency | `rules/api.md` |
 | Entity, migration, schema, truy vấn, seed, backup | `rules/csdl.md` |
@@ -41,14 +41,14 @@ Chỉ đọc file của việc đang làm, và chỉ mục liên quan trong file
 - DN-1. Khái niệm nghiệp vụ: tiếng Việt không dấu PascalCase (`NhatKyKiemToan`, `QuyenHan`). Hậu tố kỹ thuật: tiếng Anh (`Handler`, `Endpoint`, `Configuration`, `DbContext`).
 - DN-2. Chuyển có dấu → không dấu theo `dat-ten.md` mục 3; không trộn Việt/Anh trong một khái niệm; bọc thư viện, không có tên Anh song song với tên Việt (từ điển mục 8).
 - DN-3. Trước khi đặt tên khái niệm nghiệp vụ: tra `rules/tu-dien-thuat-ngu.md`. Có rồi thì dùng đúng tên chốt. Chưa có thì thêm theo mục 6 của từ điển (NTLV-KK-07), không tự bịa.
-- DN-4. Cấm thư mục `Adapters`, `Services`, `Common`, `Helpers` (KTB-CAU-02). Không dùng `File`, `XacThuc` thay `DinhDanh` (TD-11).
+- DN-4. Cấm thư mục `Adapters`, `Services`, `Common`, `Helpers`, `Utils` (KTB-CAU-02, KTB-CAU-03). Thư mục module theo DT-NET-03 (a); Foundation chia thư mục con theo tính năng, một cấp, chỉ trong danh sách từng project của KTB-CAU-03 (DT-NET-03 (b)). Không dùng `File`, `XacThuc` thay `DinhDanh` (TD-11).
 
 ## 4. Ranh giới module (chi tiết: `rules/kien-truc-backend.md`)
 
 - RG-1. 8 module hệ thống: `DinhDanh`, `PhanQuyen`, `ToChuc`, `NhatKy`, `CauHinh`, `ThongBao`, `TepTin`, `TacVuNen`; mỗi module một schema, 4 project (`Domain`, `Application`, `Infrastructure`, `Contracts`).
-- RG-2. Hướng phụ thuộc: Host → `Infrastructure` → `Application` → `Domain` → `BB.Domain` (KTB-PT-01). `Application` không tham chiếu `Npgsql.*`.
+- RG-2. Hướng phụ thuộc: Host → `Infrastructure` → `Application` → `Domain` → `Foundation.Domain` (KTB-PT-01). `Application` không tham chiếu `Npgsql.*`.
 - RG-3. Module M gọi N chỉ qua `I<TenModuleN>Api`/integration event trong `N.Contracts` (KTB-GT-01). Không truy cập bảng, DbContext, entity của module khác (KTB-GT-02); không `InternalsVisibleTo`.
-- RG-4. Mã dùng chung vào `BuildingBlocks` chỉ khi đạt KTB-BB-03; không copy-paste thay BB (CAM-11).
+- RG-4. Mã dùng chung vào `Foundation` (`BaseAuth.Foundation.*`, tên cũ `BuildingBlocks`; QD-034, ADR-0024) chỉ khi đạt KTB-BB-03; không copy-paste thay Foundation (CAM-11). Mã luật `KTB-BB-*`, mã gói `GD2-BB-*` giữ nguyên.
 - RG-5. Module đăng ký tường minh trong `Program.cs`, không quét assembly.
 
 ## 5. Bảo mật cốt lõi (chi tiết: `rules/bao-mat.md`)

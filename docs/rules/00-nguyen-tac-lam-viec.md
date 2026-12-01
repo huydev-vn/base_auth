@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã tài liệu | RULE-NGUYEN-TAC |
-| Phiên bản | 1.4 |
+| Phiên bản | 1.5 |
 | Trạng thái | Dự thảo — chờ chủ dự án duyệt |
 | Áp dụng | Mọi người và AI agent, mọi giai đoạn (0–7), mọi thay đổi (mã, test, cấu hình, migration, deploy, CI, tài liệu); nguyên văn cho dự án tạo từ template |
 | Đi kèm | `dat-ten.md`, `tu-dien-thuat-ngu.md`, `kien-truc-backend.md` (`KTB-*`), `api.md`, `../ke-hoach/lo-trinh.md` (`CL-01..12`, DoD-UC, DoD-MH), `../ke-hoach/tien-do.md`, `../adr/0001-pham-vi-tuan-thu-cap-do-3.md`, `../adr/README.md` (ADR-0007 sở hữu danh sách thư viện), `../tuan-thu/ma-tran-cap-do-3.md` |
@@ -23,7 +23,7 @@
 - **Gói việc**: mã `GD<giai đoạn>-<NHÓM>-<số>`; một gói = một PR (hoặc nhiều PR cùng mã, `lo-trinh.md` mục 1.1); gói tài liệu GĐ1 cũng là gói việc.
 - **Người viết**; **Reviewer** (khác người viết); **Agent quản lý** (giao gói, phân xử, chuyển câu hỏi lên chủ dự án); **Chủ dự án** (quyết định cuối về phạm vi, kiến trúc, ngoại lệ bảo mật).
 - **Bằng chứng**: kết quả tái lập được (lệnh + đầu ra, test, đường dẫn, dòng ma trận).
-- **Building block**: `BaseAuth.BuildingBlocks.*` (backend); `core`/`shared`/`layout` (frontend).
+- **Foundation**: `BaseAuth.Foundation.*` (backend); `core`/`shared`/`layout` (frontend).
 - **Danh sách thư viện được duyệt**: tệp duy nhất `docs/adr/thu-vien-duoc-duyet.json` (ADR-0007). Không danh sách nào khác có hiệu lực: văn xuôi trong quyết định chốt, ADR, rules, `lo-trinh.md` chỉ là căn cứ thêm bản ghi, không tự làm gói thành "được duyệt". Quyết định chốt nêu hai phương án thì tệp chỉ có phương án ADR chọn.
 - **Ma trận tuân thủ**: (1) `docs/tuan-thu/ma-tran-cap-do-3.md` (`TT-MATRAN-CD3`); (2) ma trận OWASP ASVS 5.0.0 L2 — nhóm soạn ma trận GĐ1 tạo trong `docs/tuan-thu/`, agent quản lý ghi đường dẫn vào đây và ADR-0001 QĐ 4. Trước đó không gói GĐ2 nào sang "Đang làm".
 - **`tien-do.md`**: trạng thái gói (mục 1, 2), nhật ký quyết định (mục 3), câu hỏi mở `CH-xx` (mục 4); chỉ agent quản lý ghi trạng thái gói.
@@ -34,7 +34,7 @@
 
 ## 2. Chọn giải pháp
 
-**NTLV-GP-01 (BẮT BUỘC) — Thứ tự tiêu chí** (đứng trước thắng đứng sau): 1 Đúng (kể cả ca biên/lỗi); 2 An toàn (cấp độ 3, ASVS L2; không mở rộng bề mặt tấn công); 3 Nhất quán (Modular Monolith, Clean Architecture/module, Vertical Slice, liên module chỉ qua contracts/integration event + Outbox, frontend feature-based standalone/zoneless/signals/OnPush; building block sẵn có; đặt tên); 4 Kiểm chứng được; 5 Bảo trì được (không sửa lõi); 6 Hiệu năng đủ dùng single-tenant; 7 Công sức — chỉ chọn giữa các phương án ngang nhau ở 1–6.
+**NTLV-GP-01 (BẮT BUỘC) — Thứ tự tiêu chí** (đứng trước thắng đứng sau): 1 Đúng (kể cả ca biên/lỗi); 2 An toàn (cấp độ 3, ASVS L2; không mở rộng bề mặt tấn công); 3 Nhất quán (Modular Monolith, Clean Architecture/module, Vertical Slice, liên module chỉ qua contracts/integration event + Outbox, frontend feature-based standalone/zoneless/signals/OnPush; Foundation sẵn có; đặt tên); 4 Kiểm chứng được; 5 Bảo trì được (không sửa lõi); 6 Hiệu năng đủ dùng single-tenant; 7 Công sức — chỉ chọn giữa các phương án ngang nhau ở 1–6.
 *Kiểm chứng:* ADR đề cập đủ 7 tiêu chí (GP-04); không đạt nếu phương án bị loại tốt hơn ở 1–6 mà lý do chỉ là tiêu chí 7.
 
 **NTLV-GP-02 (BẮT BUỘC) — "Dễ hơn", "nhanh hơn", "ít mã hơn", "cho đơn giản", "cho nhanh", "tạm thời", "trước mắt", "sau này" không phải lý do.** Chỉ được xuất hiện (ADR, PR, báo cáo, chú thích) khi kèm lập luận phương án ngang/tốt hơn ở tiêu chí 1–6 GP-01.
@@ -44,7 +44,7 @@
 **NTLV-GP-03 (BẮT BUỘC) — ADR được duyệt TRƯỚC khi viết mã phụ thuộc, khi:**
 1. Chọn/thêm/thay thư viện, NuGet/npm, `dotnet tool`, GitHub Action bên thứ ba, image Docker cơ sở, dịch vụ container **chưa có bản ghi** trong danh sách duyệt (CAM-12); nâng major của thành phần đã có bản ghi mà không đủ điều kiện ADR rút gọn. Gói con của họ gói đã có bản ghi họ: không cần ADR.
 2. Chọn giữa phương án quyết định chốt để ngỏ: Mediator (martinothamar)/Wolverine; Wolverine/DotNetCore.CAP/tự viết cho outbox; Quartz.NET/Hangfire; Shouldly/AwesomeAssertions; NetArchTest/ArchUnitNET; ClosedXML/MiniExcel; điều kiện giấy phép QuestPDF. ADR trong rules (ADR-BE-03, ADR-BE-04, ADR-BE-08, KTB-TEST-01) có hiệu lực khi tài liệu chứa nó được duyệt; lựa chọn chưa có ADR (ClosedXML/MiniExcel, QuestPDF) phải có ADR trước khi gói sang "Đang làm".
-3. Đổi kiến trúc: thêm/bớt/tách/gộp module hoặc building block; thêm tầng; thêm kênh liên module; đổi tổ chức schema DB; đổi cấu trúc monorepo.
+3. Đổi kiến trúc: thêm/bớt/tách/gộp module hoặc Foundation; thêm tầng; thêm kênh liên module; đổi tổ chức schema DB; đổi cấu trúc monorepo.
 4. Thiết kế/đổi cơ chế bảo mật: luồng xác thực, MFA, vòng đời phiên/token, cookie BFF, mô hình phân quyền/phạm vi dữ liệu, tách nhiệm vụ, chống sửa đổi nhật ký, thuật toán băm/mã hóa, quản lý/xoay khóa, CSP, CORS, rate limiting.
 5. Phá hợp đồng công khai: API HTTP đã phát hành, `*.Contracts`, integration event, định dạng mã lỗi/permission code, package nội bộ, template `dotnet new`.
 6. Lệch khỏi luật BẮT BUỘC của `docs/rules/` hoặc quyết định chốt (chỉ hiệu lực khi chủ dự án duyệt).
@@ -76,7 +76,7 @@ Mọi mục BẮT BUỘC. Ngoại lệ chỉ qua sổ mục 11 và chỉ cho m�
 ✅ Phần chưa làm **không có trong mã**, nằm trong "Việc chưa làm" (BC-04). **Dữ liệu giả** chỉ trong: project test, builder/fixture, handler MSW, seed riêng Development nạp có điều kiện (không chạy ở Production).
 
 **Dữ liệu tham chiếu hệ thống** được có giá trị cố định trong mã và seed ở mọi môi trường khi đồng thời:
-1. Khai báo **đúng một lần** dạng hằng trong lớp hằng của module sở hữu: `*.Contracts` nếu module khác cần tham chiếu (ví dụ `<TenModule>QuyenHan`), ngược lại `*.Domain`; Id chủ thể hệ thống trong `BaseAuth.BuildingBlocks.Domain`. Seeder, migration, test dùng hằng đó, không lặp literal.
+1. Khai báo **đúng một lần** dạng hằng trong lớp hằng của module sở hữu: `*.Contracts` nếu module khác cần tham chiếu (ví dụ `<TenModule>QuyenHan`), ngược lại `*.Domain`; Id chủ thể hệ thống trong `BaseAuth.Foundation.Domain`. Seeder, migration, test dùng hằng đó, không lặp literal.
 2. Id cố định chỉ khi bản ghi phải cùng Id ở mọi bản cài và không tham chiếu được bằng mã nghiệp vụ. Bản ghi có mã nghiệp vụ duy nhất tham chiếu bằng mã, Id sinh theo quy tắc khóa chính chung (ADR-0021).
 3. Seed idempotent: chạy lặp không tạo trùng, không ghi đè giá trị quản trị viên đã đổi (mặc định chỉ đặt khi chưa tồn tại).
 4. Test: (a) integration test chạy migration + seed trên DB trống, kiểm đủ bản ghi bắt buộc; (b) seed lần hai không đổi số bản ghi; (c) test quét mã: literal UUID (`Guid.Parse("…")`, `new Guid("…")`, chuỗi khớp mẫu UUID) trong project nguồn chỉ nằm trong lớp hằng điều kiện 1.
@@ -129,14 +129,14 @@ Cấm: `UseInMemoryDatabase`, `UseSqlite` thay PostgreSQL; mock `I<TenModule>DbC
 
 **NTLV-CAM-07 — Cấm nuốt exception và lỗi.** Cấm:
 - `catch { }`, `catch (Exception) { }`, `catch (Exception) { return null; }`, `catch (Exception ex) { _logger.LogError(ex, ...); }` rồi tiếp tục như thành công.
-- Bắt `Exception` chung (`catch (Exception)`, `catch (Exception ex)`, `catch` không kiểu) ngoài **danh sách đóng vị trí biên** dưới đây. Ngoài đó chỉ bắt kiểu cụ thể mã biết xử lý, đúng nơi kiến trúc quy định: handler không có `catch` (KTB-AT-23); chuyển `DbUpdateConcurrencyException` thành `HeThong.ConcurrencyToken.XungDot` và unique index vi phạm thành lỗi miền nằm trong `IExceptionHandler` của Building Blocks và repository (KTB-LOI-02).
+- Bắt `Exception` chung (`catch (Exception)`, `catch (Exception ex)`, `catch` không kiểu) ngoài **danh sách đóng vị trí biên** dưới đây. Ngoài đó chỉ bắt kiểu cụ thể mã biết xử lý, đúng nơi kiến trúc quy định: handler không có `catch` (KTB-AT-23); chuyển `DbUpdateConcurrencyException` thành `HeThong.ConcurrencyToken.XungDot` và unique index vi phạm thành lỗi miền nằm trong `IExceptionHandler` của Foundation và repository (KTB-LOI-02).
 - Gọi bất đồng bộ không chờ (`_ = GuiAsync(...)`, `async void` ngoài event handler framework).
 - Frontend: `.subscribe({ error: () => {} })`, `catchError(() => of([]))`, `catchError(() => EMPTY)` che lỗi khỏi người dùng, `.catch(() => {})`, `try { ... } catch { }`.
 - Thông báo lỗi chung chung ("Có lỗi xảy ra") không có mã lỗi và không log có correlation ID.
 
-**Danh sách đóng vị trí biên được bắt `Exception` chung** — chỉ hai vị trí, trong dịch vụ phát outbox của `BaseAuth.BuildingBlocks.Infrastructure` (ADR-BE-04, KTB-OB-03), mỗi vị trí có dòng sổ NTLV-NL-002 cho `CA1031`: (1) quanh lời gọi **một** handler integration event cho **một** bản ghi outbox (KTB-OB-03 bước 3); (2) quanh **một vòng quét** của `BackgroundService`.
+**Danh sách đóng vị trí biên được bắt `Exception` chung** — chỉ hai vị trí, trong dịch vụ phát outbox của `BaseAuth.Foundation.Infrastructure` (ADR-BE-04, KTB-OB-03), mỗi vị trí có dòng sổ NTLV-NL-002 cho `CA1031`: (1) quanh lời gọi **một** handler integration event cho **một** bản ghi outbox (KTB-OB-03 bước 3); (2) quanh **một vòng quét** của `BackgroundService`.
 Điều kiện tại cả hai: (a) `when` loại trường hợp đang dừng (`OperationCanceledException` khi `stoppingToken` đã hủy phải lan ra); (b) log có cấu trúc qua `LoggerMessage`, mức `Error`, kèm `CorrelationId` (khi có) và Id bản ghi, không kèm nội dung event chưa che; (c) vị trí 1: tăng số lần thử lại, lưu thông tin lỗi vào bản ghi outbox, **không** đánh dấu đã xử lý; vị trí 2: không đánh dấu bản ghi nào đã xử lý, chờ chu kỳ kế; (d) integration test chứng minh: handler ném exception thì bản ghi không đánh dấu xong và số lần thử lại tăng; mất kết nối DB trong một vòng quét thì dịch vụ vẫn chạy vòng kế.
-**Không** thuộc danh sách: job Quartz.NET (KTB-TV-01; listener TacVuNen ghi `LanChay` với `KetQua.ThatBai`); hub SignalR; middleware/endpoint (lan tới `IExceptionHandler` toàn cục của `BaseAuth.BuildingBlocks.Api` → ProblemDetails `500` `HeThong.Loi.KhongXacDinh`, `api.md`; middleware tự viết không bọc `next` trong `catch` chung). Thêm vị trí vào danh sách là sửa luật này (CAM-14) kèm dòng sổ mới do chủ dự án duyệt.
+**Không** thuộc danh sách: job Quartz.NET (KTB-TV-01; listener TacVuNen ghi `LanChay` với `KetQua.ThatBai`); hub SignalR; middleware/endpoint (lan tới `IExceptionHandler` toàn cục của `BaseAuth.Foundation.Api` → ProblemDetails `500` `HeThong.Loi.KhongXacDinh`, `api.md`; middleware tự viết không bọc `next` trong `catch` chung). Thêm vị trí vào danh sách là sửa luật này (CAM-14) kèm dòng sổ mới do chủ dự án duyệt.
 
 ✅ Exception không xử lý được lan tới bộ xử lý lỗi toàn cục → ProblemDetails (RFC 9457) có `code`, `traceId`, `correlationId`, không lộ nội bộ (`api.md`). Lỗi nghiệp vụ dự đoán được trả qua `Result`/`LoiMien` mã theo DT-KHAC-01 (ADR-BE-05, KTB-LOI-01). Lỗi gửi thông điệp ghi trạng thái thất bại vào `ThongDiep`, retry theo Polly, log có cấu trúc. Frontend: interceptor lỗi dùng chung hiển thị theo khóa `loi.*`; component chỉ bắt lỗi khi có xử lý cụ thể cho mã đó.
 *Kiểm chứng:* tự động (GĐ2) — mục 10 (mức `error`) và KTB-AT-23; `CA1031` chỉ chặn tại hai vị trí NTLV-NL-002; thủ công — lệnh "CAM-07"; mỗi `catch`/`catchError` mới bắt kiểu cụ thể và (a) ném lại, (b) chuyển thành `Result`/ProblemDetails có mã, hoặc (c) ghi trạng thái thất bại truy vết được; không đạt nếu khối kết thúc mà người gọi không biết đã có lỗi.
@@ -165,10 +165,10 @@ Khác biệt Development/Production hợp lệ (Mailpit, `dotnet dev-certs`, Asp
 **Không có ngoại lệ** qua sổ mục 11; lệch phải qua ADR được chủ dự án duyệt (GP-03 mục 4, 6).
 *Kiểm chứng:* tự động (GĐ2) — test tích hợp DT-QH-04 (mọi endpoint đúng một permission code), cookie DT-KHAC-11, security headers/CSP, ProblemDetails ở `Production` (`api.md`), BannedApiAnalyzers KTB-AT-30..32, test kiến trúc cấm API nguy hiểm; test cấu hình đọc mọi `appsettings.*.json` khác Development và compose: không `Trust Server Certificate`, `SSL Mode` = `VerifyFull`; job CI kiểm UID tiến trình chính mọi container sau khi compose `healthy` (`docker compose top`): UID ≠ 0 hoặc có tên trong ngoại lệ ADR-0018; thủ công — lệnh "CAM-10"; reviewer xác nhận từng kết quả hợp lệ (ví dụ `AllowAnonymous` trên endpoint đăng nhập theo ADR) và ghi vào nhận xét review.
 
-**NTLV-CAM-11 — Cấm copy-paste thay building block.** Logic xuyên suốt dùng building block, không chép vào module: xử lý lỗi/ProblemDetails, correlation ID, chủ thể hiện tại (`IChuTheHienTai`, không đọc `ClaimsPrincipal` — DT-TRON-07), khóa cache (`CacheKey.Tao`), phân trang (`PagedResult<T>`), nhật ký kiểm toán/an ninh, phạm vi dữ liệu, `Masking`, `FieldEncryption`, idempotency, outbox, kiểm tra quyền, interceptor lỗi/CSRF, thành phần `shared` frontend.
-Building block chưa đủ: mở rộng nó (kèm test) trong cùng gói hoặc báo agent quản lý để có gói riêng; không chép rồi sửa. Logic xuyên suốt xuất hiện ở module thứ hai thì đưa vào building block.
+**NTLV-CAM-11 — Cấm copy-paste thay Foundation.** Logic xuyên suốt dùng Foundation, không chép vào module: xử lý lỗi/ProblemDetails, correlation ID, chủ thể hiện tại (`IChuTheHienTai`, không đọc `ClaimsPrincipal` — DT-TRON-07), khóa cache (`CacheKey.Tao`), phân trang (`PagedResult<T>`), nhật ký kiểm toán/an ninh, phạm vi dữ liệu, `Masking`, `FieldEncryption`, idempotency, outbox, kiểm tra quyền, interceptor lỗi/CSRF, thành phần `shared` frontend.
+Foundation chưa đủ: mở rộng nó (kèm test) trong cùng gói hoặc báo agent quản lý để có gói riêng; không chép rồi sửa. Logic xuyên suốt xuất hiện ở module thứ hai thì đưa vào Foundation.
 ❌ Module ToChuc tự viết bộ chuyển `DbUpdateConcurrencyException` → ProblemDetails. ❌ Component tự gọi `HttpClient` và tự dịch mã lỗi thay vì interceptor trong `core`.
-*Kiểm chứng:* tự động một phần — DT-TRON-07, DT-KHAC-08; thủ công — với mọi khối logic mới ≥ 10 dòng, tìm logic tương đương trong building block và module khác; khối tương đương về nghĩa mà diff không dùng lại là không đạt.
+*Kiểm chứng:* tự động một phần — DT-TRON-07, DT-KHAC-08; thủ công — với mọi khối logic mới ≥ 10 dòng, tìm logic tương đương trong Foundation và module khác; khối tương đương về nghĩa mà diff không dùng lại là không đạt.
 
 **NTLV-CAM-12 — Cấm thêm phụ thuộc ngoài danh sách duyệt.** Mọi phụ thuộc trực tiếp mới (NuGet, npm kể cả `devDependencies`, `dotnet tool`, GitHub Action bên thứ ba, image Docker cơ sở, dịch vụ container trong `deploy/` hoặc AppHost) phải có bản ghi trong `docs/adr/thu-vien-duoc-duyet.json` **trước** khi thêm; chưa có thì ADR (GP-03 mục 1).
 
@@ -332,6 +332,10 @@ Xếp mức: xét (a)→(e) của Chặn trước; không thuộc thì Nghiêm t
 
 *Kiểm chứng:* mỗi PR đã merge: danh tính push commit cuối ≠ danh tính đăng kết luận review ≠ danh tính approve; người approve và merge là chủ dự án; không sự kiện bypass ruleset. Từ GĐ2: chủ dự án xác nhận cài đặt repo bằng ảnh chụp hoặc đầu ra `gh api repos/huydev-vn/base_auth/rulesets` đính kèm báo cáo `GD2-CI-01`.
 
+**NTLV-RV-10 (BẮT BUỘC) — Đánh giá cả chất lượng thiết kế của luật, không chỉ tuân thủ.** Ngoài 7 bước RV-03, reviewer tự hỏi: mã đạt luật nhưng **kết quả có tốt không**? Dấu hiệu luật thiết kế chưa hợp: luật viết cho một loại project (module) bị áp nguyên cho loại khác (Foundation, host, project test); để đạt luật phải làm mã khó đọc hơn (một thư mục phẳng hàng chục tệp, tên gượng, tách/gộp vô lý); luật mâu thuẫn ngầm với luật khác hoặc với quyết định đã chốt. Khi thấy dấu hiệu: **không** tự nới luật, không chấp nhận vi phạm (CAM-14, RV-06); ghi finding mức Nhỏ "đề xuất sửa luật" kèm mã luật, ví dụ cụ thể, phương án, và đề nghị agent quản lý mở `CH-xx` (`tien-do.md` mục 4). Agent quản lý khi rà luật (mỗi giai đoạn hoặc khi có finding loại này) xét cùng tiêu chí.
+- *Bài học (2026-12-01, QD-034):* DT-NET-03/KTB-CAU-02 (thư mục chỉ `Features`, `Persistence`… và kiểu ở gốc project) đúng cho module có slice, nhưng áp vào Foundation khiến `Foundation.Api` có 62 tệp phẳng trong một thư mục. Vấn đề chỉ được nêu ở 2026-12-01 khi xem lại cấu trúc Foundation, sau khi `GD2-BB-01`, `-02` đã qua review đối kháng chỉ theo tiêu chí "đạt luật"; dẫn tới đổi tên `BuildingBlocks` → `Foundation` và KTB-CAU-03 (ADR-0024).
+*Kiểm chứng:* kết luận review mỗi gói có dòng "Thiết kế luật: không có đề xuất" hoặc danh sách finding "đề xuất sửa luật"; agent quản lý kiểm dòng này cùng 7 bước RV-03.
+
 ## 6. Definition of Done
 
 **NTLV-DOD-01 (BẮT BUỘC) — Gói "xong" khi mọi dòng áp dụng đạt.** Dòng không áp dụng ghi "Không áp dụng" + lý do trong báo cáo (BC-01), không bỏ lặng lẽ. Dòng áp dụng do bản chất thay đổi, không do người viết chọn (mọi command đổi dữ liệu đều áp dụng nhật ký kiểm toán). Ngoài bảng, gói phải đạt: `CL-01..12` (`lo-trinh.md` mục 1.2); DoD-UC (mục 1.5) cho **từng** use case backend; DoD-MH (mục 1.6) cho **từng** màn hình frontend; "Nghiệm thu riêng" của gói.
@@ -347,7 +351,7 @@ Xếp mức: xét (a)→(e) của Chặn trước; không thuộc thì Nghiêm t
 | 7 | Test frontend | Component/service mới có Vitest + Testing Library cho hiển thị, tương tác, trạng thái lỗi; luồng người dùng chính mới có Playwright | CI; reviewer |
 | 8 | Quyền hạn | Mỗi endpoint nghiệp vụ đúng một permission code từ hằng `<TenModule>QuyenHan` (DT-QH-01..04); `cua-toi` chỉ yêu cầu chủ thể `NguoiDung` đã xác thực, lọc theo `IChuTheHienTai` (DT-API-10); quyền mới đồng bộ vào DB; khóa i18n `quyenHan.*` ở `vi`, `en`; danh sách/chi tiết áp dụng phạm vi dữ liệu của `PhanCongVaiTro`; thao tác thuộc tách nhiệm vụ được kiểm tra | Test DT-QH-04; integration 403, phạm vi dữ liệu |
 | 9 | Giao diện theo quyền | Nút, menu, route frontend ẩn/chặn theo permission code; giao diện không phải lớp bảo vệ duy nhất | Test frontend; reviewer |
-| 10 | Nhật ký kiểm toán | Mọi command đổi dữ liệu nghiệp vụ/quản trị ghi `NhatKyKiemToan` qua building block (chủ thể, thời điểm, hành động, loại đối tượng, đối tượng, giá trị cũ/mới, kết quả, `CorrelationId`); giá trị cũ/mới chứa dữ liệu cá nhân được che; không ghi mật khẩu, token, secret | Integration test đọc nhật ký |
+| 10 | Nhật ký kiểm toán | Mọi command đổi dữ liệu nghiệp vụ/quản trị ghi `NhatKyKiemToan` qua Foundation (chủ thể, thời điểm, hành động, loại đối tượng, đối tượng, giá trị cũ/mới, kết quả, `CorrelationId`); giá trị cũ/mới chứa dữ liệu cá nhân được che; không ghi mật khẩu, token, secret | Integration test đọc nhật ký |
 | 11 | Nhật ký an ninh | Mọi sự kiện thuộc danh sách đóng `LoaiSuKien.*` (từ điển mục 3.5) mà thay đổi làm phát sinh (`DangNhapThatBai`, `KhoaTaiKhoan`, `XemDayDuDuLieuCaNhan`; use case ghi "Sự kiện an ninh") ghi `NhatKyAnNinh`; sự kiện chưa có `LoaiSuKien` thì cập nhật từ điển (quy trình mục 6) và ma trận trước | Integration test |
 | 12 | Validation | Mọi command/query có validator FluentValidation phía server (độ dài tối đa, định dạng, phạm vi, danh sách cho phép); client không thay server; giới hạn kích thước request/tệp | Unit test validator; integration lỗi validation trả ProblemDetails có `errors` |
 | 13 | Xử lý lỗi | ProblemDetails RFC 9457 có `code` (DT-KHAC-01), `type` URN, `traceId`, `correlationId`; không lộ stack trace, SQL, đường dẫn tệp; không nuốt lỗi (CAM-07); frontend hiển thị theo `loi.*` | Integration test thân ProblemDetails; test frontend |
@@ -471,7 +475,7 @@ Chỉ thị chặn cảnh báo/lint (CAM-03) chỉ hợp lệ khi có dòng tron
 | Mã | Luật/cảnh báo được miễn | Vị trí | Lý do | Người duyệt | Trạng thái | Ngày duyệt |
 |---|---|---|---|---|---|---|
 | NTLV-NL-001 | `CA1707`, `dotnet_diagnostic.CA1707.severity = none` | `src/backend/tests/.editorconfig` (chỉ project test); `src/backend/.editorconfig` của mã nguồn giữ `CA1707` mức `error` | DT-NET-07 bắt buộc tên test `<HanhVi>_<DieuKien>_<KetQuaMongDoi>` luôn chứa `_` | Chủ dự án (ủy quyền agent quản lý) | Đã duyệt | 2026-11-30 |
-| NTLV-NL-002 | `CA1031`, `#pragma warning disable CA1031` / `restore` bao đúng một mệnh đề `catch` | Dịch vụ phát outbox (KTB-OB-03) trong `BaseAuth.BuildingBlocks.Infrastructure`, đúng hai `catch` tại vị trí 1 và 2 của danh sách đóng CAM-07; tên tệp/thành viên do gói tạo lớp đó điền trong cùng PR | Handler integration event (do module khác cung cấp) hoặc vòng quét không có kiểu xác định trước; điều kiện (a)–(d) CAM-07 bảo đảm lỗi không bị nuốt | Chủ dự án | Chờ duyệt | — |
+| NTLV-NL-002 | `CA1031`, `#pragma warning disable CA1031` / `restore` bao đúng một mệnh đề `catch` | Dịch vụ phát outbox (KTB-OB-03) trong `BaseAuth.Foundation.Infrastructure`, đúng hai `catch` tại vị trí 1 và 2 của danh sách đóng CAM-07; tên tệp/thành viên do gói tạo lớp đó điền trong cùng PR | Handler integration event (do module khác cung cấp) hoặc vòng quét không có kiểu xác định trước; điều kiện (a)–(d) CAM-07 bảo đảm lỗi không bị nuốt | Chủ dự án | Chờ duyệt | — |
 
 "Trạng thái" là `Chờ duyệt` hoặc `Đã duyệt`; "Ngày duyệt" dạng `YYYY-MM-DD` khi `Đã duyệt`, `—` khi `Chờ duyệt`. Dòng `Chờ duyệt` **không** có hiệu lực: chỉ thị mang mã dòng đó chưa được xuất hiện trong mã. NL-001 `Đã duyệt` 2026-11-30 (chủ dự án ủy quyền agent quản lý chốt); NL-002 chuyển `Đã duyệt` khi chủ dự án duyệt tài liệu này, agent quản lý điền ngày. Ngoài hai dòng này chưa có ngoại lệ nào.
 *Kiểm chứng:* test quét mã (mục 10) đọc bảng làm danh sách miễn trừ, chỉ tính dòng `Đã duyệt`; thủ công — dòng mới đủ 7 cột, lý do giải thích vì sao không sửa được mã, người duyệt đúng thẩm quyền, ngày duyệt thật khi `Đã duyệt`.
@@ -485,3 +489,4 @@ Chỉ thị chặn cảnh báo/lint (CAM-03) chỉ hợp lệ khi có dòng tron
 | 1.2 | 2026-11-29 | Rút gọn: bỏ văn xuôi lý do, ví dụ trùng, bảng mâu thuẫn mục 0; giữ nguyên mọi luật, mã, ngưỡng, tiêu chí kiểm chứng | Chờ chủ dự án duyệt |
 | 1.3 | 2026-11-29 | Rút gọn lần hai: gộp bảng thành danh sách, bỏ lặp; giữ nguyên mọi luật, mã, ngưỡng, tiêu chí kiểm chứng | Chờ chủ dự án duyệt |
 | 1.4 | 2026-11-29 | Áp QD-023, QD-025, QD-027 (quản lý dự án theo ủy quyền của chủ dự án): CAM-03 ngoại lệ chỉ ở sổ mục 11 (`NTLV-NL-*`), CL-06/GD2-CI-01 chỉ dẫn chiếu; CAM-12 thêm nhóm 3 image cơ sở, Valkey, SeaweedFS, cấm MinIO | Quản lý dự án theo ủy quyền của chủ dự án |
+| 1.5 | 2026-12-01 | Đổi thuật ngữ `BuildingBlocks`/"building block" → `Foundation` (QD-034, ADR-0024); thêm NTLV-RV-10 (đánh giá chất lượng thiết kế của luật, kèm bài học) | Chủ dự án (QD-034, qua agent quản lý) |

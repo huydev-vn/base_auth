@@ -76,5 +76,8 @@ public sealed class TaiLieuMoiTruongHostTests(PostgreSqlFixture postgres)
         openApi.Content.Headers.ContentType!.MediaType.ShouldBe("application/json");
         scalar.StatusCode.ShouldBe(HttpStatusCode.OK);
         scalar.Content.Headers.ContentType!.MediaType.ShouldBe("text/html");
+        var html = await scalar.Content.ReadAsStringAsync(ct).ConfigureAwait(true);
+        System.Text.RegularExpressions.Regex.Matches(html, @"(?:src|href)\s*=\s*[""']https?://[^""']+", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1))
+            .Select(m => m.Value).ShouldBeEmpty("Trang /scalar khong duoc tai tai nguyen tu ben ngoai (BM-DL-06): font, script, css.");
     }
 }

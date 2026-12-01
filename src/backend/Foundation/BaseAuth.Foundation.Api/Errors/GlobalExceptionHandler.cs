@@ -53,6 +53,11 @@ public sealed partial class GlobalExceptionHandler(IEnumerable<INhanDienLoiHeTho
             return PhanHoiLoi.Tao(httpContext, HeThongErrors.TheoMaTrangThai(loiHttp.StatusCode));
         }
 
+        if (loiHttp is { StatusCode: StatusCodes.Status400BadRequest } && httpContext.Items[ThamSoThoiDiem.KhoaItemsThamSoSai] is string tenThamSoSai)
+        {
+            return PhanHoiLoi.Tao(httpContext, HeThongErrors.RequestKhongHopLe, [new LoiTruong(LoaiViTriLoi.ThamSo, tenThamSoSai, MaLoiTruong.SaiDinhDang)]);
+        }
+
         if (loiJson is not null)
         {
             // STJ noi them duong dan vao thong diep cua JsonException do converter nem nen chi so khop theo "chua".

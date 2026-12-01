@@ -53,23 +53,35 @@ public sealed class RateLimitDinhDanhNhapMiddleware(RequestDelegate next, IOptio
         request.EnableBuffering();
         try
         {
-            using var taiLieu = await JsonDocument.ParseAsync(request.Body, new JsonDocumentOptions { MaxDepth = 8 }, cancellationToken).ConfigureAwait(false);
+            using var taiLieu = await JsonDocument.ParseAsync(request.Body, new JsonDocumentOptions { MaxDepth = 8, AllowDuplicateProperties = false }, cancellationToken).ConfigureAwait(false);
             if (taiLieu.RootElement.ValueKind == JsonValueKind.Object)
             {
+                // Khoa JSON khong phan biet hoa thuong (nhu bind cua API-11): trung ten o bat ky kieu chu nao thi khong tin duoc gia tri nao se vao handler -> khoa khong ro (that bai thi dong).
+                string? giaTriTim = null;
+                var soLanKhop = 0;
                 foreach (var thuocTinh in taiLieu.RootElement.EnumerateObject())
                 {
-                    if (string.Equals(thuocTinh.Name, tenTruong, StringComparison.OrdinalIgnoreCase)
-                        && thuocTinh.Value.ValueKind == JsonValueKind.String
-                        && thuocTinh.Value.GetString() is { Length: > 0 } giaTri)
+                    if (!string.Equals(thuocTinh.Name, tenTruong, StringComparison.OrdinalIgnoreCase))
                     {
-                        return BamDinhDanh(giaTri);
+                        continue;
                     }
+
+                    soLanKhop++;
+                    if (thuocTinh.Value.ValueKind == JsonValueKind.String)
+                    {
+                        giaTriTim = thuocTinh.Value.GetString();
+                    }
+                }
+
+                if (soLanKhop == 1 && giaTriTim is { Length: > 0 })
+                {
+                    return BamDinhDanh(giaTriTim);
                 }
             }
         }
         catch (JsonException)
         {
-            // Than khong phai JSON hop le: handler se tra 400; o day chi can khoa phan vung an toan.
+            // Than khong phai JSON hop le hoac co khoa JSON trung ten (AllowDuplicateProperties = false): handler se tra 400; o day chi can khoa phan vung an toan.
         }
         finally
         {

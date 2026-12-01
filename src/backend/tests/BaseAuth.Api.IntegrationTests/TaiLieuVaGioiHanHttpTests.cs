@@ -39,12 +39,15 @@ public sealed class TaiLieuVaGioiHanHttpTests
         var maLoi = thaoTac.GetProperty("responses").EnumerateObject().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
         maLoi.Contains("400").ShouldBeTrue();
         maLoi.Contains("401").ShouldBeTrue();
+        maLoi.Contains("403").ShouldBeTrue("API-20: moi operation co 403 tru cua-toi.");
         maLoi.Contains("409").ShouldBeTrue();
         maLoi.Contains("429").ShouldBeTrue();
         maLoi.Contains("500").ShouldBeTrue();
         thaoTac.GetProperty("responses").GetProperty("401").GetProperty("content").TryGetProperty("application/problem+json", out _).ShouldBeTrue();
         thaoTac.TryGetProperty("security", out _).ShouldBeTrue("Endpoint khong AllowAnonymous khai bao security bearer.");
         taiLieu.GetProperty("paths").GetProperty("/api/v{version}/kiem-thu/dang-nhap").GetProperty("post").TryGetProperty("security", out _).ShouldBeFalse("Route an danh khong khai bao security.");
+        var maLoiIp = taiLieu.GetProperty("paths").GetProperty("/api/v{version}/kiem-thu/ip").GetProperty("get").GetProperty("responses").EnumerateObject().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+        maLoiIp.Contains("403").ShouldBeTrue("Route chi RequireAuthorization (khong policy) van khai 403 (API-20).");
         taiLieu.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer").GetProperty("scheme").GetString().ShouldBe("bearer");
     }
 
@@ -69,9 +72,11 @@ public sealed class TaiLieuVaGioiHanHttpTests
 
         using var phanHoi = await GuiAsync(may.Client, HttpMethod.Get, "/api/v2/kiem-thu/ip", chuThe: NguoiA, cancellationToken: ct).ConfigureAwait(true);
 
-        phanHoi.StatusCode.ShouldBeOneOf(HttpStatusCode.NotFound, HttpStatusCode.BadRequest);
+        phanHoi.StatusCode.ShouldBe(HttpStatusCode.NotFound);
         phanHoi.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
         LayHeader(phanHoi, HttpHeaderNames.CorrelationId).ShouldNotBeNullOrWhiteSpace();
+        using var tai = await DocJsonAsync(phanHoi, ct).ConfigureAwait(true);
+        tai.RootElement.GetProperty("code").GetString().ShouldBe("HeThong.TaiNguyen.KhongTimThay");
     }
 
     [Fact]

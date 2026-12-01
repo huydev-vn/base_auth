@@ -106,7 +106,8 @@ public static class FoundationApiExtensions
         dichVu.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<RateLimitingOptions>, RateLimitingOptionsValidator>());
         _ = dichVu.AddOptions<GioiHanRequestOptions>().Bind(cauHinh.GetSection(GioiHanRequestOptions.TenSection)).ValidateOnStart();
         dichVu.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<GioiHanRequestOptions>, GioiHanRequestOptionsValidator>());
-        _ = dichVu.AddOptions<SecurityHeadersOptions>().Bind(cauHinh.GetSection(SecurityHeadersOptions.TenSection));
+        _ = dichVu.AddOptions<SecurityHeadersOptions>().Bind(cauHinh.GetSection(SecurityHeadersOptions.TenSection)).ValidateOnStart();
+        dichVu.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<SecurityHeadersOptions>, SecurityHeadersOptionsValidator>());
         _ = dichVu.AddOptions<LichNgungPhienBanOptions>().Bind(cauHinh.GetSection(LichNgungPhienBanOptions.TenSection));
     }
 

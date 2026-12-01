@@ -107,6 +107,36 @@ public sealed class RateLimitHttpTests
         (await DangNhapAsync(may, "198.51.100.2", "d").ConfigureAwait(true)).ShouldBe(HttpStatusCode.OK, "IP khac co phan vung IP rieng.");
     }
 
+    [Theory]
+    [InlineData("tenDangNhap", "tenDangNhap", true)]
+    [InlineData("tenDangNhap", "TenDangNhap", false)]
+    public async Task DangNhap_KhiThanCoKhoaJsonTrungTen_KhongLachDuocGioiHanTheoDinhDanh(string khoaDau, string khoaSau, bool kyVongLoiBind)
+    {
+        await using var may = await TaoMayAsync(c =>
+        {
+            c["RateLimiting:DangNhap:TheoDiaChiIp:SoYeuCauToiDa"] = "50";
+            c["RateLimiting:DangNhap:TheoDinhDanh:SoYeuCauToiDa"] = "2";
+        }).ConfigureAwait(true);
+
+        // Ke tan cong dat khoa dau la gia tri ngau nhien (de doi khoa phan vung), khoa sau la nan nhan (gia tri handler se xu ly neu bind lay khoa cuoi).
+        async Task<HttpStatusCode> GuiTrungAsync(int lan) =>
+            await GoiAsync(may, TienToApi + "dang-nhap", ip: "198.51.100." + (10 + lan), phuongThuc: HttpMethod.Post,
+                than: $$"""{"{{khoaDau}}":"ngau-nhien-{{lan}}","{{khoaSau}}":"nan-nhan","matKhau":"x"}""").ConfigureAwait(true);
+
+        var lanMot = await GuiTrungAsync(1).ConfigureAwait(true);
+        var lanHai = await GuiTrungAsync(2).ConfigureAwait(true);
+        var lanBa = await GuiTrungAsync(3).ConfigureAwait(true);
+
+        if (kyVongLoiBind)
+        {
+            lanMot.ShouldBe(HttpStatusCode.BadRequest, "AllowDuplicateProperties = false: khoa trung ten bi tu choi.");
+            lanHai.ShouldBe(HttpStatusCode.BadRequest);
+        }
+
+        lanBa.ShouldBe(HttpStatusCode.TooManyRequests, "Khoa trung ten dung chung khoa khong ro nen vuot gioi han du doi IP va doi gia tri dau.");
+        (await DangNhapAsync(may, "198.51.100.99", "nguoi.binh.thuong").ConfigureAwait(true)).ShouldBe(HttpStatusCode.OK, "Nguoi dung hop le khong bi anh huong.");
+    }
+
     [Fact]
     public async Task DangNhap_KhiCungTenDangNhapDoiIp_VanBiChanTheoDinhDanhKhongPhanBietHoaThuongVaKhoangTrang()
     {

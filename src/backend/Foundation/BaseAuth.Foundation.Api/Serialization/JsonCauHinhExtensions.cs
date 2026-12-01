@@ -10,7 +10,7 @@ public static class JsonCauHinhExtensions
 {
     /// <summary>
     /// camelCase; enum chuoi giu nguyen chu (khong nhan so); thuoc tinh la -> <c>400</c> (<c>Disallow</c>); <c>required</c> va nullable duoc ton trong; so khong doc tu chuoi;
-    /// do sau toi da 32; khong bo qua gia tri rong; thoi diem theo API-19.
+    /// khoa JSON trung ten -> <c>400</c> (<c>AllowDuplicateProperties = false</c>, chong lech giua noi dung bind va khoa rate limit theo dinh danh nhap); do sau toi da 32; khong bo qua gia tri rong; thoi diem theo API-19.
     /// </summary>
     public static IServiceCollection AddFoundationJson(this IServiceCollection services)
     {
@@ -25,6 +25,7 @@ public static class JsonCauHinhExtensions
         ArgumentNullException.ThrowIfNull(tuyChon);
 
         tuyChon.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        tuyChon.AllowDuplicateProperties = false;
         tuyChon.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
         tuyChon.RespectRequiredConstructorParameters = true;
         tuyChon.RespectNullableAnnotations = true;

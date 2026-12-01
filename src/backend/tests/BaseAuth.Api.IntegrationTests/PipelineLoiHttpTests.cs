@@ -5,6 +5,7 @@ using BaseAuth.Foundation.Api;
 using BaseAuth.Foundation.Api.Http;
 using BaseAuth.Foundation.Application;
 using BaseAuth.Foundation.Contracts;
+using Microsoft.Extensions.Options;
 using Shouldly;
 using Xunit;
 using static BaseAuth.Api.IntegrationTests.HttpThuTienIch;
@@ -127,13 +128,38 @@ public sealed partial class PipelineLoiHttpTests
     public async Task Hsts_KhiCauHinhTat_KhongCoStrictTransportSecurityNhungConLaiVanCo()
     {
         var ct = TestContext.Current.CancellationToken;
-        var tuyChon = new TuyChonMayChuThu();
+        var tuyChon = new TuyChonMayChuThu { MoiTruong = "Development" };
         tuyChon.CauHinh["Foundation:SecurityHeaders:BatHsts"] = "false";
         await using var may = await MayChuHttpThu.TaoAsync(tuyChon).ConfigureAwait(true);
 
         using var phanHoi = await GuiAsync(may.Client, HttpMethod.Get, TienToApi + "ip", chuThe: NguoiA, cancellationToken: ct).ConfigureAwait(true);
 
         KiemHeaderBaoMat(phanHoi, coHsts: false);
+    }
+
+    [Theory]
+    [InlineData("Foundation:SecurityHeaders:BatHsts", "false")]
+    [InlineData("Foundation:SecurityHeaders:ContentSecurityPolicy", "default-src *")]
+    [InlineData("Foundation:SecurityHeaders:ContentSecurityPolicy", "default-src 'none'")]
+    public async Task HeaderBaoMat_KhiNgoaiDevelopmentCauHinhHaChuan_HostKhongKhoiDong(string khoa, string giaTri)
+    {
+        var tuyChon = new TuyChonMayChuThu { MoiTruong = "Production" };
+        tuyChon.CauHinh[khoa] = giaTri;
+
+        var loi = await Should.ThrowAsync<OptionsValidationException>(async () => await (await MayChuHttpThu.TaoAsync(tuyChon).ConfigureAwait(true)).DisposeAsync().ConfigureAwait(true)).ConfigureAwait(true);
+
+        loi.Message.ShouldContain("SecurityHeaders");
+    }
+
+    [Fact]
+    public async Task HeaderBaoMat_KhiDevelopmentCspLong_VanKhoiDong()
+    {
+        var tuyChon = new TuyChonMayChuThu { MoiTruong = "Development" };
+        tuyChon.CauHinh["Foundation:SecurityHeaders:ContentSecurityPolicy"] = "default-src 'self'";
+
+        await using var may = await MayChuHttpThu.TaoAsync(tuyChon).ConfigureAwait(true);
+
+        may.UngDung.ShouldNotBeNull();
     }
 
     [Fact]
@@ -236,6 +262,57 @@ public sealed partial class PipelineLoiHttpTests
         var goc = await KiemProblemAsync(phanHoi, HttpStatusCode.BadRequest, "HeThong.Request.KhongHopLe").ConfigureAwait(true);
         goc.GetProperty("errors")[0].GetProperty("pointer").GetString().ShouldBe("#/thoiDiem");
         goc.GetProperty("errors")[0].GetProperty("code").GetString().ShouldBe("HeThong.Request.SaiDinhDang");
+    }
+
+    [Fact]
+    public async Task Json_KhiKhoaTrungTen_Tra400()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var may = await MayChuHttpThu.TaoAsync().ConfigureAwait(true);
+
+        using var phanHoi = await GuiAsync(may.Client, HttpMethod.Post, TienToApi + "echo", """{"ten":"A","ten":"B","thoiDiem":"2026-11-28T10:00:00Z","loai":"Hai"}""", NguoiA, cancellationToken: ct).ConfigureAwait(true);
+
+        _ = await KiemProblemAsync(phanHoi, HttpStatusCode.BadRequest, "HeThong.Request.KhongHopLe").ConfigureAwait(true);
+    }
+
+    [Fact]
+    public async Task Query_KhiThoiDiemThieuOffset_Tra400SaiDinhDangTaiThamSo()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var may = await MayChuHttpThu.TaoAsync().ConfigureAwait(true);
+
+        using var phanHoi = await GuiAsync(may.Client, HttpMethod.Get, TienToApi + "thoi-diem?tuThoiDiem=2026-11-28T10:00:00", chuThe: NguoiA, cancellationToken: ct).ConfigureAwait(true);
+
+        var goc = await KiemProblemAsync(phanHoi, HttpStatusCode.BadRequest, "HeThong.Request.KhongHopLe").ConfigureAwait(true);
+        goc.GetProperty("errors")[0].GetProperty("parameter").GetString().ShouldBe("tuThoiDiem");
+        goc.GetProperty("errors")[0].GetProperty("code").GetString().ShouldBe("HeThong.Request.SaiDinhDang");
+    }
+
+    [Fact]
+    public async Task Query_KhiThoiDiemCoOffset_DoiVeUtc()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var may = await MayChuHttpThu.TaoAsync().ConfigureAwait(true);
+
+        using var phanHoi = await GuiAsync(may.Client, HttpMethod.Get, TienToApi + "thoi-diem?tuThoiDiem=2026-11-28T10:00:00%2B07:00&denThoiDiem=2026-11-28T10:00:00Z", chuThe: NguoiA, cancellationToken: ct).ConfigureAwait(true);
+
+        phanHoi.StatusCode.ShouldBe(HttpStatusCode.OK);
+        using var tai = await DocJsonAsync(phanHoi, ct).ConfigureAwait(true);
+        tai.RootElement.GetProperty("tuThoiDiem").GetString().ShouldBe("2026-11-28T03:00:00.000000Z");
+        tai.RootElement.GetProperty("denThoiDiem").GetString().ShouldBe("2026-11-28T10:00:00.000000Z");
+    }
+
+    [Fact]
+    public async Task Query_KhiKhongCoThoiDiem_ThamSoLaNull()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var may = await MayChuHttpThu.TaoAsync().ConfigureAwait(true);
+
+        using var phanHoi = await GuiAsync(may.Client, HttpMethod.Get, TienToApi + "thoi-diem", chuThe: NguoiA, cancellationToken: ct).ConfigureAwait(true);
+
+        phanHoi.StatusCode.ShouldBe(HttpStatusCode.OK);
+        using var tai = await DocJsonAsync(phanHoi, ct).ConfigureAwait(true);
+        tai.RootElement.GetProperty("tuThoiDiem").ValueKind.ShouldBe(JsonValueKind.Null);
     }
 
     [Theory]

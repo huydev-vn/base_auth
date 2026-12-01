@@ -1,5 +1,9 @@
 using System.Net;
+using BaseAuth.Foundation.Api.Concurrency;
 using BaseAuth.Foundation.Api.Http;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Shouldly;
 using Xunit;
 using static BaseAuth.Api.IntegrationTests.HttpThuTienIch;
@@ -30,6 +34,55 @@ public sealed class ConcurrencyHttpTests(PostgreSqlFixture postgres)
         using var taoMoi = await GuiAsync(may.Client, HttpMethod.Post, DuongDanGoc, $$"""{"ma":"{{ma}}","ten":"Ten dau"}""", NguoiA, Khoa(KhoaMoi()), ct).ConfigureAwait(true);
         taoMoi.StatusCode.ShouldBe(HttpStatusCode.Created);
         return (may, LayHeader(taoMoi, HttpHeaderNames.Location).ShouldNotBeNull(), DocETag(taoMoi));
+    }
+
+    [Fact]
+    public async Task IfMatch_KhiHaiPutSongSongCungToken_DungMotThanhCongVaMotTra412()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var chuoi = await postgres.TaoCsdlTuMauAsync().ConfigureAwait(true);
+        var denRaoChan = 0;
+        var choDuHai = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var tuyChon = new TuyChonMayChuThu
+        {
+            ChuoiKetNoiCsdl = chuoi,
+            MapThem = nhom => nhom.MapPut("vai-tro-song-song/{id:guid}", async (Guid id, EndpointThu.CapNhatVaiTroRequest yeuCau, HttpContext httpContext, TestDbContext db, CancellationToken huy) =>
+            {
+                var vaiTro = await db.DanhSachVaiTro.FirstAsync(v => v.Id == new ModelThu.VaiTroThuId(id), huy).ConfigureAwait(false);
+
+                // Rao chan: ca hai request da doc xong (cung xmin cu) moi duoc ghi, de ep so khop xay ra trong WHERE cua UPDATE chu khong phai o ma doc-roi-so.
+                if (Interlocked.Increment(ref denRaoChan) == 2)
+                {
+                    _ = choDuHai.TrySetResult();
+                }
+
+                await choDuHai.Task.WaitAsync(TimeSpan.FromSeconds(15), huy).ConfigureAwait(false);
+                db.Entry(vaiTro).Property(v => v.ConcurrencyToken).OriginalValue = httpContext.LayGiaTriIfMatch()!.Value;
+                vaiTro.DoiTen(yeuCau.Ten);
+                _ = await db.SaveChangesAsync(huy).ConfigureAwait(false);
+                return TypedResults.Ok(vaiTro.Ten);
+            }).WithIfMatch(),
+        };
+        await using var may = await MayChuHttpThu.TaoAsync(tuyChon).ConfigureAwait(true);
+        using var taoMoi = await GuiAsync(may.Client, HttpMethod.Post, DuongDanGoc, """{"ma":"song-song","ten":"Ten dau"}""", NguoiA, Khoa(KhoaMoi()), ct).ConfigureAwait(true);
+        var duongDan = TienToApi + "vai-tro-song-song/" + LayHeader(taoMoi, HttpHeaderNames.Location)!.Split('/')[^1];
+        var eTag = DocETag(taoMoi);
+
+        var phanHoi = await Task.WhenAll(
+            GuiAsync(may.Client, HttpMethod.Put, duongDan, CapNhat("Nguoi 1"), NguoiA, IfMatch(eTag), ct),
+            GuiAsync(may.Client, HttpMethod.Put, duongDan, CapNhat("Nguoi 2"), NguoiB, IfMatch(eTag), ct)).ConfigureAwait(true);
+
+        try
+        {
+            phanHoi.Select(p => (int)p.StatusCode).Order().ShouldBe([200, 412]);
+        }
+        finally
+        {
+            foreach (var p in phanHoi)
+            {
+                p.Dispose();
+            }
+        }
     }
 
     [Fact]

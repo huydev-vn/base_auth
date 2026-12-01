@@ -3,6 +3,7 @@ using BaseAuth.Foundation.Api.Errors;
 using BaseAuth.Foundation.Api.Http;
 using BaseAuth.Foundation.Api.Idempotency;
 using BaseAuth.Foundation.Api.RateLimiting;
+using BaseAuth.Foundation.Api.Serialization;
 using BaseAuth.Foundation.Application;
 using BaseAuth.Foundation.Application.Concurrency;
 using BaseAuth.Foundation.Application.Pipeline;
@@ -38,6 +39,8 @@ public static class EndpointThu
 
     public sealed record DangNhapRequest(string TenDangNhap, string MatKhau);
 
+    public sealed record KhoangThoiDiemResponse(DateTimeOffset? TuThoiDiem, DateTimeOffset? DenThoiDiem);
+
     public sealed record LonResponse(string NoiDung);
 
     public sealed record ThongTinIpResponse(string? Ip, string CorrelationId);
@@ -66,6 +69,7 @@ public static class EndpointThu
         _ = nhom.MapGet("ip-an-danh", (INguCanhYeuCau nguCanh) => new ThongTinIpResponse(nguCanh.DiaChiIp, nguCanh.CorrelationId)).WithName("LayIpAnDanhThu").AllowAnonymous();
         _ = nhom.MapGet("co-quyen", () => TypedResults.Ok("co-quyen")).WithName("CoQuyenThu").RequireAuthorization(QuyenThu);
         _ = nhom.MapGet("cham", ChamAsync).WithName("ChamThu");
+        _ = nhom.MapGet("thoi-diem", (ThamSoThoiDiem? tuThoiDiem, ThamSoThoiDiem? denThoiDiem) => TypedResults.Ok(new KhoangThoiDiemResponse(tuThoiDiem?.GiaTri, denThoiDiem?.GiaTri))).WithName("KhoangThoiDiemThu");
         _ = nhom.MapPost("echo", (EchoRequest yeuCau) => Result.ThanhCong(yeuCau).ToHttpResult()).WithName("EchoThu");
         _ = nhom.MapPost("dang-nhap", (DangNhapRequest yeuCau) => Result.ThanhCong(yeuCau.TenDangNhap).ToHttpResult())
             .WithName("DangNhapThu").AllowAnonymous().RequireRateLimiting(ChinhSachRateLimit.DangNhap);

@@ -23,13 +23,25 @@ public sealed partial class DateTimeOffsetJsonConverter : JsonConverter<DateTime
             throw new JsonException(ThongDiepSaiDinhDang);
         }
 
-        var chuoi = reader.GetString();
-        if (chuoi is null || !MauCoOffset().IsMatch(chuoi) || !DateTimeOffset.TryParse(chuoi, CultureInfo.InvariantCulture, DateTimeStyles.None, out var giaTri))
+        if (!TryDocCoOffset(reader.GetString(), out var giaTri))
         {
             throw new JsonException(ThongDiepSaiDinhDang);
         }
 
-        return giaTri.ToUniversalTime();
+        return giaTri;
+    }
+
+    /// <summary>Doc chuoi ISO 8601 <b>co offset</b> (<c>Z</c> hoac <c>±hh:mm</c>) roi doi ve UTC; dung chung cho than JSON va query (API-19). Thieu offset hoac sai dinh dang thi tra <c>false</c>.</summary>
+    public static bool TryDocCoOffset(string? chuoi, out DateTimeOffset giaTri)
+    {
+        giaTri = default;
+        if (chuoi is null || !MauCoOffset().IsMatch(chuoi) || !DateTimeOffset.TryParse(chuoi, CultureInfo.InvariantCulture, DateTimeStyles.None, out var docDuoc))
+        {
+            return false;
+        }
+
+        giaTri = docDuoc.ToUniversalTime();
+        return true;
     }
 
     public override void Write(Utf8JsonWriter writer, DateTimeOffset value, JsonSerializerOptions options)

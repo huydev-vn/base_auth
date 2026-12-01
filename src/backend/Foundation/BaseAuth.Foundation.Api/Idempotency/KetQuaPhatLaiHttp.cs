@@ -1,9 +1,10 @@
 using System.Text;
+using BaseAuth.Foundation.Api.Errors;
 using BaseAuth.Foundation.Api.Http;
 using BaseAuth.Foundation.Application.Idempotency;
 using Microsoft.AspNetCore.Http;
 
-namespace BaseAuth.Foundation.Api.Errors;
+namespace BaseAuth.Foundation.Api.Idempotency;
 
 /// <summary>
 /// Phat lai nguyen van phan hoi da luu cua <c>Idempotency-Key</c> (API-13 muc 5): ma trang thai, <c>Location</c>, <c>ETag</c>, than da luu kem <c>Idempotency-Replayed: true</c>.

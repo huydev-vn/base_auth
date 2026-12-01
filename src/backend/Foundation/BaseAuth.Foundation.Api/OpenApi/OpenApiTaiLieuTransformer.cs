@@ -14,7 +14,7 @@ namespace BaseAuth.Foundation.Api.OpenApi;
 
 /// <summary>
 /// Bo bien doi OpenAPI (API-20): security scheme bearer; moi operation co tham so header <c>Idempotency-Key</c>/<c>If-Match</c> dung <c>required</c>, security bearer (tru <c>AllowAnonymous</c>)
-/// va cac ma loi co the tra voi schema <c>ProblemDetails</c> (luon <c>400</c>, <c>401</c>, <c>429</c>, <c>500</c>; <c>403</c> khi co policy; <c>404</c>, <c>409</c>, <c>412</c>, <c>413</c>, <c>415</c>, <c>422</c>, <c>428</c>
+/// va cac ma loi co the tra voi schema <c>ProblemDetails</c> (luon <c>400</c>, <c>401</c>, <c>429</c>, <c>500</c>; <c>403</c> tru route <c>cua-toi</c>; <c>404</c>, <c>409</c>, <c>412</c>, <c>413</c>, <c>415</c>, <c>422</c>, <c>428</c>
 /// theo metadata). <c>operationId</c> = <c>WithName</c> cua slice, tag = ten module do <c>WithTags</c> cua nhom module.
 /// </summary>
 public sealed class OpenApiTaiLieuTransformer : IOpenApiDocumentTransformer, IOpenApiOperationTransformer
@@ -91,7 +91,8 @@ public sealed class OpenApiTaiLieuTransformer : IOpenApiDocumentTransformer, IOp
         var thamSo = context.Description.ParameterDescriptions;
         var maLoi = new SortedSet<int>([StatusCodes.Status400BadRequest, StatusCodes.Status401Unauthorized, StatusCodes.Status429TooManyRequests, StatusCodes.Status500InternalServerError]);
 
-        if (metadata.OfType<IAuthorizeData>().Any(d => !string.IsNullOrEmpty(d.Policy)))
+        // API-20: moi operation luon co 401 va 403, tru route "cua-toi" (chu the tu doc du lieu cua minh).
+        if (!LaRouteCuaToi(context.Description.RelativePath))
         {
             _ = maLoi.Add(StatusCodes.Status403Forbidden);
         }
@@ -121,6 +122,9 @@ public sealed class OpenApiTaiLieuTransformer : IOpenApiDocumentTransformer, IOp
 
         return maLoi;
     }
+
+    private static bool LaRouteCuaToi(string? duongDan) =>
+        duongDan is not null && duongDan.Split('/', StringSplitOptions.RemoveEmptyEntries).Any(doan => string.Equals(doan, "cua-toi", StringComparison.Ordinal));
 
     private static OpenApiParameter TaoThamSoHeader(string ten, bool batBuoc, string? dinhDang, string moTa) => new()
     {

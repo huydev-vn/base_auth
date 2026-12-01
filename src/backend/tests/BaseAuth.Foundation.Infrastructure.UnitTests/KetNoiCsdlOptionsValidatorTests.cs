@@ -85,8 +85,8 @@ public sealed class KetNoiCsdlOptionsValidatorTests
     }
 
     [Fact]
-    public void Validate_KhiThieuChuoiKetNoi_ThatBai()
+    public void Validate_KhiThieuChuoiKetNoi_BoQuaDeHostKhoiDongVaReadyTra503()
     {
-        TaoBoKiem(null, "Development").Validate(null, new KetNoiCsdlOptions()).Failed.ShouldBeTrue();
+        TaoBoKiem(null, "Development").Validate(null, new KetNoiCsdlOptions()).Succeeded.ShouldBeTrue();
     }
 }

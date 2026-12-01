@@ -11,4 +11,7 @@ public interface IAggregateRoot
 
     /// <summary>Xoa danh sach domain event sau khi ha tang da lay de phat (khong phai xoa mem).</summary>
     void XoaDanhSachDomainEvent();
+
+    /// <summary>Chi xoa cac domain event da phat (theo tham chieu), giu lai event do handler vua ghi them trong luc phat de vong sau xu ly (KTB-DE-02).</summary>
+    void XoaDomainEventDaPhat(IReadOnlyCollection<DomainEvent> daPhat);
 }

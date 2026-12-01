@@ -46,7 +46,8 @@ public sealed class KetNoiCsdlOptionsValidator(IConfiguration cauHinh, IServiceP
         var chuoi = cauHinh.GetConnectionString(FoundationInfrastructureExtensions.TenChuoiKetNoiCsdl);
         if (string.IsNullOrWhiteSpace(chuoi))
         {
-            return ValidateOptionsResult.Fail($"Chua cau hinh ConnectionStrings:{FoundationInfrastructureExtensions.TenChuoiKetNoiCsdl} (KTB-DL-03, CSDL-27).");
+            // Thieu chuoi ket noi khong chan host khoi dong: /health/live van 200, /health/ready tra 503 (KTB-BFF-03, PostgresHealthCheck); data source tu bao loi khi duoc dung.
+            return ValidateOptionsResult.Success;
         }
 
         var laDevelopment = dichVu.GetService(typeof(IHostEnvironment)) is IHostEnvironment moiTruong && moiTruong.IsDevelopment();

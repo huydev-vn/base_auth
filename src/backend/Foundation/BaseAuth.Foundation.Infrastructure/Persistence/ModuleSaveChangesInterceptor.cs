@@ -233,7 +233,7 @@ public sealed class ModuleSaveChangesInterceptor(string tenModule) : SaveChanges
         for (var vong = 1; vong <= SoVongDomainEventToiDa + 1; vong++)
         {
             var danhSachSuKien = new List<DomainEvent>();
-            var danhSachGoc = new List<IAggregateRoot>();
+            var danhSachGoc = new List<(IAggregateRoot Goc, List<DomainEvent> DaPhat)>();
             foreach (var entry in context.ChangeTracker.Entries().Where(e => e.Entity is IAggregateRoot).ToList())
             {
                 var goc = (IAggregateRoot)entry.Entity;
@@ -242,8 +242,9 @@ public sealed class ModuleSaveChangesInterceptor(string tenModule) : SaveChanges
                     continue;
                 }
 
-                danhSachSuKien.AddRange(goc.DanhSachDomainEvent);
-                danhSachGoc.Add(goc);
+                var daPhat = goc.DanhSachDomainEvent.ToList();
+                danhSachSuKien.AddRange(daPhat);
+                danhSachGoc.Add((goc, daPhat));
             }
 
             if (danhSachSuKien.Count == 0)
@@ -262,9 +263,9 @@ public sealed class ModuleSaveChangesInterceptor(string tenModule) : SaveChanges
                 await GoiHandlerAsync(dichVu, suKien, cancellationToken).ConfigureAwait(false);
             }
 
-            foreach (var goc in danhSachGoc)
+            foreach (var (goc, daPhat) in danhSachGoc)
             {
-                goc.XoaDanhSachDomainEvent();
+                goc.XoaDomainEventDaPhat(daPhat);
             }
 
             context.ChangeTracker.DetectChanges();

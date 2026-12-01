@@ -28,6 +28,8 @@ public sealed class AggregateRootTests
         }
 
         public void DangKyNull() => TaoDomainEvent(null!);
+
+        public void DangKy(DomainEvent suKien) => TaoDomainEvent(suKien);
     }
 
     [Fact]
@@ -48,6 +50,19 @@ public sealed class AggregateRootTests
         aggregate.XoaDanhSachDomainEvent();
 
         aggregate.DanhSachDomainEvent.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void XoaDomainEventDaPhat_KhiCoEventMoiGhiThem_ChiXoaEventDaPhat()
+    {
+        var aggregate = MauAggregate.Tao(new MauId(Guid.CreateVersion7(ThoiDiem)), "vai tro", ThoiDiem);
+        var daPhat = aggregate.DanhSachDomainEvent.ToList();
+        var moi = new MauDaTaoDomainEvent(Guid.CreateVersion7(ThoiDiem), ThoiDiem, "moi");
+        aggregate.DangKy(moi);
+
+        aggregate.XoaDomainEventDaPhat(daPhat);
+
+        aggregate.DanhSachDomainEvent.ShouldHaveSingleItem().ShouldBeSameAs(moi);
     }
 
     [Fact]

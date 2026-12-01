@@ -44,7 +44,7 @@ public sealed partial class PipelineLoiHttpTests
 
     [Theory]
     [InlineData("GET", "khong-co-route", true, 404, "HeThong.TaiNguyen.KhongTimThay")]
-    [InlineData("POST", "ip-an-danh", false, 405, "HeThong.Request.KhongHopLe")]
+    [InlineData("POST", "ip-an-danh", true, 405, "HeThong.Request.KhongHopLe")]
     [InlineData("GET", "ip", false, 401, "HeThong.Token.KhongHopLe")]
     [InlineData("GET", "co-quyen", true, 403, "HeThong.QuyenHan.TuChoiTruyCap")]
     [InlineData("GET", "nem-loi", true, 500, "HeThong.Loi.KhongXacDinh")]
@@ -142,9 +142,10 @@ public sealed partial class PipelineLoiHttpTests
         var ct = TestContext.Current.CancellationToken;
         await using var may = await MayChuHttpThu.TaoAsync().ConfigureAwait(true);
 
-        using var phanHoi = await GuiAsync(may.Client, HttpMethod.Get, "/health/live", cancellationToken: ct).ConfigureAwait(true);
+        using var phanHoi = await GuiAsync(may.Client, HttpMethod.Get, "/khong-co-route-ngoai-api", chuThe: NguoiA, cancellationToken: ct).ConfigureAwait(true);
 
-        phanHoi.StatusCode.ShouldBe(HttpStatusCode.OK);
+        // Duong dan ngoai /api/ khong co endpoint: middleware dung chung khong duoc ep no-store; health check cua framework tu dat Cache-Control rieng nen khong dung lam mau.
+        phanHoi.StatusCode.ShouldBe(HttpStatusCode.NotFound);
         LayHeader(phanHoi, HttpHeaderNames.CacheControl).ShouldBeNull();
         LayHeader(phanHoi, HttpHeaderNames.XContentTypeOptions).ShouldBe("nosniff");
     }

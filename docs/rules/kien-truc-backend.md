@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã tài liệu | RULE-KIEN-TRUC-BE |
-| Phiên bản | 1.5 |
+| Phiên bản | 1.6 |
 | Trạng thái | Dự thảo — chờ chủ dự án duyệt |
 | Áp dụng cho | `src/backend/`, cấu trúc monorepo, Dockerfile, cấu hình triển khai của base_auth và dự án tạo từ template |
 | Đi kèm | [`dat-ten.md`](./dat-ten.md), [`tu-dien-thuat-ngu.md`](./tu-dien-thuat-ngu.md), [`api.md`](./api.md), [`kien-truc-frontend.md`](./kien-truc-frontend.md), [ADR](../adr/README.md) |
@@ -57,13 +57,16 @@ Quy tắc đóng:
   - `Foundation.Domain`: `Entities/` (`Entity<TId>`, `AggregateRoot<TId>`, `IAggregateRoot`, `ValueObject`, `DomainEvent`, `IdKieuManh`, `IIdKieuManh`), `Auditing/` (`IKiemToanTao`, `IKiemToanCapNhat`, `IXoaMem`, `IConcurrencyToken`, `ChuTheHeThong`), `Results/` (`Result`, `Result<T>`, `LoiMien`, `LoaiLoi`, `LoaiViTriLoi`, `LoiTruong`).
   - `Foundation.Contracts`: không thư mục con (9 tệp, phẳng).
   - `Foundation.Application`: `Idempotency/`, `Pipeline/` (behavior validation, log, chuyển lỗi validation, `MaLoiTruong`, `RequestErrors`), `Querying/` (tham số danh sách, sắp xếp, khoảng ngày/thời điểm), `Authorization/` (`IChuTheHienTai`, port quyền hạn, phạm vi dữ liệu), `Messaging/` (`IOutboxService`, consumer domain/integration event), `Security/` (`Masking`, sự kiện an ninh, quy tắc che), `Concurrency/` (dữ liệu có phiên bản, nhận diện lỗi hệ thống), `Mapping/` (`MapperlyMacDinh.cs`: loại khỏi biên dịch của chính project bằng `Compile Remove`, chỉ link vào `*.Modules.*.Application` qua `src/backend/Directory.Build.targets`; ADR-0009 QĐ 2).
-  - `Foundation.Infrastructure`: `Outbox/`, `Inbox/`, `Idempotency/`, `Persistence/` (lớp nền `DbContext`, interceptor `SaveChanges`, mở rộng model, converter, `TenSnakeCase`, Options kết nối CSDL), `Migrations/` (áp dụng và kiểm migration lúc khởi động), `Auditing/` (tạo bản ghi kiểm toán), `Health/`, `Messaging/` (registry, đăng ký consumer). Ba tác vụ dọn KTB-TV-03 nằm trong thư mục tính năng tương ứng (`Outbox/`, `Inbox/`, `Idempotency/`).
+  - `Foundation.Infrastructure`: `Outbox/`, `Inbox/`, `Idempotency/`, `Persistence/` (lớp nền `DbContext`, interceptor `SaveChanges`, mở rộng model, converter, `TenSnakeCase`, Options kết nối CSDL), `Migrations/` (áp dụng và kiểm migration lúc khởi động), `Auditing/` (tạo bản ghi kiểm toán), `Health/`, `Messaging/` (registry, đăng ký consumer), `Export/` (`MaLoiQuyenHanGiaTriExporter`: xuất mã lỗi, permission code, enum ra frontend; CH-50). Ba tác vụ dọn KTB-TV-03 nằm trong thư mục tính năng tương ứng (`Outbox/`, `Inbox/`, `Idempotency/`).
   - `Foundation.Api`: `Idempotency/`, `Concurrency/` (`If-Match`, `ETag`), `Errors/` (ProblemDetails, `IExceptionHandler`, `ToHttpResult`), `RateLimiting/`, `Security/` (security header, proxy tin cậy, IP nguồn, `ClaimNames`), `Versioning/`, `OpenApi/`, `Http/` (correlation ID, log request, `HttpHeaderNames`, timeout, giới hạn request), `Serialization/`.
-- Gốc project chỉ chứa: (a) lớp đăng ký DI/pipeline của cả project (`Foundation<Tang>Extensions` chứa `AddFoundation`, `UseFoundation`); (b) kiểu dùng bởi ≥ 2 thư mục tính năng của cùng project (ví dụ `Foundation.Application`: `IModule`, `CacheKey`, `INguCanhYeuCau`, `LenhDangChay`, `HanhDongChuan`).
+- Gốc project chỉ chứa: (a) lớp đăng ký DI/pipeline của cả project (`Foundation<Tang>Extensions` chứa `AddFoundation`, `UseFoundation`); (b) kiểu là port/khái niệm cắt ngang không thuộc một tính năng, hoặc được ≥ 2 thư mục tính năng của cùng project dùng (ví dụ `Foundation.Application`: `IModule`, `CacheKey`, `INguCanhYeuCau`, `LenhDangChay`, `HanhDongChuan`); kiểu chỉ thuộc một tính năng thì vào thư mục tính năng đó.
 - Cấm `Common`, `Helpers`, `Services`, `Utils`, `Adapters`, thư mục tên khái niệm nghiệp vụ. Thêm thư mục ngoài danh sách phải sửa luật này và DT-NET-03 bằng PR tài liệu **trước** khi tạo thư mục.
 - Namespace theo DT-NET-02: `BaseAuth.Foundation.<Tang>[.<ThuMuc>]`; tên kiểu không trùng tên thư mục nào (DT-NET-09).
 
-*KC:* KTB-AT-45; reviewer kiểm điều kiện (b) cho mọi kiểu đặt ở gốc.
+- Project test `BaseAuth.Foundation.<Tang>.{UnitTests,IntegrationTests}` chia thư mục theo tính năng tương ứng thư mục của project được test, không danh sách đóng; cấm `Common`, `Helpers`, `Utils`, `Services` (CH-51, DT-NET-03 (c)). Chưa bắt buộc chuyển tệp test hiện có khi project test < 15 tệp.
+- Host `BaseAuth.Api`, `BaseAuth.Bff` để phẳng khi < 25 tệp `.cs`; vượt thì sửa luật (DT-NET-03 (a), KTB-CAU-02) bằng PR tài liệu trước khi chia thư mục (CH-52).
+
+*KC:* KTB-AT-45 (danh sách thư mục, namespace, thư mục cấm); điều kiện (b) cho kiểu ở gốc do reviewer kiểm (không tự động hóa được).
 
 ## 3. Foundation
 
@@ -501,7 +504,7 @@ Integration test mỗi module đặt trong `BaseAuth.Api.IntegrationTests`, khô
 7. Từ `Behavior` vào danh sách trắng (DT-TRON-06) (KTB-BB-01) — thêm vào "Hậu tố/tiền tố vai trò .NET".
 8. Tên thành viên `IAggregateRoot`/`AggregateRoot` ghi nhận và lấy/xóa domain event (`Xoa` hiện là xóa mềm) (KTB-DE-02, KTB-DOM-04) — `TaoDomainEvent(...)`, `DanhSachDomainEvent`; mở rộng định nghĩa `Xoa`.
 9. Regex DT-NET-01 không khớp ví dụ `BaseAuth.Modules.PhanQuyen.UnitTests` (KTB-TEST-03) — cho phép `Modules.<M>.(UnitTests)` không có tầng.
-10. Thư mục trong project test (DT-NET-03 chỉ cho thư mục kỹ thuật và slice) (KTB-TEST-03) — cho phép `Modules/<TenModule>/` trong `*.IntegrationTests`.
+10. Thư mục trong project test (KTB-TEST-03, DT-NET-03 (c)) — cho phép `Modules/<TenModule>/` trong `*.IntegrationTests`; test Foundation theo tính năng của project được test (CH-51).
 11. Khóa cấu hình cấp 1 cho Bff (OIDC client, Valkey) — DT-KHAC-06 (KTB-BFF-01) — khóa cấp 1 `Bff`.
 12. Tên port kho idempotency, bốn phương thức, lớp cài đặt, endpoint filter, middleware đệm thân, cờ "đang trong idempotency", cột trạng thái bảng idempotency (KTB-IDEM-01, KTB-BB-01) — `IIdempotencyKeyStore`; `IdempotencyKeyFilter`; `IdempotencyKeyBufferingMiddleware` (cần `Buffering`) hoặc tên khác chỉ gồm token đã có.
 13. Tên phương thức gắn metadata idempotency và "phản hồi chứa bí mật"; tiền tố `With` chưa có trong danh sách trắng/ngoại lệ (b) DT-TRON-03 (KTB-SLICE-05) — thêm `With` (trùng đề xuất `kien-truc-frontend.md` mục 14 dòng 3); `WithIdempotencyKey()`, `WithSecretResponse()`.
@@ -523,3 +526,4 @@ Integration test mỗi module đặt trong `BaseAuth.Api.IntegrationTests`, khô
 | 1.2 | 2026-11-29 | Sửa theo review đối kháng (route BFF đóng, KTB-DOM-04, KTB-IDEM-01, KTB-TV-03, KTB-TANG-05, KTB-HOST-02, outbox thuê lô, KTB-AT-38..44, mục 16 dòng 12–20) | Chờ chủ dự án duyệt |
 | 1.4 | 2026-11-29 | Rút gọn: gộp bảng thành danh sách, bỏ cây thư mục và diễn giải; giữ nguyên luật, mã, ngưỡng, tiêu chí kiểm chứng | Chờ chủ dự án duyệt |
 | 1.5 | 2026-12-01 | Đổi tên `BuildingBlocks` → `Foundation` (QD-034, ADR-0024; giữ mã `KTB-BB-*`); thêm KTB-CAU-03 (thư mục theo tính năng trong Foundation), KTB-AT-45; KTB-CAU-01 thêm ràng buộc `src/backend/Foundation/`; KTB-CAU-02 chỉ áp module, thêm `Utils`; `Masking` sang `Foundation.Application`; tác vụ dọn KTB-TV-01 theo thư mục tính năng | Chủ dự án (QD-034, qua agent quản lý) |
+| 1.6 | 2026-12-01 | KTB-CAU-03: thêm `Foundation.Infrastructure/Export/` (CH-50), sửa điều kiện gốc (b) (port/khái niệm cắt ngang hoặc ≥ 2 thư mục), thêm quy tắc project test (CH-51) và host phẳng < 25 tệp (CH-52); mục 16 dòng 10 (QD-035) | Chủ dự án (ủy quyền agent quản lý) |

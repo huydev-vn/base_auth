@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã tài liệu | KH-LO-TRINH |
-| Phiên bản | 1.6 |
+| Phiên bản | 1.7 |
 | Trạng thái | Dự thảo — chờ chủ dự án duyệt |
 | Phạm vi | Giai đoạn 2 → 7 |
 | Đi kèm | [`tien-do.md`](./tien-do.md) (trạng thái gói, nhật ký quyết định mục 3, CH-* mục 4, ADR phụ thuộc mục 1.3); [`../rules/00-nguyen-tac-lam-viec.md`](../rules/00-nguyen-tac-lam-viec.md) (NTLV-*); [`../rules/kien-truc-backend.md`](../rules/kien-truc-backend.md) (KTB-*, ADR-BE-*); [`../rules/api.md`](../rules/api.md); [`../rules/dat-ten.md`](../rules/dat-ten.md); [`../rules/tu-dien-thuat-ngu.md`](../rules/tu-dien-thuat-ngu.md); [`../rules/bao-mat.md`](../rules/bao-mat.md) (BM-*); [`../rules/csdl.md`](../rules/csdl.md) (CSDL-*); [`../tuan-thu/ma-tran-cap-do-3.md`](../tuan-thu/ma-tran-cap-do-3.md); [`../adr/`](../adr/) |
@@ -224,14 +224,14 @@ Dựng `src/backend`, `src/frontend`, `deploy/`, `docs/` thay scaffold `api/`, `
 
 - **Phạm vi:** thực hiện ADR-0024, QD-034 trên mã nguồn (tài liệu đã sửa ở commit `docs(rules)` cùng ngày):
   1. Đổi tên `BaseAuth.BuildingBlocks.<Tang>` → `BaseAuth.Foundation.<Tang>` (project, assembly, namespace, thư mục `src/backend/Foundation/`, `BaseAuth.slnx`, `ProjectReference`, `packages.lock.json`); project test `BaseAuth.Foundation.<Tang>.UnitTests`; lớp/phương thức `BuildingBlocks*Extensions`, `AddBuildingBlocks`, `UseBuildingBlocks` → `Foundation*Extensions`, `AddFoundation`, `UseFoundation`; hằng khóa cấu hình `BuildingBlocks:` → `Foundation:` và `appsettings*.json` (DT-KHAC-06).
-  2. Chia thư mục con theo KTB-CAU-03 cho `Domain`, `Application`, `Infrastructure`, `Api` (namespace theo DT-NET-02); `Contracts` giữ phẳng; gốc chỉ chứa tệp đạt điều kiện (a), (b) của KTB-CAU-03; tệp chưa khớp danh sách theo kết luận CH-50.
+  2. Chia thư mục con theo KTB-CAU-03 cho `Domain`, `Application`, `Infrastructure`, `Api` (namespace theo DT-NET-02); `Contracts` giữ phẳng; gốc chỉ chứa tệp đạt điều kiện (a), (b) của KTB-CAU-03; tệp chưa khớp danh sách theo kết luận CH-50 (A: thư mục `Export/` cho `MaLoiQuyenHanGiaTriExporter`); project test theo CH-51, host theo CH-52.
   3. `src/backend/BuildingBlocks/Mapperly/MapperlyMacDinh.cs` → `BaseAuth.Foundation.Application/Mapping/`, `Compile Remove` trong project đó, sửa `Compile Include … Link` ở `src/backend/Directory.Build.targets`.
   4. Tệp chưa commit của `GD2-BB-04` (project `Foundation.Api`, tệp mới ở `Application`/`Infrastructure`, tệp thử ở `BaseAuth.Api.IntegrationTests`) chuyển theo cấu trúc mới, chỉ đưa vào trạng thái build được; **không** hoàn thiện hay sửa logic `GD2-BB-04`.
   5. Ngoài `src/backend`: `commitlint.config.mjs` (scope `foundation`), `.github/CODEOWNERS` (`/src/backend/Foundation/`), script/workflow trong `.github/` nhắc tên cũ, `src/backend/BannedSymbols.txt`, `.editorconfig` nếu có đường dẫn cũ; chú thích mã nhắc "BB"/`BuildingBlocks`.
   6. Test KTB-AT-45 trong `BaseAuth.ArchitectureTests`; cập nhật test hiện có dò tên project/thư mục cũ (`CauTrucMonorepoTests`, `CauTrucProjectTests`, `MapperlyBuildTests`).
 - **Ngoài phạm vi:** đổi hành vi bất kỳ; hoàn thiện `GD2-BB-04` → `-06`; đổi tên nhánh `gd2/khung-building-blocks`.
 - **Phụ thuộc:** `GD2-BB-03` (cùng nhánh/PR, như cách chấp nhận ở lô B, TDO-03); ADR-0024; CH-50, CH-51 cho phần tệp/thư mục liên quan.
-- **Nghiệm thu riêng:** build, test (kể cả integration PostgreSQL thật), lint xanh như trước khi đổi; KTB-AT-45 đỏ khi thêm thư mục thử ngoài danh sách (nhánh thử, ghi kết quả vào báo cáo); `git grep -n -i "buildingblocks\|building-blocks"` ngoài `docs/` chỉ còn tên nhánh lịch sử; `git diff -M --stat` cho thấy tệp được đổi tên/di chuyển, không viết lại nội dung ngoài namespace, `using`, tên tham chiếu.
+- **Nghiệm thu riêng:** build, test (kể cả integration PostgreSQL thật), lint xanh như trước khi đổi; KTB-AT-45 đỏ khi thêm thư mục thử ngoài danh sách (nhánh thử, ghi kết quả vào báo cáo); `git grep -n -i -E "building[- ]?blocks?"` và `git grep -n -E "Bb[A-Z_]"` ngoài `docs/` chỉ còn tên nhánh lịch sử; `git diff -M --stat` cho thấy tệp được đổi tên/di chuyển, không viết lại nội dung ngoài namespace, `using`, tên tham chiếu.
 
 #### GD2-KT-01 — Test kiến trúc và test từ điển backend
 
@@ -780,3 +780,4 @@ Mọi `GD7-*` "Xong"; phát hành `1.0.0` của package và image; chủ dự á
 | 1.4 | 2026-11-29 | Rút gọn văn bản (không đổi quy phạm) |
 | 1.5 | 2026-11-29 | Áp QD-023 → QD-029 (quản lý dự án theo ủy quyền của chủ dự án): ngưỡng audit dẫn chiếu NTLV-CAM-03; Valkey, SeaweedFS (`kho-doi-tuong`), `rclone`; Angular Material; image cơ sở; bốn role DB không tách theo module; giới hạn địa chỉ mạng quản trị; khóa tài khoản không hoạt động, xuất danh sách rà soát, sao lưu chỉ-xem, lệnh khẩn cấp, bắt buộc MFA, port ký số, `SECURITY.md`; thêm LO-16 |
 | 1.6 | 2026-12-01 | QD-034, ADR-0024: đổi tên `BuildingBlocks` → `Foundation` trong lộ trình (giữ mã gói `GD2-BB-*`); thêm gói `GD2-BB-07` (mức Mạnh, trên đường găng trước `GD2-BB-04`) |
+| 1.7 | 2026-12-01 | QD-035: sửa mẫu tìm nghiệm thu `GD2-BB-07` (`building[- ]?blocks?` + mẫu `Bb`); tham chiếu kết luận CH-50 → CH-52 | Chủ dự án (ủy quyền agent quản lý) |

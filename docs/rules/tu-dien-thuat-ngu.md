@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã tài liệu | RULE-TU-DIEN |
-| Phiên bản | 2.3 (2026-12-01: mục 3.1 thêm thuật ngữ `GD2-BB-05`, chuyển `DuLieuCaNhan`, `DuLieuCaNhanNhayCam` từ 3.4 — chờ agent quản lý duyệt, TD-54) |
+| Phiên bản | 2.4 (2026-12-01: mục 3.1 thêm `BiMat` (attribute đánh dấu bí mật, NK-08, NK-13), `DuLieuCaNhanAttribute` ghi ở `Foundation.Domain` (CH-54, CH-55) — chờ agent quản lý duyệt, TD-54; 2.3: mục 3.1 thêm thuật ngữ `GD2-BB-05`, chuyển `DuLieuCaNhan`, `DuLieuCaNhanNhayCam` từ 3.4) |
 | Trạng thái | Dự thảo — chờ chủ dự án duyệt |
 | Hiệu lực | **BẮT BUỘC**. Tên khái niệm nghiệp vụ (thực thể, bảng, enum nghiệp vụ, permission code, URL resource) lấy từ từ điển này. |
 | Đi kèm | [`dat-ten.md`](./dat-ten.md) — cách viết tên; tài liệu này quy định dùng từ nào cho khái niệm nghiệp vụ |
@@ -94,8 +94,9 @@
 | concurrency token | `ConcurrencyToken` | `xmin` (thư viện) | — | Chống ghi đè đồng thời, ánh xạ `xmin` PostgreSQL. |
 | che dữ liệu | `Masking` | — | — | Che một phần dữ liệu cá nhân khi hiển thị, ghi log, xuất cho người không có quyền xem đầy đủ. |
 | mã hóa trường | `FieldEncryption` | — | — | Mã hóa từng cột dữ liệu cá nhân nhạy cảm trước khi lưu DB. |
-| dữ liệu cá nhân | `DuLieuCaNhan` | — | — | Theo Luật Bảo vệ dữ liệu cá nhân 2025 và NĐ 13/2023/NĐ-CP. Thuộc `Foundation` vì attribute đánh dấu `DuLieuCaNhanAttribute` (CSDL-16, BM-DL-02) dùng chung cho che, log, kiểm toán, mã hóa trường của mọi module (`csdl.md` mục 13 dòng 5; chuyển từ mục 3.4, `GD2-BB-05`). |
+| dữ liệu cá nhân | `DuLieuCaNhan` | — | — | Theo Luật Bảo vệ dữ liệu cá nhân 2025 và NĐ 13/2023/NĐ-CP. Thuộc `Foundation` vì attribute đánh dấu `DuLieuCaNhanAttribute` (`Foundation.Domain` để thuộc tính entity module gắn được, KTB-PT-01; CH-54; CSDL-16, BM-DL-02) dùng chung cho che, log, kiểm toán, mã hóa trường của mọi module (`csdl.md` mục 13 dòng 5; chuyển từ mục 3.4, `GD2-BB-05`). |
 | dữ liệu cá nhân nhạy cảm | `DuLieuCaNhanNhayCam` | — | — | Bắt buộc mã hóa trường và che khi hiển thị; cờ `NhayCam` của `DuLieuCaNhanAttribute`. |
+| bí mật | `BiMat` | — | — | Giá trị cấm ghi vào log, nhật ký kiểm toán, ProblemDetails (CSDL-18, NK-08, NK-13): mật khẩu và băm mật khẩu, `Hash` API key, client secret, khóa TOTP, recovery code, token, vật liệu khóa, chuỗi kết nối. Đánh dấu bằng `BiMatAttribute` (`Foundation.Domain`) trên thuộc tính entity/DTO/command hoặc `UseBiMat` ở cấu hình model; log ghi `***`, kiểm toán bỏ hẳn khóa. Rộng hơn `Secret` (client secret, mục 8). |
 | khóa mã hóa trường | `FieldEncryptionKey` | `dinh_danh.field_encryption_key` | — | Khóa AES-256-GCM của `FieldEncryption` (ADR-0023 QĐ 4): `phien_ban` (`PhienBan`, số nguyên tăng dần, là `kid` trong bản mã), `trang_thai`, `key_da_bao_ve`, `thoi_diem_tao`, `thoi_diem_thu_hoi`. Foundation định nghĩa entity; bảng nằm trong schema của `DbContext` đăng ký (`dinh_danh`). |
 | khóa đã bảo vệ | `KeyDaBaoVe` | `field_encryption_key.key_da_bao_ve` | — | Vật liệu khóa đã bọc bằng Data Protection (`bytea`); không bao giờ lưu khóa ở dạng bản rõ; rỗng khi `DaThuHoi`. |
 | trạng thái khóa mã hóa trường | `TrangThaiFieldEncryptionKey` | `field_encryption_key.trang_thai` | — | Enum: `DangDung` (đúng một khóa, dùng để mã hóa), `NgungDung` (chỉ để giải mã dữ liệu cũ), `DaThuHoi` (đã xóa vật liệu khóa, giải mã báo lỗi). |

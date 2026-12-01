@@ -94,7 +94,7 @@ public static class EndpointThu
             "khoa-bi-mat-canh-gac",
             "ten thuong"))).WithName("LayHoSoThu");
         _ = nhom.MapPost("ho-so", (HoSoDto yeuCau) => TypedResults.Ok(new LonResponse(string.Join('|', yeuCau.Email, yeuCau.NgaySinh?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), yeuCau.KeyDaBaoVe)))).WithName("GuiHoSoThu");
-        _ = nhom.MapGet("thoi-diem", (ThamSoThoiDiem? tuThoiDiem, ThamSoThoiDiem? denThoiDiem) => TypedResults.Ok(new KhoangThoiDiemResponse(tuThoiDiem?.GiaTri, denThoiDiem?.GiaTri))).WithName("KhoangThoiDiemThu");
+        _ = nhom.MapGet("thoi-diem", (ThamSoThoiDiem? tuThoiDiem, ThamSoThoiDiem? denThoiDiem) => TypedResults.Ok(new KhoangThoiDiemResponse(tuThoiDiem?.ThoiDiem, denThoiDiem?.ThoiDiem))).WithName("KhoangThoiDiemThu");
         _ = nhom.MapPost("echo", (EchoRequest yeuCau) => Result.ThanhCong(yeuCau).ToHttpResult()).WithName("EchoThu");
         _ = nhom.MapPost("dang-nhap", (DangNhapRequest yeuCau) => Result.ThanhCong(yeuCau.TenDangNhap).ToHttpResult())
             .WithName("DangNhapThu").AllowAnonymous().RequireRateLimiting(ChinhSachRateLimit.DangNhap);

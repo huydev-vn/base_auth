@@ -8,8 +8,8 @@ namespace BaseAuth.Foundation.Api.Serialization;
 /// nem <see cref="BadHttpRequestException"/> <c>400</c> va ghi ten tham so vao <c>HttpContext.Items[KhoaItemsThamSoSai]</c> de <c>GlobalExceptionHandler</c> tra <c>errors[]</c> <c>SaiDinhDang</c> tai <c>parameter</c>. Khong dung bind <c>DateTimeOffset</c> mac dinh cua minimal API vi no nhan chuoi khong offset nhu gio may chu.
 /// Khai bao tham so endpoint kieu <c>ThamSoThoiDiem</c> (bat buoc) hoac <c>ThamSoThoiDiem?</c> (tuy chon, khong co thi <c>null</c>).
 /// </summary>
-/// <param name="GiaTri">Thoi diem UTC da doc.</param>
-public readonly record struct ThamSoThoiDiem(DateTimeOffset GiaTri)
+/// <param name="ThoiDiem">Thoi diem UTC da doc.</param>
+public readonly record struct ThamSoThoiDiem(DateTimeOffset ThoiDiem)
 {
     /// <summary>Khoa <c>HttpContext.Items</c> mang ten tham so query sai dinh dang (chi ten tham so, khong chua gia tri client gui).</summary>
     public const string KhoaItemsThamSoSai = "BaseAuth.Foundation.ThamSoQuerySai";
